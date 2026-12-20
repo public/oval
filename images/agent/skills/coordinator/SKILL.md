@@ -80,6 +80,12 @@ fp gives advice, not rules. Weigh it against what you know of the work.
 
 ## Keep them on track
 
+Developers ask you what to do: when they start, after each bead, when they're unsure, and before
+they finish. Answer promptly: a developer waiting on you is idle. Name the bead (or say "the next
+ready one in your lane"), and decide what they raise rather than sending it back. A developer that
+can't reach Beads (developer zones aren't granted Beads links yet) asks you for each bead's id,
+text and done-when, and sends you its updates: record them in the bead for it.
+
 - A developer messages you when a bead is merged, blocked or given up, with the branch and one
   line of why. mf's notices go to the developer, not to you, so this is how you learn about
   progress. The bead itself already says so: the developer claims, comments and closes.

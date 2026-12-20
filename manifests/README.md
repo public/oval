@@ -54,3 +54,60 @@ wicket run --template coordinator \
   --set reviewer_secret=forge-reviewer-footprint \
   --set target_volume=target-footprint
 ```
+
+## Not runnable yet
+
+These projects have a Beads database, so they get a coordinator, but their mf tokens aren't in
+wicket's vault yet: a coordinator for one needs a developer token and a reviewer token, each
+stored as a vault secret bound to `home1.local`, and standing link grants from its zone to its
+`bd-<project>.beads` name. The secret names below are what they should be called.
+
+### ma
+
+```sh
+wicket run --template coordinator \
+  --set project=ma \
+  --set about='ma, a Lit design system' \
+  --set read='AGENTS.md and skills/' \
+  --set beads_port=8092 \
+  --set beads_project_id=2884376e-9809-4c1c-bbab-fe21590237d0 \
+  --set dev_secret=forge-dev-ma \
+  --set reviewer_secret=forge-reviewer-ma \
+  --set target_volume=target-ma
+```
+
+### pen
+
+```sh
+wicket run --template coordinator \
+  --set project=pen \
+  --set about='pen (Wet Ink), an ink rendering engine' \
+  --set read='README.md and docs/' \
+  --set beads_port=8095 \
+  --set beads_project_id=ddba56df-2bc0-402e-bbbb-7fd97c0e210f \
+  --set dev_secret=forge-dev-pen \
+  --set reviewer_secret=forge-reviewer-pen \
+  --set target_volume=target-pen
+```
+
+### ducat
+
+`mf-ducat` is in the vault already; check it is a developer token before using it here.
+
+```sh
+wicket run --template coordinator \
+  --set project=ducat \
+  --set about=ducat \
+  --set read='README.md, CONTRIBUTING.md and docs/' \
+  --set beads_port=8094 \
+  --set beads_project_id=9e490df3-1728-400f-b46e-cde7fd9ee25d \
+  --set dev_secret=mf-ducat \
+  --set reviewer_secret=forge-reviewer-ducat \
+  --set target_volume=target-ducat
+```
+
+### oval
+
+oval has no Beads database yet. It needs one added to the Beads server (microforge's
+`deploy/wicket/beads/beads.yaml`: `--db oval`, a `--serve` port and a `--project-id`) before it
+can have a coordinator.

@@ -101,3 +101,16 @@ A skill alone doesn't restrict anything: a model can ignore it. Keep the two par
   loads it from `agent.env`). Project specifics, like which repo and which Beads database, stay in
   the repo's own skills (wicket's `.claude/skills`). That way a role update is an image build, not
   a change to every manifest.
+
+## Open work
+
+To become beads once oval has a Beads database (see manifests/README.md):
+
+- **Developers on wicket links.** Switch the developer skill, the coordinator skill and the
+  coordinator template to the links system once wicket supports it: standing link grants that
+  cover a zone's descendants (wk-7h9ki) and `accept_from` entries that accept them (wk-ns99b).
+  Then developers connect to Beads themselves instead of going through their coordinator, and
+  reach the forge at `forge.mf.wicket.internal:8470` instead of `home1.local:20000`, so the
+  template's `lan=true` placement can go and coordinators can run on any node (wk-8lzkn,
+  wk-6ynry.46). Done when: a developer spawned by a coordinator on ovh claims, comments on and
+  closes a bead, and pushes a branch, with nobody approving anything.

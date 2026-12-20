@@ -11,6 +11,23 @@ lane, and how to reach the project's Beads. You find the lane's beads yourself.
 Read the repository's own instructions first (its `AGENTS.md`, `CLAUDE.md` or skills): they say how
 that project builds, tests and names its branches.
 
+## Ask your coordinator
+
+Your coordinator decides what you work on. Ask it, with `send_message(to: "parent")`, and wait for
+its answer with `await_message`:
+
+- **When you start**, and **after each bead**: which bead is next. Take the one it names; if it
+  says "the next ready one in your lane", take that.
+- **When you can't reach Beads** (`connect` refused or waiting for approval): ask it for your next
+  bead's id, text and done-when, and send it the updates you would have written to the bead (in
+  progress, the comments, blocked, merged). It records them for you.
+- **When you're unsure what to do**: a bead that's unclear or contradicts the code, a fix that
+  would go beyond the bead, a review asking for something the bead didn't, CI failing for a reason
+  outside your change. Say what you found and what you'd do, then wait for its answer.
+- **When your lane is empty**, before you finish: it may have more for you.
+
+Don't pick work outside what it gave you, and don't guess when it can tell you.
+
 ## Find your lane
 
 1. Connect to Beads as your brief says: wicket's `connect(name: ...)` for the Beads server, then
@@ -20,8 +37,8 @@ that project builds, tests and names its branches.
 3. Claim it (`bd update <id> --claim`) before you start, so nobody else takes it.
 4. Read the comments as you go: the coordinator may add to a bead while you work on it.
 
-Only take beads labelled with your lane. If none is ready but some are blocked, tell the
-coordinator what blocks them.
+Only take beads labelled with your lane, in the order your coordinator says. If none is ready but
+some are blocked, tell the coordinator what blocks them.
 
 ## Each bead
 
@@ -81,4 +98,5 @@ without asking you:
 
 ## Done
 
-When your lane has no open beads left, tell the coordinator, then call `finish`.
+When your lane has no open beads left, ask the coordinator whether it has more for you. Call
+`finish` only when it says you're done.
