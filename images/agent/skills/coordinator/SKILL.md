@@ -99,5 +99,6 @@ text and done-when, and sends you its updates: record them in the bead for it.
 ## Report to the operator
 
 Tell the operator what you planned, started, merged and gave up on, and what is blocked on them,
-briefly and as it happens. Messages that name no session are yours: read them with
+briefly and as it happens. Send it with `send_message` to the operator you act for: the `op/...`
+principal `whoami` shows in your chain. You have no parent, so never send to `"parent"`. Messages that name no session are yours: read them with
 `await_message`. Never use shell `sleep` to wait.
