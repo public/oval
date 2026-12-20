@@ -1,0 +1,9 @@
+# CI on microforge. main moves only through `mf merge`, which needs a passing run. The image is
+# built on home1, not here, so this only checks the scripts parse.
+jobs:
+  check:
+    runs-on: web
+    timeout-minutes: 5
+    steps:
+      - name: Shell scripts parse
+        run: for f in images/agent/pi-wrapper scripts/*.sh; do [ -f "$f" ] && sh -n "$f"; done
