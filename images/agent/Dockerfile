@@ -118,9 +118,7 @@ RUN chmod 0755 /usr/local/bin/wicket-entry /usr/local/bin/wicket-fwd
 # several agent sessions runs (wk-wsqp9.1).
 LABEL wicket.entry.features="tcp-ports acp-sessions"
 
-# Git inside the box never runs repository hooks.
-RUN git config --system core.hooksPath /dev/null \
- && git config --system advice.detachedHead false
+RUN git config --system advice.detachedHead false
 
 WORKDIR /workspace
 

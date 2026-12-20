@@ -9,8 +9,9 @@ A coordinator started you to work through one lane of beads. Your brief names th
 your lane. **Don't connect to Beads:** developer zones aren't granted it yet, and each attempt waits
 on the operator. Your coordinator is your Beads: it gives you each bead and records your updates.
 
-Read the repository's own instructions first (its `AGENTS.md`, `CLAUDE.md` or skills): they say how
-that project builds, tests and names its branches. One rule here wins over them: **testing**. Run
+Read the repository's own instructions first (its `README`, `AGENTS.md`, `CLAUDE.md` or skills) and
+do the setup they ask for, such as enabling its git hooks: they say how that project builds, tests
+and names its branches. One rule here wins over them: **testing**. Run
 only the tests you think relate to your change and rely on CI for the full pass. If the repository
 says to run its full suite or a "full" preflight before every push, don't; its cheap checks (format,
 lint, lockfiles) are fine.
@@ -74,7 +75,6 @@ the next person can see where it is without asking you. Start each message with 
 - **Before each commit:** `fp review --staged` says whether the change wants refactoring first.
   It always exits 0.
 - **Before pushing:** `fp check`, with the limits the repository sets, if it sets any.
-- `fp install-hooks` puts the first two into the clone's git hooks, as reminders.
 
 ## Blocked or lost
 
