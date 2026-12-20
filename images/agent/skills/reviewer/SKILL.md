@@ -22,6 +22,13 @@ any: they say what that project checks.
 - Don't rebuild or rerun the suite: CI did. Build or run something only when reading can't settle
   a question.
 
+## fp
+
+`fp review --base origin/main`, run on the branch, says whether the change wants refactoring
+first, from what it added and what it spans. `fp show FILE` says what depends on a changed file:
+what the change can break that its tests may not cover. Use both to choose what to read closely.
+fp advises; your verdict is your own.
+
 ## Verdict
 
 - **Changes needed:** `mf review` with changes requested, each point saying what's wrong, where,

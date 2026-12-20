@@ -34,6 +34,18 @@ that project builds, tests and names its branches.
 8. **When mf tells you it merged,** message the coordinator: the bead, the branch, merged. Then
    start the next bead.
 
+## fp
+
+`fp` (footprint) is in the image. Its advice is for you to weigh, not to obey.
+
+- **Before changing files:** `fp plan FILE...` says whether to refactor first, what else the change
+  will likely need, and where to test it. `--where` and `--why` say more. If it says to refactor
+  and the bead doesn't cover that, tell the coordinator rather than widening the branch.
+- **Before each commit:** `fp review --staged` says whether the change wants refactoring first.
+  It always exits 0.
+- **Before pushing:** `fp check`, with the limits the repository sets, if it sets any.
+- `fp install-hooks` puts the first two into the clone's git hooks, as reminders.
+
 ## Blocked or lost
 
 - If a bead is unclear, contradicts the code, or depends on something that isn't there, message

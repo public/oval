@@ -37,6 +37,21 @@ running at the same time doesn't collide.
 - **Record the lane** as a label on each of its beads, `lane:<name>`.
 - Run one lane at a time unless the operator says otherwise.
 
+## Use fp to size beads and draw lanes
+
+`fp` (footprint) is in the image. Run it in a checkout of the repository.
+
+- `fp` with no arguments gives an overview: the files that need attention, with evidence from the
+  code, its tests, git history and what agents did. Use it to find work worth a bead.
+- `fp plan FILE...` for the files a bead will touch says whether to refactor them first, what else
+  the change will likely need, and where to test it. A bead whose plan says "refactor first"
+  becomes two beads, the refactor blocking the change. Files the plan says the change will also
+  need belong in the same lane, which keeps lanes from overlapping. A bead with a wide plan wants a
+  stronger model.
+- `fp show FILE` says what depends on a file: what a change there can break.
+
+fp gives advice, not rules. Weigh it against what you know of the work.
+
 ## Start developers
 
 - One developer per lane, with `spawn`: `placement: { any: true }` (never a fixed node), the zone

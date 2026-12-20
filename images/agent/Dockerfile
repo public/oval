@@ -86,6 +86,17 @@ RUN npm ci --ignore-scripts --legacy-peer-deps --no-audit --no-fund \
  && test -f /opt/pi/node_modules/pi-mcp-adapter/index.ts \
  && test -f /opt/pi/node_modules/@anthropic-ai/claude-agent-sdk/sdk.mjs
 
+# fp (footprint): plan, review and check advice for every role. From footprint's fp-main package on
+# mf, built against this image's glibc; scripts/fetch-fp.sh downloads it here first, since the build
+# can't reach mf. The version is pinned in mf (mf package pin fp-main <version>) so it doesn't
+# expire. A new version changes both lines.
+ARG FP_VERSION=af276e6a621d9f09316848d0ea71a8b3cad2204f
+ARG FP_SHA256=10fca69e49310f48de6c29eae2276ff2653fe2e71243a654ddb048c2ee99a3fe
+COPY fp /usr/local/bin/fp
+RUN echo "${FP_SHA256}  /usr/local/bin/fp" | sha256sum -c --quiet \
+ && chmod 0755 /usr/local/bin/fp \
+ && fp --version
+
 # oval's role skills (coordinator, developer): read from here, since wicket writes the harnesses'
 # own config directories (Claude Code's skills, PI_CODING_AGENT_DIR) at each start. A role's task
 # names its skill's path.
