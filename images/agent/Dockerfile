@@ -86,6 +86,12 @@ RUN npm ci --ignore-scripts --legacy-peer-deps --no-audit --no-fund \
  && test -f /opt/pi/node_modules/pi-mcp-adapter/index.ts \
  && test -f /opt/pi/node_modules/@anthropic-ai/claude-agent-sdk/sdk.mjs
 
+# oval's role skills (coordinator, developer): read from here, since wicket writes the harnesses'
+# own config directories (Claude Code's skills, PI_CODING_AGENT_DIR) at each start. A role's task
+# names its skill's path.
+COPY skills /opt/oval/skills
+RUN chmod -R a+rX /opt/oval
+
 COPY --from=fwd /wicket-fwd /usr/local/bin/wicket-fwd
 COPY wicket-entry /usr/local/bin/wicket-entry
 RUN chmod 0755 /usr/local/bin/wicket-entry /usr/local/bin/wicket-fwd
