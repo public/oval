@@ -58,10 +58,12 @@ without asking you:
    mf, `agent/<bead id>-<slug>`).
 2. **Write the change** and its tests. Keep to the bead: anything else you notice goes in your
    report to the coordinator, not the branch.
-3. **Test the minimum yourself.** Run the narrowest tests that show the change is plausibly right.
-   CI runs the full suite: don't run it here.
-4. **Push for CI.** No wip commits. mf tells you the CI result: wait for its message
-   (`await_message`). Never poll, and never use shell `sleep`.
+3. **Test only what your change touches.** Run the subset of tests you think relate to the change,
+   by name. CI runs the full suite: don't run it, or a repository's "full" preflight, here.
+4. **Push for CI, then keep working.** No wip commits. Start `mf ci wait --repo <repo> <branch>` in
+   the background (mf's notices may go to another agent, so don't wait for one), and while CI runs,
+   use the time: review your own diff as a reviewer would, run further tests near the change, and
+   tidy what you find. Never poll, and never use shell `sleep`.
 5. **Fix red CI** with new commits until CI is green.
 6. **Ask for review** once CI is green and you think it's ready to merge: `mf request`, then
    start a reviewer for the branch with `spawn`. Use your own zone, except
