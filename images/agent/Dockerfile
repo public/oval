@@ -74,7 +74,8 @@ RUN set -eu; \
 # carrying another copy of it are removed. Its peers aren't installed (--legacy-peer-deps): its
 # sdk.mjs is a bundle that imports only Node's own modules. Its version is the one whose engine is
 # CLAUDE_CODE_VERSION: the two are bumped together. /usr/local/bin/pi is pi-wrapper, which adds
-# pi-background (background jobs that wake pi when they exit) and turns codemode on.
+# pi-background (background jobs that wake pi when they exit), @ravshansbox/pi-subagent (subagents,
+# in the background too) and turns codemode on.
 WORKDIR /opt/pi
 COPY package.json package-lock.json .npmrc pi-wrapper ./
 RUN npm ci --ignore-scripts --legacy-peer-deps --no-audit --no-fund \
@@ -87,6 +88,7 @@ RUN npm ci --ignore-scripts --legacy-peer-deps --no-audit --no-fund \
  && test -x /usr/local/bin/pi-acp \
  && test -f /opt/pi/node_modules/pi-mcp-adapter/index.ts \
  && test -f /opt/pi/node_modules/pi-background/extensions/background.ts \
+ && test -f /opt/pi/node_modules/@ravshansbox/pi-subagent/index.ts \
  && test -f /opt/pi/node_modules/@anthropic-ai/claude-agent-sdk/sdk.mjs
 
 # fp (footprint): plan, review and check advice for every role. From footprint's fp-main package on

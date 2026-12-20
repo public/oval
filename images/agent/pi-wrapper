@@ -1,8 +1,12 @@
 #!/bin/sh
 # oval's pi: pi with the image's own additions, which wicket's settings.json (written at each start)
-# can't carry: pi-background (bg_run, bg_status, bg_kill; a job's exit wakes pi) and the built-in
-# codemode tool. pi-acp starts `pi` from PATH, so every harness gets these.
+# can't carry: pi-background (bg_run, bg_status, bg_kill; a job's exit wakes pi), @ravshansbox/pi-subagent
+# (subagent, with background: true waking pi when children finish; its own background_bash, which
+# doesn't wake pi, is left out for bg_run) and the built-in codemode tool. Versions and sha512s are
+# pinned in package-lock.json. pi-acp starts `pi` from PATH, so every harness gets these.
 exec /opt/pi/node_modules/.bin/pi \
   -e /opt/pi/node_modules/pi-background/extensions/background.ts \
+  -e /opt/pi/node_modules/@ravshansbox/pi-subagent/index.ts \
+  --exclude-tools background_bash \
   --tools +codemode \
   "$@"

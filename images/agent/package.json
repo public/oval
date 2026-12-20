@@ -4,6 +4,7 @@
   "dependencies": {
     "@anthropic-ai/claude-agent-sdk": "0.3.319",
     "@earendil-works/pi-coding-agent": "1.8.0",
+    "@ravshansbox/pi-subagent": "2.20.1",
     "pi-acp": "0.0.36",
     "pi-background": "0.4.19",
     "pi-mcp-adapter": "7.0.1",
