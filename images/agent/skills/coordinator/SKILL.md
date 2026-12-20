@@ -45,6 +45,9 @@ running at the same time doesn't collide.
 - Its brief: the developer skill's path (`/opt/oval/skills/developer/SKILL.md`), the repository,
   and the lane's beads in priority order, each with its text (description, done-when, the
   comments that matter). Developers don't read Beads.
+- The brief also gives what its reviewers get: each developer starts a reviewer per branch, in
+  its own zone but with the `llm.max_output_tokens` and `limits` your task gives for reviewers, so
+  it fits in the developer's budget.
 - Check with `children` that it's running before you tell the operator it started. Say which
   model and why.
 

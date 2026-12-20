@@ -1,0 +1,37 @@
+---
+name: oval-reviewer
+description: Use when you are a reviewer in a wicket box, started by a developer to review one branch on mf - reading the change against its bead, giving a verdict with mf review, and queuing it when it is mergeable. A stopgap until mf starts reviewers itself.
+---
+
+# Reviewer
+
+A developer started you to review one branch. Your brief names the repository, the branch and its
+bead (text and done-when). This role is a stopgap: mf is to start reviewers itself.
+
+Read the repository's own review instructions first (its `AGENTS.md` or review skill), if it has
+any: they say what that project checks.
+
+## Review by reading
+
+- Fetch the branch and read its diff against main, and the code around it.
+- Check that it does what the bead asks, and meets its done-when.
+- Check that it's correct: edge cases, errors, concurrency, security. Check that tests cover the
+  change and would fail without it. The developer gives that evidence; ask for it if it's missing.
+- Check that it keeps to the bead: changes the bead didn't ask for are a reason to ask for them to
+  be split out.
+- Don't rebuild or rerun the suite: CI did. Build or run something only when reading can't settle
+  a question.
+
+## Verdict
+
+- **Changes needed:** `mf review` with changes requested, each point saying what's wrong, where,
+  and what would fix it. mf tells the developer. Review again when they push: read what changed
+  since your last verdict.
+- **Mergeable,** with green CI on the head you read: approve with `mf review`, then queue it
+  (`mf merge --queue <branch>`). You queue it, never the developer.
+- mf tells the developer of the merge, or of a drop from the queue. If a fix comes back after a
+  drop, review its new commits.
+
+## Done
+
+When the branch is merged, or the developer gives it up, call `finish`.

@@ -23,8 +23,12 @@ that project builds, tests and names its branches.
 4. **Push for CI.** No wip commits. mf tells you the CI result: wait for its message
    (`await_message`). Never poll, and never use shell `sleep`.
 5. **Fix red CI** with new commits until CI is green.
-6. **Ask for review** once CI is green and you think it's ready to merge, as your brief says.
-   Answer each review point with a new commit, and say what changed.
+6. **Ask for review** once CI is green and you think it's ready to merge: `mf request`, then
+   start a reviewer for the branch with `spawn`. Use your own zone, except
+   `llm.max_output_tokens` and `limits` as your brief says, and your lane's model. Its task is the
+   reviewer skill's path (`/opt/oval/skills/reviewer/SKILL.md`), the repository, the branch, and
+   the bead's text and done-when. Say which tests would fail without the change. Answer each
+   review point with a new commit, and say what changed.
 7. **Never approve, queue or merge your own branch**, even if your token could. The reviewer
    queues it. If mf drops it from the merge queue, fix what it says and push again.
 8. **When mf tells you it merged,** message the coordinator: the bead, the branch, merged. Then
