@@ -17,8 +17,10 @@ and the developer. Gaps 2, 3 and 7 below then belong to mf's design of that feat
   model. Groups them into lanes of non-overlapping work, each lane with one model. Starts a
   developer per lane, watches them and puts them back on track. Its own box reads mf and reads
   and writes Beads. Nothing more.
-- **Developer.** Works through its lane's beads in priority order. Writes code and tests, runs a
-  minimal set of tests, then pushes for CI. Once CI is green, asks a reviewer. On merge, moves on
+- **Developer.** Works through its lane's beads in priority order. Writes code and tests, runs only
+  the tests it thinks relate to the change, then pushes for CI, which runs the full suite. While
+  CI runs, it reviews its own diff and runs further related tests. Once CI is green, asks a
+  reviewer, who reviews by reading and doesn't rerun the suite. On merge, moves on
   to the next bead until the lane is done.
 - **Reviewer.** Reads the branch and gives feedback. When it's mergeable, queues it in mf.
 
@@ -29,7 +31,7 @@ and the developer. Gaps 2, 3 and 7 below then belong to mf's design of that feat
 | Coordinator's box only reads mf | `zone.own.reach`: GET on the API, fetch only on git. The zone (what its children may have) stays wide. | **Works.** It's in the manifests. |
 | Children get more than the coordinator itself | A spawn is checked against the whole zone, not `own`. A child beyond `own` is started by the control host and audited (`spawn.beyond_own`). | **Works.** |
 | A model per developer | `spawn`'s `agent.model`, within `zone.llm.models` | **Works.** |
-| CI result goes to the developer | mf `ci_finished`, routed to the session that pushed (Wicket-Caller, `caller: true`) | **Works.** |
+| CI result goes to the developer | mf `ci_finished` goes to the agent linked to the forge identity that pushed, which a new developer usually isn't | **Doesn't reach new developers.** They run `mf ci wait` in the background instead. |
 | Changes requested goes to the developer | mf `review` notice to the branch's owner | **Works.** |
 | Dropped from the merge queue goes to the developer | mf `queue_notice`, to the queuer and the owner | **Works.** |
 | Merged goes to the developer | mf `merged` notice to the owner | **Works.** |
@@ -98,8 +100,9 @@ A skill alone doesn't restrict anything: a model can ignore it. Keep the two par
   reviewer token.
 - **Behaviour in skills, baked into the image.** One image with `/opt/oval/skills/coordinator`,
   `/developer` and `/reviewer`. Each role's task says "read your role's skill" (or the harness
-  loads it from `agent.env`). Project specifics, like which repo and which Beads database, stay in
-  the repo's own skills (wicket's `.claude/skills`). That way a role update is an image build, not
+  loads it from `agent.env`). Project specifics, like how a repo builds and names branches, stay in
+  the repo's own skills (wicket's `.claude/skills`). Where they disagree on the process (testing,
+  review), the role skill wins. That way a role update is an image build, not
   a change to every manifest.
 
 ## Open work

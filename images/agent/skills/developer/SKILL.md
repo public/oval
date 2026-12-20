@@ -9,7 +9,10 @@ A coordinator started you to work through one lane of beads. Your brief names th
 lane, and how to reach the project's Beads. You find the lane's beads yourself.
 
 Read the repository's own instructions first (its `AGENTS.md`, `CLAUDE.md` or skills): they say how
-that project builds, tests and names its branches.
+that project builds, tests and names its branches. One rule here wins over them: **testing**. Run
+only the tests you think relate to your change and rely on CI for the full pass. If the repository
+says to run its full suite or a "full" preflight before every push, don't; its cheap checks (format,
+lint, lockfiles) are fine.
 
 ## Ask your coordinator
 

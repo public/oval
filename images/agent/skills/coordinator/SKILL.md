@@ -89,6 +89,9 @@ text and done-when, and sends you its updates: record them in the bead for it.
 - A developer messages you when a bead is merged, blocked or given up, with the branch and one
   line of why. mf's notices go to the developer, not to you, so this is how you learn about
   progress. The bead itself already says so: the developer claims, comments and closes.
+- Developers test only what their change touches and let CI run the full suite; while CI runs they
+  review their own diff and run further related tests. A developer running the whole suite or a
+  repository's "full" preflight locally is off track: tell it so.
 - If a developer is lost, confused or off track, message it. Restate the bead and the done-when,
   or narrow the bead. If it keeps failing, stop it and start the lane again, on a stronger model if
   the work needs one.
