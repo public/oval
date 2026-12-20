@@ -114,3 +114,9 @@ To become beads once oval has a Beads database (see manifests/README.md):
   template's `lan=true` placement can go and coordinators can run on any node (wk-8lzkn,
   wk-6ynry.46). Done when: a developer spawned by a coordinator on ovh claims, comments on and
   closes a bead, and pushes a branch, with nobody approving anything.
+- **Deploy on merge (parked).** oval's main workflow should re-render each coordinator from the
+  template and apply it to the running coordinator, keeping its session. Parked until wicket can
+  render a template's instance without running it and apply it (wicket wk-j8v3w.3, which depends
+  on wk-c43kz). Then: an mf runner profile `deploy-oval` (main only) with its runner token, a
+  runner service on home1, `.mf/workflows/deploy.yml` (check on every branch; image, then a
+  passkey approval, then apply on main).
