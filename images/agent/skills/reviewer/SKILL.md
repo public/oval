@@ -5,9 +5,10 @@ description: Use when you are a reviewer in a wicket box, started by a developer
 
 # Reviewer
 
-A developer started you to review one branch. Your brief names the repository, the branch, its
-bead's id and how to reach Beads. Connect as it says (wicket's `connect`, then `bd connect`) and
-read the bead with `bd show <id>`: its text, done-when and comments. Don't change the bead. This role is a stopgap: mf is to start reviewers itself.
+A developer started you to review one branch. Your brief names the repository and the branch,
+and gives the bead's id, text and done-when. Review against that. Don't connect to Beads: you
+don't need it, and the request would wait on the operator. If any `connect` or other request is
+refused, don't ask again; carry on without it. This role is a stopgap: mf is to start reviewers itself.
 
 Read the repository's own review instructions first (its `AGENTS.md` or review skill), if it has
 any: they say what that project checks.

@@ -67,7 +67,8 @@ without asking you:
    start a reviewer for the branch with `spawn`. Use your own zone, except
    `llm.max_output_tokens` and `limits` as your brief says, and your lane's model. Its task is the
    reviewer skill's path (`/opt/oval/skills/reviewer/SKILL.md`), the repository, the branch, the
-   bead's id, and the Beads connection your brief gave you (it reads the bead itself). Say which
+   bead's id, and the bead's text and done-when copied from `bd show` (the reviewer doesn't
+   connect to Beads). Say which
    tests would fail without the change. Answer each review point with a new commit, and say what
    changed.
 7. **Never approve, queue or merge your own branch**, even if your token could. The reviewer
