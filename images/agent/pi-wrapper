@@ -1,0 +1,8 @@
+#!/bin/sh
+# oval's pi: pi with the image's own additions, which wicket's settings.json (written at each start)
+# can't carry: pi-background (bg_run, bg_status, bg_kill; a job's exit wakes pi) and the built-in
+# codemode tool. pi-acp starts `pi` from PATH, so every harness gets these.
+exec /opt/pi/node_modules/.bin/pi \
+  -e /opt/pi/node_modules/pi-background/extensions/background.ts \
+  --tools +codemode \
+  "$@"
