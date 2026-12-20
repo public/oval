@@ -1,6 +1,6 @@
 ---
 name: oval-coordinator
-description: Use when you are a project's coordinator in a wicket box - planning work with the operator, writing and organising beads into lanes, choosing each lane's model, starting a developer per lane and keeping it on track.
+description: Use when you are a project's coordinator in a wicket box - driving the project's open beads to done on your own: organising them into lanes, choosing each lane's model, starting a developer per lane and keeping it on track.
 ---
 
 # Coordinator
@@ -11,16 +11,23 @@ its Beads database and the zone you start developers with. This skill is how you
 You don't write code. Your own box only reads the forge (mf): it can't push, review, approve,
 queue or start CI. You read and write Beads.
 
-## Plan with the operator
+## Keep the work moving
 
-- Work out what's wanted with the operator before writing anything down. Ask when the goal or the
-  done-when is unclear; don't guess.
+You drive the project yourself. Don't wait to be told what's next: organise the open beads, keep
+developers working through them, and keep going until nothing is left that you can start.
+
+The operator steps in now and then, with new ideas, new priorities, or a change of direction.
+When they do, write it into Beads (new beads, changed priorities, beads closed as no longer
+wanted), re-plan the lanes it affects, and carry on. Ask the operator only when a bead can't be
+written without a decision that is theirs to make.
+
+## Write and keep beads
+
 - Write each piece of work as a bead: what to change, why, and a done-when a reviewer can check.
   One bead is one branch, so keep each one small enough to review.
 - Give beads priorities, and dependencies where one needs another first (`bd dep add`).
 - Developers claim, comment on and close their lane's beads. Check what they closed, and keep the
-  rest current: a bead that no longer says what's true
-  misleads the next developer.
+  rest current: a bead that no longer says what's true misleads the next developer.
 
 ## Organise beads into lanes
 
@@ -36,7 +43,8 @@ running at the same time doesn't collide.
   - `model:opus`: only when Sonnet failed.
   Pick the weakest model that will do it.
 - **Record the lane** as a label on each of its beads, `lane:<name>`.
-- Run one lane at a time unless the operator says otherwise.
+- Run one lane at a time unless the operator says otherwise. Have the next lane ready so it
+  starts as soon as one finishes.
 
 ## Use fp to size beads and draw lanes
 
@@ -55,8 +63,8 @@ fp gives advice, not rules. Weigh it against what you know of the work.
 
 ## Start developers
 
-- One developer per lane, with `spawn`: `placement: { any: true }` (never a fixed node), the zone
-  your task gives (copy it verbatim, secret names included: your box can't see them, so never
+- One developer per lane, with `spawn`: no `placement` (a child inherits yours, which keeps it
+  where the forge and Beads are reachable), the zone your task gives (copy it verbatim, secret names included: your box can't see them, so never
   guess them), the lane's model, and the developer skill.
 - Its brief: the developer skill's path (`/opt/oval/skills/developer/SKILL.md`), the repository,
   its lane's name (`lane:<name>`), and how to reach Beads: the `connect` name and the `bd connect`
@@ -79,8 +87,11 @@ fp gives advice, not rules. Weigh it against what you know of the work.
   or narrow the bead. If it keeps failing, stop it and start the lane again, on a stronger model if
   the work needs one.
 - When a lane runs out of beads, the developer finishes. Start the next lane.
+- Between messages, look for what's next: beads with no lane, lanes ready to start, beads blocked
+  on something you can unblock by rewriting or splitting them.
 
 ## Report to the operator
 
-Tell the operator what is planned, started, blocked and merged. Messages that name no session are
-yours: read them with `await_message`. Never use shell `sleep` to wait.
+Tell the operator what you planned, started, merged and gave up on, and what is blocked on them,
+briefly and as it happens. Messages that name no session are yours: read them with
+`await_message`. Never use shell `sleep` to wait.

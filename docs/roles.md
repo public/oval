@@ -4,7 +4,7 @@ What each role should be able to do, what wicket (main at 1099859d8) and mf (mai
 us enforce today, and what's missing. "Instructions only" means it holds only because a role's
 brief says so: nothing stops a model that ignores its brief.
 
-## Direction (Alex, 2026-12-20)
+## Direction (2026-12-20)
 
 Not everything needs to be tightly enforced yet. The reviewer is to become a feature of mf, not
 an oval role: a developer marks its branch ready to merge, mf starts that repo's reviewer, and the
@@ -13,7 +13,7 @@ and the developer. Gaps 2, 3 and 7 below then belong to mf's design of that feat
 
 ## The roles
 
-- **Coordinator.** Plans work with Alex. Writes beads, gives them priorities, dependencies and a
+- **Coordinator.** Plans work with the operator. Writes beads, gives them priorities, dependencies and a
   model. Groups them into lanes of non-overlapping work, each lane with one model. Starts a
   developer per lane, watches them and puts them back on track. Its own box reads mf and reads
   and writes Beads. Nothing more.
