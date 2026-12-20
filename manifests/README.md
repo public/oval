@@ -24,6 +24,7 @@ wicket run --template coordinator \
   --set beads_project_id=b689692d-9757-43c3-abdb-f9d6e62cd2db \
   --set dev_secret=forge-dev-wicket \
   --set reviewer_secret=forge-reviewer-wicket \
+  --set image=wicket/wicket-dev:current \
   --set target_volume=target-agents
 ```
 
@@ -38,6 +39,7 @@ wicket run --template coordinator \
   --set beads_project_id=2fbfcc19-ee1b-4f88-90de-87ed907c0e8d \
   --set dev_secret=mf-dev \
   --set reviewer_secret=forge-mf-reviewer \
+  --set image=wicket/wicket-dev:current \
   --set target_volume=target-microforge
 ```
 
@@ -52,6 +54,7 @@ wicket run --template coordinator \
   --set beads_project_id=210c784a-b474-49a5-be3b-075ceaf02c27 \
   --set dev_secret=forge-footprint-dev \
   --set reviewer_secret=forge-reviewer-footprint \
+  --set image=wicket/wicket-dev:current \
   --set target_volume=target-footprint
 ```
 
@@ -73,6 +76,7 @@ wicket run --template coordinator \
   --set beads_project_id=2884376e-9809-4c1c-bbab-fe21590237d0 \
   --set dev_secret=forge-dev-ma \
   --set reviewer_secret=forge-reviewer-ma \
+  --set image=wicket/wicket-dev:current \
   --set target_volume=target-ma
 ```
 
@@ -87,6 +91,7 @@ wicket run --template coordinator \
   --set beads_project_id=ddba56df-2bc0-402e-bbbb-7fd97c0e210f \
   --set dev_secret=forge-dev-pen \
   --set reviewer_secret=forge-reviewer-pen \
+  --set image=wicket/wicket-dev:current \
   --set target_volume=target-pen
 ```
 
@@ -103,6 +108,7 @@ wicket run --template coordinator \
   --set beads_project_id=9e490df3-1728-400f-b46e-cde7fd9ee25d \
   --set dev_secret=mf-ducat \
   --set reviewer_secret=forge-reviewer-ducat \
+  --set image=wicket/wicket-dev:current \
   --set target_volume=target-ducat
 ```
 

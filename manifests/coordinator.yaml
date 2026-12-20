@@ -93,6 +93,16 @@ template:
       places:
         - task
         - zone.inject[1].secret
+    image:
+      type: string
+      required: true
+      may_widen_reach: true
+      pattern: '[a-z0-9][a-z0-9._/-]*(:[A-Za-z0-9._-]+)?(@sha256:[0-9a-f]{64})?'
+      description: The image the coordinator, its developers and their reviewers run, which has the oval skills, fp, and the project's toolchain.
+      places:
+        - agent.image
+        - task
+        - zone.images[0]
     target_volume:
       type: string
       required: true
@@ -118,7 +128,7 @@ manifest:
     anthropic/claude-sonnet-5-5 or anthropic/claude-opus-5-5. Spawn each with exactly this zone
     (copy it verbatim, secret names included; your box can't see the secret names, so never guess
     them):
-    {"isolation":"gvisor","images":["wicket/wicket-dev:current"],"reach":[{"host":"home1.local","methods":["GET","POST"],"paths":["/git/${project}.git/info/refs","/git/${project}.git/git-upload-pack","/git/${project}.git/git-receive-pack"],"allow_dangerous":true},{"host":"home1.local","paths":["/healthz","/api/ci/drain","/api/ci/**","/api/whoami","/api/queue","/api/repos","/api/repos/${project}","/api/repos/${project}/**","/api/ci/${project}/**","/api/cli","/api/cli/**"]},{"host":"home1.local","methods":["POST"],"paths":["/api/repos/${project}/request","/api/repos/${project}/ci/run"]},{"host":"home1.local","methods":["POST"],"paths":["/api/repos/${project}/review","/api/repos/${project}/review/**","/api/repos/${project}/approve","/api/repos/${project}/merge-queue"]},{"host":"index.crates.io"},{"host":"static.crates.io"},{"host":"crates.io","paths":["/api/v1/crates/**"]},{"host":"registry.npmjs.org"}],"inject":[{"host":"home1.local","header":"Authorization","format":"Basic {basic:mf}","secret":"${dev_secret}","caller":true,"paths":["/git/**","/healthz","/api/ci/drain","/api/ci/**","/api/whoami","/api/queue","/api/repos","/api/repos/${project}","/api/repos/${project}/request","/api/repos/${project}/ci","/api/repos/${project}/ci/**","/api/repos/${project}/status","/api/repos/${project}/outcome","/api/repos/${project}/prime","/api/repos/${project}/tags","/api/repos/${project}/pins","/api/repos/${project}/pins/**","/api/repos/${project}/packages/**","/api/repos/${project}/audit","/api/ci/${project}/**","/api/cli","/api/cli/**"]},{"host":"home1.local","header":"Authorization","format":"Basic {basic:mf}","secret":"${reviewer_secret}","caller":true,"paths":["/api/repos/${project}/review","/api/repos/${project}/review/**","/api/repos/${project}/approve","/api/repos/${project}/merge-queue"]}],"volumes":[{"name":"cargo","path":"/volumes/cargo"},{"name":"${target_volume}","path":"/volumes/target"}],"accept_from":["mf"],"llm":{"models":["deepseek-v4.1-flash","claude-opus-5-5","claude-sonnet-5-5"],"max_requests":1000000,"max_output_tokens":1000000000},"limits":{"memory":"12g","memory_reserve":"1g","cpus":12,"cpus_reserve":0.25,"timeout":"600h","pids":8192}}
+    {"isolation":"gvisor","images":["${image}"],"reach":[{"host":"home1.local","methods":["GET","POST"],"paths":["/git/${project}.git/info/refs","/git/${project}.git/git-upload-pack","/git/${project}.git/git-receive-pack"],"allow_dangerous":true},{"host":"home1.local","paths":["/healthz","/api/ci/drain","/api/ci/**","/api/whoami","/api/queue","/api/repos","/api/repos/${project}","/api/repos/${project}/**","/api/ci/${project}/**","/api/cli","/api/cli/**"]},{"host":"home1.local","methods":["POST"],"paths":["/api/repos/${project}/request","/api/repos/${project}/ci/run"]},{"host":"home1.local","methods":["POST"],"paths":["/api/repos/${project}/review","/api/repos/${project}/review/**","/api/repos/${project}/approve","/api/repos/${project}/merge-queue"]},{"host":"index.crates.io"},{"host":"static.crates.io"},{"host":"crates.io","paths":["/api/v1/crates/**"]},{"host":"registry.npmjs.org"}],"inject":[{"host":"home1.local","header":"Authorization","format":"Basic {basic:mf}","secret":"${dev_secret}","caller":true,"paths":["/git/**","/healthz","/api/ci/drain","/api/ci/**","/api/whoami","/api/queue","/api/repos","/api/repos/${project}","/api/repos/${project}/request","/api/repos/${project}/ci","/api/repos/${project}/ci/**","/api/repos/${project}/status","/api/repos/${project}/outcome","/api/repos/${project}/prime","/api/repos/${project}/tags","/api/repos/${project}/pins","/api/repos/${project}/pins/**","/api/repos/${project}/packages/**","/api/repos/${project}/audit","/api/ci/${project}/**","/api/cli","/api/cli/**"]},{"host":"home1.local","header":"Authorization","format":"Basic {basic:mf}","secret":"${reviewer_secret}","caller":true,"paths":["/api/repos/${project}/review","/api/repos/${project}/review/**","/api/repos/${project}/approve","/api/repos/${project}/merge-queue"]}],"volumes":[{"name":"cargo","path":"/volumes/cargo"},{"name":"${target_volume}","path":"/volumes/target"}],"accept_from":["mf"],"llm":{"models":["deepseek-v4.1-flash","claude-opus-5-5","claude-sonnet-5-5"],"max_requests":1000000,"max_output_tokens":1000000000},"limits":{"memory":"12g","memory_reserve":"1g","cpus":12,"cpus_reserve":0.25,"timeout":"600h","pids":8192}}
     Its reviewers get the same zone, except llm.max_output_tokens 100000000 (so they fit in the
     developer's budget) and limits {"memory":"4g","memory_reserve":"1g","cpus":4,"cpus_reserve":0.25,"timeout":"600h","pids":8192}. Put both in the developer's brief.
 
@@ -132,7 +142,7 @@ manifest:
     harness: acp
     acp: { command: [pi-acp], profile: pi-acp }
     model: anthropic/claude-opus-5-5
-    image: wicket/wicket-dev:current
+    image: "${image}"
     # Developer and reviewer boxes it starts, over its whole life (wk-onc50.23: a lifetime count).
     max_children: 1000
     env:
@@ -143,7 +153,7 @@ manifest:
     # mf notifies the coordinator, and its developers inherit at most this (Microforge, 2026-12-19).
     accept_from: [mf]
     isolation: gvisor
-    images: [wicket/wicket-dev:current]
+    images: ["${image}"]
     # It starts developer and reviewer boxes within its zone, and never decides a request for
     # more: an approval of its children's is an operator's (wk-onc50.18).
     escalation: { grant: false }
