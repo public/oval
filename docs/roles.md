@@ -109,6 +109,14 @@ A skill alone doesn't restrict anything: a model can ignore it. Keep the two par
 
 To become beads once oval has a Beads database (see manifests/README.md):
 
+- **pi's extensions come from the image, not wicket.** wicket writes pi extensions into every pi
+  box at start (`claude-sdk.ts` for Claude models, a vendored `subagent/`), and pi refuses to start
+  with two extensions registering one tool, so the image can't bring its own yet. Wanted: wicket
+  skips those when the image's `wicket.entry.features` label says `pi-extensions`; oval then ships
+  a Claude provider (the proxy at `http://wicket.internal:8080/r/claude`, login from
+  `WICKET_CLAUDE_LOGIN`) and loads `@ravshansbox/pi-subagent` (installed, not yet loaded), and
+  wicket deletes its copies. Until then oval's pi agents run on DeepSeek. Done when: a pi box on
+  the oval image runs a Claude model and a background subagent with wicket writing neither.
 - **Developers on wicket links.** Switch the developer skill, the coordinator skill and the
   coordinator template to the links system once wicket supports it: standing link grants that
   cover a zone's descendants (wk-7h9ki) and `accept_from` entries that accept them (wk-ns99b).
