@@ -25,6 +25,18 @@ coordinator what blocks them.
 
 ## Each bead
 
+Keep the bead current as you go, so the coordinator and the next person can see where it is
+without asking you:
+
+- **In progress** when you start: claim it (`bd update <id> --claim`).
+- **A comment at each step** (`bd comments add <id> "..."`): the branch you started; the plan, in
+  a line or two, and anything `fp plan` changed about it; each CI result you had to fix and what
+  was wrong; review requested; each round of changes asked for and what you did; anything you
+  found that the bead didn't say.
+- **Blocked** when something outside the bead stops you (`bd update <id> --status blocked`),
+  with a comment saying what.
+- **Done** when it merges: `bd close <id>`.
+
 1. **Branch.** Start one branch per bead from the latest main, named as the repository says (on
    mf, `agent/<bead id>-<slug>`).
 2. **Write the change** and its tests. Keep to the bead: anything else you notice goes in your
@@ -37,9 +49,10 @@ coordinator what blocks them.
 6. **Ask for review** once CI is green and you think it's ready to merge: `mf request`, then
    start a reviewer for the branch with `spawn`. Use your own zone, except
    `llm.max_output_tokens` and `limits` as your brief says, and your lane's model. Its task is the
-   reviewer skill's path (`/opt/oval/skills/reviewer/SKILL.md`), the repository, the branch, and
-   the bead's id and the same Beads connection your brief gave you (it reads the bead itself). Say which tests would fail without the change. Answer each
-   review point with a new commit, and say what changed.
+   reviewer skill's path (`/opt/oval/skills/reviewer/SKILL.md`), the repository, the branch, the
+   bead's id, and the Beads connection your brief gave you (it reads the bead itself). Say which
+   tests would fail without the change. Answer each review point with a new commit, and say what
+   changed.
 7. **Never approve, queue or merge your own branch**, even if your token could. The reviewer
    queues it. If mf drops it from the merge queue, fix what it says and push again.
 8. **When mf tells you it merged,** close the bead (`bd close <id>`, with the branch as its
