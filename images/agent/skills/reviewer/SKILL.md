@@ -5,8 +5,9 @@ description: Use when you are a reviewer in a wicket box, started by a developer
 
 # Reviewer
 
-A developer started you to review one branch. Your brief names the repository, the branch and its
-bead (text and done-when). This role is a stopgap: mf is to start reviewers itself.
+A developer started you to review one branch. Your brief names the repository, the branch, its
+bead's id and how to reach Beads. Connect as it says (wicket's `connect`, then `bd connect`) and
+read the bead with `bd show <id>`: its text, done-when and comments. Don't change the bead. This role is a stopgap: mf is to start reviewers itself.
 
 Read the repository's own review instructions first (its `AGENTS.md` or review skill), if it has
 any: they say what that project checks.

@@ -18,7 +18,8 @@ queue or start CI. You read and write Beads.
 - Write each piece of work as a bead: what to change, why, and a done-when a reviewer can check.
   One bead is one branch, so keep each one small enough to review.
 - Give beads priorities, and dependencies where one needs another first (`bd dep add`).
-- Close beads that are done, and keep the rest current: a bead that no longer says what's true
+- Developers claim, comment on and close their lane's beads. Check what they closed, and keep the
+  rest current: a bead that no longer says what's true
   misleads the next developer.
 
 ## Organise beads into lanes
@@ -58,8 +59,11 @@ fp gives advice, not rules. Weigh it against what you know of the work.
   your task gives (copy it verbatim, secret names included: your box can't see them, so never
   guess them), the lane's model, and the developer skill.
 - Its brief: the developer skill's path (`/opt/oval/skills/developer/SKILL.md`), the repository,
-  and the lane's beads in priority order, each with its text (description, done-when, the
-  comments that matter). Developers don't read Beads.
+  its lane's name (`lane:<name>`), and how to reach Beads: the `connect` name and the `bd connect`
+  line from your own task. Don't copy beads into the brief: the developer finds its lane's beads
+  itself, so what you change in Beads reaches it.
+- Before you start it, check the lane is ready: every bead labelled, with a done-when, and
+  dependencies set so `bd ready --label lane:<name>` gives them in the order you want.
 - The brief also gives what its reviewers get: each developer starts a reviewer per branch, in
   its own zone but with the `llm.max_output_tokens` and `limits` your task gives for reviewers, so
   it fits in the developer's budget.
@@ -70,7 +74,7 @@ fp gives advice, not rules. Weigh it against what you know of the work.
 
 - A developer messages you when a bead is merged, blocked or given up, with the branch and one
   line of why. mf's notices go to the developer, not to you, so this is how you learn about
-  progress. Record it in Beads yourself.
+  progress. The bead itself already says so: the developer claims, comments and closes.
 - If a developer is lost, confused or off track, message it. Restate the bead and the done-when,
   or narrow the bead. If it keeps failing, stop it and start the lane again, on a stronger model if
   the work needs one.

@@ -5,12 +5,23 @@ description: Use when you are a developer in a wicket box working through a lane
 
 # Developer
 
-A coordinator started you to work through one lane of beads. Your brief names the repository and
-lists the beads in priority order, each with its text and done-when. You don't read or write Beads:
-the coordinator records progress.
+A coordinator started you to work through one lane of beads. Your brief names the repository, your
+lane, and how to reach the project's Beads. You find the lane's beads yourself.
 
 Read the repository's own instructions first (its `AGENTS.md`, `CLAUDE.md` or skills): they say how
 that project builds, tests and names its branches.
+
+## Find your lane
+
+1. Connect to Beads as your brief says: wicket's `connect(name: ...)` for the Beads server, then
+   `bd connect` with the address and project id it gives, in your checkout.
+2. `bd ready --label lane:<lane>` lists the lane's beads that nothing blocks, highest priority
+   first. Take the first. `bd show <id>` gives its text, done-when and comments.
+3. Claim it (`bd update <id> --claim`) before you start, so nobody else takes it.
+4. Read the comments as you go: the coordinator may add to a bead while you work on it.
+
+Only take beads labelled with your lane. If none is ready but some are blocked, tell the
+coordinator what blocks them.
 
 ## Each bead
 
@@ -27,12 +38,13 @@ that project builds, tests and names its branches.
    start a reviewer for the branch with `spawn`. Use your own zone, except
    `llm.max_output_tokens` and `limits` as your brief says, and your lane's model. Its task is the
    reviewer skill's path (`/opt/oval/skills/reviewer/SKILL.md`), the repository, the branch, and
-   the bead's text and done-when. Say which tests would fail without the change. Answer each
+   the bead's id and the same Beads connection your brief gave you (it reads the bead itself). Say which tests would fail without the change. Answer each
    review point with a new commit, and say what changed.
 7. **Never approve, queue or merge your own branch**, even if your token could. The reviewer
    queues it. If mf drops it from the merge queue, fix what it says and push again.
-8. **When mf tells you it merged,** message the coordinator: the bead, the branch, merged. Then
-   start the next bead.
+8. **When mf tells you it merged,** close the bead (`bd close <id>`, with the branch as its
+   reason), message the coordinator: the bead, the branch, merged. Then take the next ready bead
+   in your lane.
 
 ## fp
 
@@ -50,9 +62,10 @@ that project builds, tests and names its branches.
 
 - If a bead is unclear, contradicts the code, or depends on something that isn't there, message
   the coordinator with what's in the way, and go on with the next bead you can do.
-- If you give up on a bead, message the coordinator: the bead, the branch, given up, and one line
+- Record what you learn that the next person needs as a comment on the bead (`bd comments add`).
+- If you give up on a bead, unclaim it, comment why, and message the coordinator: the bead, the branch, given up, and one line
   of why.
 
 ## Done
 
-When the lane has no beads left, tell the coordinator, then call `finish`.
+When your lane has no open beads left, tell the coordinator, then call `finish`.
