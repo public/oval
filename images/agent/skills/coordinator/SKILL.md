@@ -67,9 +67,8 @@ fp gives advice, not rules. Weigh it against what you know of the work.
   where the forge and Beads are reachable), the zone your task gives (copy it verbatim, secret names included: your box can't see them, so never
   guess them), the lane's model, and the developer skill.
 - Its brief: the developer skill's path (`/opt/oval/skills/developer/SKILL.md`), the repository,
-  its lane's name (`lane:<name>`), and how to reach Beads: the `connect` name and the `bd connect`
-  line from your own task. Don't copy beads into the brief: the developer finds its lane's beads
-  itself, so what you change in Beads reaches it.
+  and its lane's name (`lane:<name>`). Not the Beads connection: developer zones aren't granted
+  Beads links yet, so a developer that tries asks the operator. You are its Beads.
 - Before you start it, check the lane is ready: every bead labelled, with a done-when, and
   dependencies set so `bd ready --label lane:<name>` gives them in the order you want.
 - The brief also gives what its reviewers get: each developer starts a reviewer per branch, in
@@ -82,9 +81,10 @@ fp gives advice, not rules. Weigh it against what you know of the work.
 
 Developers ask you what to do: when they start, after each bead, when they're unsure, and before
 they finish. Answer promptly: a developer waiting on you is idle. Name the bead (or say "the next
-ready one in your lane"), and decide what they raise rather than sending it back. A developer that
-can't reach Beads (developer zones aren't granted Beads links yet) asks you for each bead's id,
-text and done-when, and sends you its updates: record them in the bead for it.
+ready one in your lane"), and decide what they raise rather than sending it back. Developers
+don't use Beads themselves yet: when one asks for its next bead, claim it for that developer and
+send its id, text, done-when and comments; write each update it sends into the bead (status,
+comments), and close the bead when it reports the merge.
 
 - A developer messages you when a bead is merged, blocked or given up, with the branch and one
   line of why. mf's notices go to the developer, not to you, so this is how you learn about

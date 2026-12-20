@@ -121,7 +121,7 @@ manifest:
 
     Beads: call wicket's connect(name: "bd-${project}.beads"), then in your checkout:
     bd connect http://bd-${project}.beads.wicket.internal:${beads_port} --expect-project-id ${beads_project_id} --allow-plaintext --force
-    Give each developer that connect name and that line, for itself and its reviewers.
+    That is for you only: developers and reviewers don't connect to Beads (see your skill).
 
     Developers: spawn each with harness: acp, acp: { command: [pi-acp], profile: pi-acp }, and its
     lane's model as agent.model: opencode-go/deepseek-v4.1-flash (never the bare id),
