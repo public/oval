@@ -1,4 +1,4 @@
-# Roles: coordinator, developer, reviewer
+# Roles: coordinator, developer, reviewer, ops
 
 What each role should be able to do, what wicket (main at 1099859d8) and mf (main at 82b4bad7) let
 us enforce today, and what's missing. "Instructions only" means it holds only because a role's
@@ -23,6 +23,10 @@ and the developer. Gaps 2, 3 and 7 below then belong to mf's design of that feat
   reviewer, who reviews by reading and doesn't rerun the suite. On merge, moves on
   to the next bead until the lane is done.
 - **Reviewer.** Reads the branch and gives feedback. When it's mergeable, queues it in mf.
+- **Ops.** One for the installation. Does the forge work and live checks coordinators can't do
+  from their boxes, with an mf token for every repository. Starts short-lived check boxes with no
+  secrets, only the reach a check needs, and small limits, and ends them. No host access: grants,
+  limits, deploys and host work stay the operator's.
 
 ## What works today
 

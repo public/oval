@@ -102,7 +102,7 @@ RUN echo "${FP_SHA256}  /usr/local/bin/fp" | sha256sum -c --quiet \
  && chmod 0755 /usr/local/bin/fp \
  && fp --version
 
-# oval's role skills (coordinator, developer): read from here, since wicket writes the harnesses'
+# oval's role skills (coordinator, developer, reviewer, ops): read from here, since wicket writes the harnesses'
 # own config directories (Claude Code's skills, PI_CODING_AGENT_DIR) at each start. A role's task
 # names its skill's path.
 COPY skills /opt/oval/skills

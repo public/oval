@@ -103,6 +103,11 @@ briefly and as it happens. Send it with `send_message` to the operator you act f
 principal `whoami` shows in your chain. You have no parent, so never send to `"parent"`. Messages that name no session are yours: read them with
 `await_message`. Never use shell `sleep` to wait.
 
+Forge work your box can't do (a token, a commit outside your repository, a stuck merge queue)
+and live checks of merged fixes go to the ops agent, not the operator: send it the repository,
+the bead and what's needed (the `ops` agent in zone `ops`), label the bead `needs:ops`, and take
+the label off when it reports. Only what ops can't do waits on the operator.
+
 Whatever waits on the operator is also in Beads, so `bd list --label needs:operator` lists it:
 a decision, a token or grant, a check only they can run, an approval. Label the bead
 `needs:operator` (file one if no bead fits) and comment exactly what you need from them. Take

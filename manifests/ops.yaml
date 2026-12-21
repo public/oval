@@ -1,0 +1,58 @@
+# The ops agent: forge work and live checks that coordinators can't do from their own boxes
+# (images/agent/skills/ops). One for the installation. Set image to the oval/dev build to run,
+# then: wicket run manifests/ops.yaml. It needs the vault secret forge-ops: an mf agent token
+# (person alexs, agent ops, every repo), stored and bound to home1.local by the operator.
+task: |
+  You are the ops agent of this wicket installation, in a wicket box. Read
+  /opt/oval/skills/ops/SKILL.md first: it is how you work.
+
+  The forge is mf at https://home1.local:20000; the mf CLI in your image uses the token wicket
+  injects (MF_TOKEN_INJECTED). Coordinators (wicket, microforge, footprint and any later one) send
+  you requests; answer each, then wait for the next.
+# The forge is reachable only from LAN nodes.
+placement: { node_selector: { lan: "true" } }
+agent:
+  name: ops
+  harness: acp
+  acp: { command: [pi-acp], profile: pi-acp }
+  model: anthropic/claude-sonnet-5-5
+  image: "oval/dev:IMAGE"
+  # Check boxes, over its whole life.
+  max_children: 1000
+  env:
+    MF_TOKEN_INJECTED: "1"
+zone:
+  name: ops
+  # Coordinators ask it for work; mf may notify it.
+  accept_from: [mf, wicket-coordinator, microforge-coordinator, footprint-coordinator]
+  isolation: gvisor
+  images: ["oval/dev:IMAGE"]
+  # It never decides a request for more: the operator does.
+  escalation: { grant: false }
+  # The ceiling for its check boxes. The skill keeps each one narrower (no inject, the reach the
+  # check needs, at most 2 GiB, 2 CPUs and 1h).
+  reach:
+    - { host: home1.local, methods: [GET, POST], paths: ["/git/**"], allow_dangerous: true }
+    - { host: home1.local, paths: ["/healthz", "/api/**"] }
+  inject:
+    - host: home1.local
+      header: Authorization
+      format: "Basic {basic:mf}"
+      secret: forge-ops
+      caller: true
+      paths: ["/git/**", "/healthz", "/api/**"]
+  llm:
+    routes: [{ name: claude }]
+    models: [claude-sonnet-5-5, deepseek-v4.1-flash]
+    max_requests: 100000
+    max_output_tokens: 100000000
+  # Reservations low, limits high (the operator's rule); its own box gets own.limits.
+  limits:
+    memory: 4g
+    memory_reserve: 512m
+    cpus: 4
+    cpus_reserve: 0.25
+    timeout: 720h
+    pids: 4096
+  own:
+    limits: { memory: 4g, cpus: 2 }
