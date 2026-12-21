@@ -25,9 +25,34 @@ written without a decision that is theirs to make.
 
 - Write each piece of work as a bead: what to change, why, and a done-when a reviewer can check.
   One bead is one branch, so keep each one small enough to review.
-- Give beads priorities, and dependencies where one needs another first (`bd dep add`).
+- Record dependencies wherever one bead needs another first (`bd dep add`): priorities count them.
+- Give every bead a priority as "Set priorities" below says.
 - Developers claim, comment on and close their lane's beads. Check what they closed, and keep the
   rest current: a bead that no longer says what's true misleads the next developer.
+
+## Set priorities
+
+Nobody estimates how big a bead is: estimates of effort are poorly calibrated, so they aren't used.
+Split work instead, until each bead is one branch (above), and rank beads by what waiting costs.
+
+- **P0 is for broken now.** Something is broken and blocks work today: merges, CI, reviews,
+  developer boxes, deploys or the forge. Every P0 says in its description what it blocks. A design
+  or a feature is never P0, however much it matters.
+- **Everything else is scored** with a label `cod:V-T`, and a comment giving the reason for each
+  number:
+  - V, value: 1 nice to have; 3 noticeably better to run or use the project; 9 the operator asked
+    for it, or a core feature doesn't work.
+  - T, time criticality: 0 waiting costs nothing; 1 it gets worse or dearer over time (data piling
+    up, workarounds growing); 3 a date, or harm happening now.
+  - U, unblocks, isn't judged: it is the bead's dependents (so record them), plus 5 with the label
+    `frees:pipeline` when it frees the whole pipeline (CI, merges, reviews or developer boxes).
+  - The score is V + T + U. `lane-audit --priorities` lists each bead's score and the priority it
+    maps to: the top fifth P1, the next three fifths P2, the rest P3. P4 is kept for "someday".
+    Set that priority.
+- Score a bead when you file it, and re-score the beads an operator's change of direction touches.
+- `lane-audit --repo R --slow` lists branches that needed three times the median pushes or more to
+  merge: rework rounds of CI and review. Each such bead was too big or unclear: split work like it in
+  future. Elapsed hours aren't a size signal: they mostly count nights and waiting.
 
 ## Organise beads into lanes
 

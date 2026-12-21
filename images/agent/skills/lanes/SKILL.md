@@ -71,8 +71,10 @@ developer finishes.
 whose bd reaches the project, reads the open beads, the branches on mf and main's history, and
 reports, per lane, open and in-progress counts, P0s and P1s and its developers, then
 everything that breaks the rules above: beads merged but still in progress, beads with no lane
-or several, developers with several beads in progress and no branch, or across lanes, lanes with several developers, and lanes with P0/P1 work and no
-developer. It changes nothing; `--json` gives the same for scripts.
+or several, developers with several beads in progress and no branch, or across lanes, lanes with several developers, branches nobody watches (pushed, not on main,
+and gone from mf's queue: dropped, changes requested, or their developer ended), and lanes with
+P0/P1 work and no developer. Give each unwatched branch to its lane's developer to finish, or close
+its bead and say why; reopen a closed bead whose branch never merged. It changes nothing; `--json` gives the same for scripts.
 
 Run it before you start or replace a developer, and whenever the operator asks how the lanes
 stand. Fix what it reports:

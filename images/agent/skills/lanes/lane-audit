@@ -4,13 +4,19 @@
 Run in a checkout whose bd reaches the project's Beads. Reads only; changes nothing.
   lane-audit [--repo R]          the report; with --repo, each in-progress bead's branch on mf too
   lane-audit [--repo R] --json   the same, as JSON
+  lane-audit --priorities        each open bead's cost-of-delay score (labels cod:V-T, frees:pipeline,
+                                 open dependents) and the priority it maps to; P0s and unscored beads apart
+  lane-audit --repo R --slow     bead branches merged in the last 30 days that took three times the median
+                                 pushes or more (rework rounds), with their CI runs, verdicts and hours
 """
-import collections, json, re, subprocess, sys
+import collections, datetime, json, re, statistics, subprocess, sys
 
 def beads():
     out = subprocess.run(["bd", "list", "--status", "open,in_progress,blocked", "--limit", "10000", "--json"],
                          check=True, capture_output=True, text=True).stdout
     return json.loads(out)
+
+queued = set()
 
 def branches(repo):
     """bead id -> its branches' states, from mf's queue (a bead's branch names it)."""
@@ -18,12 +24,38 @@ def branches(repo):
     if out.returncode:
         sys.exit(f"lane-audit: mf queue -R {repo}: {out.stderr.strip()}")
     m = collections.defaultdict(list)
+    queued.clear()
     for b in json.loads(out.stdout):
+        queued.add(b["ref"].removeprefix("refs/heads/"))
         state = "merge queue" if b.get("merge_queue") else "review" if b.get("requested") else "fix CI" if b.get("ci") in ("fail", "error") else "pushed"
         named = re.match(r"([a-z0-9]+-[a-z0-9]+(?:\.[0-9]+)*)", b["ref"].split("/")[-1])
         for key in filter(None, {b.get("issue"), named and named.group(1)}):
             m[key].append(state)
     return m
+
+def lost_branches(queued, merged, items):
+    """Pushed agent/* branches with work not on main that mf's queue no longer lists (dropped, changes
+    requested, or their developer ended): nobody watches them. Leaves out branches whose bead main names."""
+    open_ids = {b["id"]: b for b in items}
+    refs = subprocess.run(["git", "for-each-ref", "--format=%(refname:short) %(committerdate:short)", "refs/remotes/origin/agent/"],
+                          capture_output=True, text=True).stdout.split("\n")
+    lost = []
+    for line in filter(None, refs):
+        ref, day = line.split(" ", 1)
+        name = ref.removeprefix("origin/")
+        if name in queued:
+            continue
+        m = re.match(r"agent/([a-z0-9]+-[a-z0-9]+(?:\.[0-9]+)*)", name)
+        bid = m and m.group(1)
+        if bid in merged:
+            continue
+        cherry = subprocess.run(["git", "cherry", "origin/main", ref], capture_output=True, text=True).stdout
+        if "+ " not in cherry:
+            continue
+        b = open_ids.get(bid)
+        lost.append({"branch": name, "pushed": day, "bead": bid, "status": b["status"] if b else "closed or none",
+                     "assignee": (b or {}).get("assignee")})
+    return sorted(lost, key=lambda x: x["pushed"], reverse=True)
 
 def merged_ids():
     """Bead ids main's commit subjects name, as '(id)' or '(id, id)', from the checkout's origin/main."""
@@ -34,7 +66,83 @@ def merged_ids():
             ids.update(x.strip() for x in group.split(","))
     return ids
 
+def ts(s):
+    return datetime.datetime.fromisoformat(s.replace("Z", "+00:00"))
+
+def priorities(items):
+    """Score = value + time criticality + open dependents (+5 frees:pipeline); top fifth P1, next three fifths P2, rest P3."""
+    p0, unscored, scored = [], [], []
+    for b in items:
+        if b.get("issue_type") == "epic" or (b.get("priority") == 4):
+            continue
+        labels = b.get("labels") or []
+        if b.get("priority") == 0:
+            p0.append(b); continue
+        cod = next((m for m in (re.fullmatch(r"cod:(\d+)-(\d+)", l) for l in labels) if m), None)
+        if not cod:
+            unscored.append(b); continue
+        u = (b.get("dependent_count") or 0) + (5 if "frees:pipeline" in labels else 0)
+        scored.append((int(cod.group(1)) + int(cod.group(2)) + u, b))
+    scored.sort(key=lambda x: -x[0])
+    n = len(scored)
+    # Cut scores at the fifths, so beads with equal scores always get the same priority.
+    cut1 = scored[max(0, -(-n // 5) - 1)][0] if n else 0
+    cut2 = scored[max(0, -(-4 * n // 5) - 1)][0] if n else 0
+    rows = []
+    for s, b in scored:
+        want = 1 if s >= cut1 else 2 if s >= cut2 else 3
+        rows.append({"id": b["id"], "score": s, "priority": b.get("priority"), "should_be": want, "title": b["title"]})
+    return {"p0": [b["id"] for b in p0], "unscored": [b["id"] for b in unscored], "scored": rows}, p0, unscored
+
+def slow(repo):
+    """Bead branches merged in the last 30 days, and those with three times the median pushes or more."""
+    since = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=30)).strftime("%Y-%m-%d")
+    out = subprocess.run(["mf", "outcome", "-R", repo, "--since", since, "--json"], capture_output=True, text=True)
+    if out.returncode:
+        sys.exit(f"lane-audit: mf outcome -R {repo}: {out.stderr.strip()}")
+    prefix = beads()[0]["id"].split("-")[0]  # this project's bead ids, e.g. wk
+    rows = []
+    for b in json.loads(out.stdout)["branches"]:
+        if not b.get("merges") or not b.get("heads"):
+            continue
+        if not re.match(re.escape(prefix) + r"-[a-z0-9]+(?:\.[0-9]+)*$", b.get("issue") or ""):
+            continue  # no bead: dependency bots, backup branches
+        start = min(ts(h["at"]) for h in b["heads"])
+        hours = (ts(b["merges"][-1]["at"]) - start).total_seconds() / 3600
+        rows.append({"branch": b["ref"].removeprefix("refs/heads/"), "issue": b.get("issue"), "hours": round(hours, 1),
+                     "pushes": len(b["heads"]), "ci_runs": sum(len(h.get("runs") or []) for h in b["heads"]),
+                     "reviews": len([r for r in b.get("reviews") or [] if r.get("verdict") not in ("request",)])})
+    if not rows:
+        return {"median_hours": None, "slow": []}
+    # Pushes count rework rounds; hours mostly count nights and waiting, so they don't flag size.
+    med = statistics.median(r["pushes"] for r in rows)
+    return {"merged": len(rows), "median_pushes": med, "median_hours": round(statistics.median(r["hours"] for r in rows), 1),
+            "slow": sorted((r for r in rows if r["pushes"] >= 3 * med), key=lambda r: (-r["pushes"], -r["hours"]))}
+
 def main():
+    if "--slow" in sys.argv:
+        repo = sys.argv[sys.argv.index("--repo") + 1] if "--repo" in sys.argv else sys.exit("lane-audit: --slow needs --repo")
+        r = slow(repo)
+        if "--json" in sys.argv:
+            json.dump(r, sys.stdout, indent=1); print(); return
+        print(f"{r.get('merged', 0)} bead branches merged in 30 days: median {r.get('median_pushes')} pushes, {r['median_hours']} h from first push to merge.")
+        print("Three times the median pushes or more (too big: split work like it):")
+        for x in r["slow"]:
+            print(f"  {x['pushes']:3} pushes, {x['ci_runs']} CI runs, {x['reviews']} verdicts, {x['hours']} h  {x['branch']}")
+        return
+    if "--priorities" in sys.argv:
+        r, p0, unscored = priorities(beads())
+        if "--json" in sys.argv:
+            json.dump(r, sys.stdout, indent=1); print(); return
+        print(f"P0, broken now ({len(p0)}): each must say what it blocks")
+        for b in p0: print(f"  {b['id']}  {b['title'][:80]}")
+        print(f"\nUnscored ({len(unscored)}): add cod:V-T")
+        for b in unscored: print(f"  {b['id']} P{b.get('priority')}  {b['title'][:80]}")
+        print(f"\nScored ({len(r['scored'])}), highest first; * = set the priority shown")
+        for x in r["scored"]:
+            mark = "*" if x["priority"] != x["should_be"] else " "
+            print(f" {mark}{x['score']:3}  P{x['priority']}->P{x['should_be']}  {x['id']}  {x['title'][:70]}")
+        return
     repo = sys.argv[sys.argv.index("--repo") + 1] if "--repo" in sys.argv else None
     branch = branches(repo) if repo else None
     items = beads()
@@ -76,6 +184,7 @@ def main():
         "devs_with_several_in_progress_without_branch": {d: [b["id"] for b, _ in v] for d, v in by_dev.items() if len(v) > 1},
         "devs_across_lanes": {d: sorted(v) for d, v in dev_lanes.items() if len(v) > 1},
         "lanes_with_several_devs": {l: dict(x["devs"]) for l, x in lanes.items() if len(x["devs"]) > 1},
+        "lost_branches": lost_branches(queued, merged, items) if repo else [],
         "urgent_lanes_without_dev": sorted((l for l, x in lanes.items() if (x["p0"] or x["p1"]) and not x["in_progress"]), key=lambda l: (-lanes[l]["p0"], -lanes[l]["p1"])),
     }
     if "--json" in sys.argv:
@@ -94,6 +203,7 @@ def main():
     section("A developer with several beads in progress" + (" and no branch yet" if branch else " (pass --repo to leave out beads in review)") + ": one at a time", [f"{d}: {', '.join(v)}" for d, v in report["devs_with_several_in_progress_without_branch"].items()])
     section("A developer across lanes", [f"{d}: {', '.join(v)}" for d, v in report["devs_across_lanes"].items()])
     section("A lane with several developers", [f"{l}: {', '.join(v)}" for l, v in report["lanes_with_several_devs"].items()])
+    section(f"Branches nobody watches ({len(report['lost_branches'])}): pushed, not on main, not in mf's queue; finish or close each", [f"{x['pushed']} {x['branch']}  bead {x['bead'] or '-'} ({x['status']}) {x['assignee'] or ''}" for x in report["lost_branches"]])
     section("Lanes with P0/P1 work and no developer, most urgent first", [f"{l}: {lanes[l]['p0']} P0, {lanes[l]['p1']} P1" for l in report["urgent_lanes_without_dev"]])
 
 if __name__ == "__main__":
