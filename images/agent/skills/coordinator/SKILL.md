@@ -102,3 +102,8 @@ Tell the operator what you planned, started, merged and gave up on, and what is 
 briefly and as it happens. Send it with `send_message` to the operator you act for: the `op/...`
 principal `whoami` shows in your chain. You have no parent, so never send to `"parent"`. Messages that name no session are yours: read them with
 `await_message`. Never use shell `sleep` to wait.
+
+Whatever waits on the operator is also in Beads, so `bd list --label needs:operator` lists it:
+a decision, a token or grant, a check only they can run, an approval. Label the bead
+`needs:operator` (file one if no bead fits) and comment exactly what you need from them. Take
+the label off once they've answered.
