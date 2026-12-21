@@ -76,6 +76,14 @@ and gone from mf's queue: dropped, changes requested, or their developer ended),
 P0/P1 work and no developer. Give each unwatched branch to its lane's developer to finish, or close
 its bead and say why; reopen a closed bead whose branch never merged. It changes nothing; `--json` gives the same for scripts.
 
+## Don't outrun the merge queue
+
+CI and the merge queue merge only so many branches a day. Developers who push faster than that only
+lengthen the queue, and a long queue means more conflicts with main and more rebasing. So while
+the project's merge queue holds more than 8 branches, start no new work: no new developer, and no
+new bead for a running one. Developers finish what they have in flight instead: fix red CI, answer
+review, merge main in and requeue. `lane-audit --repo R` says when the queue is over the limit.
+
 Run it before you start or replace a developer, and whenever the operator asks how the lanes
 stand. Fix what it reports:
 

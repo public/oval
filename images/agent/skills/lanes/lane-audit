@@ -17,6 +17,8 @@ def beads():
     return json.loads(out)
 
 queued = set()
+queue_depth = [0]
+QUEUE_LIMIT = 8  # the lanes skill's "don't outrun the merge queue"
 
 def branches(repo):
     """bead id -> its branches' states, from mf's queue (a bead's branch names it)."""
@@ -25,7 +27,9 @@ def branches(repo):
         sys.exit(f"lane-audit: mf queue -R {repo}: {out.stderr.strip()}")
     m = collections.defaultdict(list)
     queued.clear()
-    for b in json.loads(out.stdout):
+    rows = json.loads(out.stdout)
+    queue_depth[0] = sum(1 for b in rows if b.get("merge_queue"))
+    for b in rows:
         queued.add(b["ref"].removeprefix("refs/heads/"))
         state = "merge queue" if b.get("merge_queue") else "review" if b.get("requested") else "fix CI" if b.get("ci") in ("fail", "error") else "pushed"
         named = re.match(r"([a-z0-9]+-[a-z0-9]+(?:\.[0-9]+)*)", b["ref"].split("/")[-1])
@@ -184,12 +188,17 @@ def main():
         "devs_with_several_in_progress_without_branch": {d: [b["id"] for b, _ in v] for d, v in by_dev.items() if len(v) > 1},
         "devs_across_lanes": {d: sorted(v) for d, v in dev_lanes.items() if len(v) > 1},
         "lanes_with_several_devs": {l: dict(x["devs"]) for l, x in lanes.items() if len(x["devs"]) > 1},
+        "merge_queue": {"depth": queue_depth[0], "limit": QUEUE_LIMIT, "over": queue_depth[0] > QUEUE_LIMIT} if repo else None,
         "lost_branches": lost_branches(queued, merged, items) if repo else [],
         "urgent_lanes_without_dev": sorted((l for l, x in lanes.items() if (x["p0"] or x["p1"]) and not x["in_progress"]), key=lambda l: (-lanes[l]["p0"], -lanes[l]["p1"])),
     }
     if "--json" in sys.argv:
         json.dump(report, sys.stdout, indent=1); print(); return
-    print(f"{len(items)} open beads, {len(lanes)} lanes\n")
+    print(f"{len(items)} open beads, {len(lanes)} lanes")
+    if repo:
+        mq = report["merge_queue"]
+        print(f"merge queue: {mq['depth']} branches" + (f", over the limit of {mq['limit']}: start no new work; land what is in flight" if mq["over"] else f" (limit {mq['limit']})"))
+    print()
     print(f"{'lane':24} {'open':>5} {'doing':>5} {'P0':>3} {'P1':>3}  developers")
     for l, x in sorted(lanes.items(), key=lambda kv: (-kv[1]['p0'], -kv[1]['p1'], -kv[1]['open'])):
         print(f"{l:24} {x['open']:5} {x['in_progress']:5} {x['p0']:3} {x['p1']:3}  {', '.join(f'{d} ({n})' for d, n in x['devs'].items())}")
