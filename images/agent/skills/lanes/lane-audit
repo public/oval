@@ -1,0 +1,100 @@
+#!/usr/bin/env python3
+"""lane-audit: how a project's open beads sit in lanes, and what breaks the lane rules.
+
+Run in a checkout whose bd reaches the project's Beads. Reads only; changes nothing.
+  lane-audit [--repo R]          the report; with --repo, each in-progress bead's branch on mf too
+  lane-audit [--repo R] --json   the same, as JSON
+"""
+import collections, json, re, subprocess, sys
+
+def beads():
+    out = subprocess.run(["bd", "list", "--status", "open,in_progress,blocked", "--limit", "10000", "--json"],
+                         check=True, capture_output=True, text=True).stdout
+    return json.loads(out)
+
+def branches(repo):
+    """bead id -> its branches' states, from mf's queue (a bead's branch names it)."""
+    out = subprocess.run(["mf", "queue", "-R", repo, "--json"], capture_output=True, text=True)
+    if out.returncode:
+        sys.exit(f"lane-audit: mf queue -R {repo}: {out.stderr.strip()}")
+    m = collections.defaultdict(list)
+    for b in json.loads(out.stdout):
+        state = "merge queue" if b.get("merge_queue") else "review" if b.get("requested") else "fix CI" if b.get("ci") in ("fail", "error") else "pushed"
+        named = re.match(r"([a-z0-9]+-[a-z0-9]+(?:\.[0-9]+)*)", b["ref"].split("/")[-1])
+        for key in filter(None, {b.get("issue"), named and named.group(1)}):
+            m[key].append(state)
+    return m
+
+def merged_ids():
+    """Bead ids main's commit subjects name, as '(id)' or '(id, id)', from the checkout's origin/main."""
+    out = subprocess.run(["git", "log", "origin/main", "--since=60.days", "--format=%s"], capture_output=True, text=True)
+    ids = set()
+    for s in out.stdout.splitlines():
+        for group in re.findall(r"\(([^()]*)\)\s*$", s):
+            ids.update(x.strip() for x in group.split(","))
+    return ids
+
+def main():
+    repo = sys.argv[sys.argv.index("--repo") + 1] if "--repo" in sys.argv else None
+    branch = branches(repo) if repo else None
+    items = beads()
+    merged = merged_ids() if repo else set()
+    merged_open = []
+    lanes = collections.defaultdict(lambda: {"open": 0, "in_progress": 0, "p0": 0, "p1": 0, "devs": collections.Counter()})
+    no_lane, multi = [], []
+    by_dev = collections.defaultdict(list)    # in progress with no branch yet: what it is doing now
+    dev_lanes = collections.defaultdict(set)  # every lane a developer holds beads in
+    for b in items:
+        ls = sorted(l[5:] for l in (b.get("labels") or []) if l.startswith("lane:"))
+        if b.get("issue_type") == "epic":
+            continue
+        if not ls:
+            no_lane.append(b)
+        if len(ls) > 1:
+            multi.append((b, ls))
+        for l in ls:
+            x = lanes[l]
+            x["open"] += 1
+            x["p0"] += b.get("priority") == 0
+            x["p1"] += b.get("priority") == 1
+            if b["status"] == "in_progress":
+                x["in_progress"] += 1
+                x["devs"][b.get("assignee") or "(none)"] += 1
+        if b["status"] == "in_progress":
+            dev_lanes[b.get("assignee") or "(none)"].update(ls)
+        if b["status"] == "in_progress" and b["id"] in merged and not branch.get(b["id"]):
+            merged_open.append(b)
+            continue
+        if b["status"] == "in_progress" and not (branch and branch.get(b["id"])):
+            # A bead whose branch is in review or the merge queue is waiting on others: fine to hold.
+            by_dev[b.get("assignee") or "(none)"].append((b, ls))
+    report = {
+        "lanes": {l: {**{k: v for k, v in x.items() if k != "devs"}, "devs": dict(x["devs"])} for l, x in lanes.items()},
+        "no_lane": [b["id"] for b in no_lane],
+        "merged_still_open": [b["id"] for b in merged_open],
+        "several_lanes": {b["id"]: ls for b, ls in multi},
+        "devs_with_several_in_progress_without_branch": {d: [b["id"] for b, _ in v] for d, v in by_dev.items() if len(v) > 1},
+        "devs_across_lanes": {d: sorted(v) for d, v in dev_lanes.items() if len(v) > 1},
+        "lanes_with_several_devs": {l: dict(x["devs"]) for l, x in lanes.items() if len(x["devs"]) > 1},
+        "urgent_lanes_without_dev": sorted((l for l, x in lanes.items() if (x["p0"] or x["p1"]) and not x["in_progress"]), key=lambda l: (-lanes[l]["p0"], -lanes[l]["p1"])),
+    }
+    if "--json" in sys.argv:
+        json.dump(report, sys.stdout, indent=1); print(); return
+    print(f"{len(items)} open beads, {len(lanes)} lanes\n")
+    print(f"{'lane':24} {'open':>5} {'doing':>5} {'P0':>3} {'P1':>3}  developers")
+    for l, x in sorted(lanes.items(), key=lambda kv: (-kv[1]['p0'], -kv[1]['p1'], -kv[1]['open'])):
+        print(f"{l:24} {x['open']:5} {x['in_progress']:5} {x['p0']:3} {x['p1']:3}  {', '.join(f'{d} ({n})' for d, n in x['devs'].items())}")
+    def section(title, rows):
+        if rows:
+            print(f"\n{title}:")
+            for r in rows: print("  " + r)
+    section(f"Merged to main but still in progress ({len(merged_open)}): close once its done-when holds", [f"{b['id']} {b.get('assignee') or ''}  {b['title'][:70]}" for b in merged_open])
+    section(f"No lane ({len(no_lane)})", [f"{b['id']} P{b.get('priority')} {b['title'][:80]}" for b in no_lane])
+    section(f"Several lanes ({len(multi)}): pick one", [f"{b['id']} {', '.join(ls)}  {b['title'][:60]}" for b, ls in multi])
+    section("A developer with several beads in progress" + (" and no branch yet" if branch else " (pass --repo to leave out beads in review)") + ": one at a time", [f"{d}: {', '.join(v)}" for d, v in report["devs_with_several_in_progress_without_branch"].items()])
+    section("A developer across lanes", [f"{d}: {', '.join(v)}" for d, v in report["devs_across_lanes"].items()])
+    section("A lane with several developers", [f"{l}: {', '.join(v)}" for l, v in report["lanes_with_several_devs"].items()])
+    section("Lanes with P0/P1 work and no developer, most urgent first", [f"{l}: {lanes[l]['p0']} P0, {lanes[l]['p1']} P1" for l in report["urgent_lanes_without_dev"]])
+
+if __name__ == "__main__":
+    main()

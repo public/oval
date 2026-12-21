@@ -31,20 +31,9 @@ written without a decision that is theirs to make.
 
 ## Organise beads into lanes
 
-A lane is a run of beads one developer works through, in priority order. Lanes exist so that work
-running at the same time doesn't collide.
-
-- **No overlap.** Beads that touch the same area of code go in the same lane. Lanes running at the
-  same time touch different areas.
-- **One model per lane.** Give each bead a model label for its difficulty, and don't mix models in
-  a lane:
-  - `model:deepseek`, the default: clear, settled work.
-  - `model:sonnet`: unclear design, subtle concurrency or security, or DeepSeek already failed.
-  - `model:opus`: only when Sonnet failed.
-  Pick the weakest model that will do it.
-- **Record the lane** as a label on each of its beads, `lane:<name>`.
-- Run one lane at a time unless the operator says otherwise. Have the next lane ready so it
-  starts as soon as one finishes.
+Read `/opt/oval/skills/lanes/SKILL.md`: what a lane is, its rules, how to choose which lanes run,
+and `lane-audit`, which checks them. Follow it whenever you file, triage or re-plan beads and
+before you start or replace a developer.
 
 ## Use fp to size beads and draw lanes
 
@@ -55,7 +44,7 @@ running at the same time doesn't collide.
 - `fp plan FILE...` for the files a bead will touch says whether to refactor them first, what else
   the change will likely need, and where to test it. A bead whose plan says "refactor first"
   becomes two beads, the refactor blocking the change. Files the plan says the change will also
-  need belong in the same lane, which keeps lanes from overlapping. A bead with a wide plan wants a
+  need belong in the same lane (the lanes skill says more). A bead with a wide plan wants a
   stronger model.
 - `fp show FILE` says what depends on a file: what a change there can break.
 
@@ -92,9 +81,10 @@ comments), and close the bead when it reports the merge.
 - If a developer is lost, confused or off track, message it. Restate the bead and the done-when,
   or narrow the bead. If it keeps failing, stop it and start the lane again, on a stronger model if
   the work needs one.
-- When a lane runs out of beads, the developer finishes. Start the next lane.
-- Between messages, look for what's next: beads with no lane, lanes ready to start, beads blocked
-  on something you can unblock by rewriting or splitting them.
+- When a lane runs out of beads, the developer finishes. Start the next lane, as the lanes skill
+  says.
+- Between messages, look for what's next: run `lane-audit`, start lanes that are ready, and
+  unblock beads you can by rewriting or splitting them.
 
 ## Report to the operator
 
