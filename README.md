@@ -4,8 +4,10 @@ The coordinators' agent image and manifests.
 
 - `images/agent`: one image with Claude Code and pi (pi-acp, pi-mcp-adapter, the Claude Agent
   SDK), copied from wicket's `images/claude-code` at 1099859d8.
-  Build it with `wicket image --dir images/agent --tag <tag>`: wicket adds its in-box
-  forwarder's source to the build.
+  `images/dev` adds the developers' tools on top (Rust, cargo-nextest, bd, mf, git-lfs).
+  Build both in one go with `sudo scripts/build-image.sh <tag>`, which gives `oval/dev:<tag>` and
+  checks it has every tool and skill; tag it with the commit (`git rev-parse --short=12 HEAD`).
+  Manifests use `oval/dev:<tag>`; never `oval/agent:<tag>` alone, which lacks bd and Rust.
 - `fp` (footprint) is installed in the image from footprint's `fp-main` package on mf, at the
   version the Dockerfile pins. Run `scripts/fetch-fp.sh` before building (it needs a token that
   reads footprint, `MF_URL` and `MF_CA_FILE`); the build can't reach mf itself.
