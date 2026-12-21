@@ -148,6 +148,9 @@ manifest:
     env:
       BEADS_ACTOR: ${project}-coordinator
       MF_TOKEN_INJECTED: "1"
+      # mf trusts only MF_CA_FILE, not the system bundle.
+      MF_URL: https://home1.local:20000
+      MF_CA_FILE: /wicket/ca/ca.pem
   zone:
     name: ${project}-coordinator
     # mf notifies the coordinator, and its developers inherit at most this (Microforge, 2026-12-19).

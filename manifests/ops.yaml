@@ -21,6 +21,9 @@ agent:
   max_children: 1000
   env:
     MF_TOKEN_INJECTED: "1"
+    # mf trusts only MF_CA_FILE, not the system bundle.
+    MF_URL: https://home1.local:20000
+    MF_CA_FILE: /wicket/ca/ca.pem
 zone:
   name: ops
   # Coordinators ask it for work; mf may notify it.
