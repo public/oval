@@ -4,8 +4,9 @@
 Run in a checkout whose bd reaches the project's Beads. Reads only; changes nothing.
   lane-audit [--repo R]          the report; with --repo, each in-progress bead's branch on mf too
   lane-audit [--repo R] --json   the same, as JSON
-  lane-audit --priorities        each open bead's cost-of-delay score (labels cod:V-T, frees:pipeline,
-                                 open dependents) and the priority it maps to; P0s and unscored beads apart
+  lane-audit --priorities        each open bead's cost-of-delay score (label cod:V-T: V + T), ranked, ties by the easier
+                                 model: label and then the older bead, and the priority its rank maps to;
+                                 P0s and unscored beads apart
   lane-audit --repo R --slow     bead branches merged in the last 30 days that took three times the median
                                  pushes or more (rework rounds), with their CI runs, verdicts and hours
 """
@@ -18,6 +19,7 @@ def beads():
 
 queued = set()
 queue_depth = [0]
+MODELS = ["deepseek", "sonnet", "opus"]  # easiest first
 QUEUE_LIMIT = 8  # the lanes skill's "don't outrun the merge queue"
 
 def branches(repo):
@@ -74,7 +76,7 @@ def ts(s):
     return datetime.datetime.fromisoformat(s.replace("Z", "+00:00"))
 
 def priorities(items):
-    """Score = value + time criticality + open dependents (+5 frees:pipeline); top fifth P1, next three fifths P2, rest P3."""
+    """Score = value + time criticality. Highest first; ties: the easier model, then the older bead. Top fifth P1, next three fifths P2, rest P3."""
     p0, unscored, scored = [], [], []
     for b in items:
         if b.get("issue_type") == "epic" or (b.get("priority") == 4):
@@ -85,16 +87,16 @@ def priorities(items):
         cod = next((m for m in (re.fullmatch(r"cod:(\d+)-(\d+)", l) for l in labels) if m), None)
         if not cod:
             unscored.append(b); continue
-        u = (b.get("dependent_count") or 0) + (5 if "frees:pipeline" in labels else 0)
-        scored.append((int(cod.group(1)) + int(cod.group(2)) + u, b))
-    scored.sort(key=lambda x: -x[0])
+        # An unlabelled bead takes the default model, deepseek.
+        model = min((MODELS.index(l[6:]) for l in labels if l.startswith("model:") and l[6:] in MODELS), default=0)
+        scored.append((int(cod.group(1)) + int(cod.group(2)), model, b))
+    scored.sort(key=lambda x: (-x[0], x[1], x[2].get("created_at") or "", x[2]["id"]))
+    # Cut by rank, not by score, so a tie never makes more than a fifth P1.
     n = len(scored)
-    # Cut scores at the fifths, so beads with equal scores always get the same priority.
-    cut1 = scored[max(0, -(-n // 5) - 1)][0] if n else 0
-    cut2 = scored[max(0, -(-4 * n // 5) - 1)][0] if n else 0
+    p1, p2 = -(-n // 5), -(-4 * n // 5)
     rows = []
-    for s, b in scored:
-        want = 1 if s >= cut1 else 2 if s >= cut2 else 3
+    for i, (s, _, b) in enumerate(scored):
+        want = 1 if i < p1 else 2 if i < p2 else 3
         rows.append({"id": b["id"], "score": s, "priority": b.get("priority"), "should_be": want, "title": b["title"]})
     return {"p0": [b["id"] for b in p0], "unscored": [b["id"] for b in unscored], "scored": rows}, p0, unscored
 

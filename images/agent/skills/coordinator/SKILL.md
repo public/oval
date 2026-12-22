@@ -38,17 +38,17 @@ Split work instead, until each bead is one branch (above), and rank beads by wha
 - **P0 is for broken now.** Something is broken and blocks work today: merges, CI, reviews,
   developer boxes, deploys or the forge. Every P0 says in its description what it blocks. A design
   or a feature is never P0, however much it matters.
-- **Everything else is scored** with a label `cod:V-T`, and a comment giving the reason for each
-  number:
-  - V, value: 1 nice to have; 3 noticeably better to run or use the project; 9 the operator asked
-    for it, or a core feature doesn't work.
-  - T, time criticality: 0 waiting costs nothing; 1 it gets worse or dearer over time (data piling
-    up, workarounds growing); 3 a date, or harm happening now.
-  - U, unblocks, isn't judged: it is the bead's dependents (so record them), plus 5 with the label
-    `frees:pipeline` when it frees the whole pipeline (CI, merges, reviews or developer boxes).
-  - The score is V + T + U. `lane-audit --priorities` lists each bead's score and the priority it
-    maps to: the top fifth P1, the next three fifths P2, the rest P3. P4 is kept for "someday".
-    Set that priority.
+- **Everything else is scored** with a label `cod:V-T` (cost of delay), and a comment giving the
+  reason for each number:
+  - V, value: 9 the operator asked for it, a core feature doesn't work, or it speeds up all
+    development (CI, merges, reviews, starting developers); 3 noticeably better to run or use the
+    project; 1 nice to have.
+  - T, time criticality: 3 a date, harm happening now, or other work held up by it now; 1 it gets
+    worse or dearer over time (data piling up, workarounds growing); 0 waiting costs nothing.
+  - The score is V + T, highest first. In a tie, the easier one first (its `model:` label), then the
+    oldest. `lane-audit --priorities` ranks the beads that way and shows the priority each rank maps
+    to: the top fifth P1, the next three fifths P2, the rest P3. P4 is kept for "someday". Set that
+    priority.
 - Score a bead when you file it, and re-score the beads an operator's change of direction touches.
 - `lane-audit --repo R --slow` lists branches that needed three times the median pushes or more to
   merge: rework rounds of CI and review. Each such bead was too big or unclear: split work like it in
