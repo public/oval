@@ -55,7 +55,8 @@ the next person can see where it is without asking you. Start each message with 
    shell `sleep`.
 5. **Fix red CI** with new commits until CI is green.
 6. **Ask for review** once CI is green and you think it's ready to merge: `mf request`, then
-   start a reviewer for the branch with `spawn`. Use your own zone, except
+   start a reviewer for the branch with `spawn`. Give it your `MF_URL` and `MF_CA_FILE` in `agent.env`, and
+   the full clone URL, port included. Use your own zone, except
    `limits` as your brief says, and your lane's model. Its task is the
    reviewer skill's path (`/opt/oval/skills/reviewer/SKILL.md`), the repository, the branch, the
    bead's id, and the bead's text and done-when as your coordinator sent them (the reviewer doesn't

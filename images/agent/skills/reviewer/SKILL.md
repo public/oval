@@ -13,6 +13,9 @@ refused, don't ask again; carry on without it. This role is a stopgap: mf is to 
 Read the repository's own review instructions first (its `AGENTS.md` or review skill), if it has
 any: they say what that project checks.
 
+The forge's address is in `MF_URL`, port included: clone from `$MF_URL/git/<repo>.git`. If a call
+to the forge gives a 502, check the port before anything else.
+
 ## Review by reading
 
 - Fetch the branch and read its diff against main, and the code around it.

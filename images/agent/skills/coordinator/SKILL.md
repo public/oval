@@ -77,6 +77,9 @@ fp gives advice, not rules. Weigh it against what you know of the work.
 
 ## Start developers
 
+- Give every child the forge's whole address, port included: set `agent.env` `MF_URL` and
+  `MF_CA_FILE` to your own values, and write the full clone URL (`$MF_URL/git/<repo>.git`) in its
+  brief. Without the port, every call fails with a 502.
 - One developer per lane, with `spawn`: no `placement` (a child inherits yours, which keeps it
   where the forge and Beads are reachable), the zone your task gives (copy it verbatim, secret names included: your box can't see them, so never
   guess them), the lane's model, and the developer skill.

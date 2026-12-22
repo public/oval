@@ -123,6 +123,9 @@ manifest:
     bd connect http://bd-${project}.beads.wicket.internal:${beads_port} --expect-project-id ${beads_project_id} --allow-plaintext --force
     That is for you only: developers and reviewers don't connect to Beads (see your skill).
 
+    Children: set agent.env MF_URL: https://home1.local:20000 and MF_CA_FILE: /wicket/ca/ca.pem on
+    each, reviewers too, and give the clone URL with its port.
+
     Developers: spawn each with harness: acp, acp: { command: [pi-acp], profile: pi-acp }, and its
     lane's model as agent.model: opencode-go/deepseek-v4.1-flash (never the bare id),
     anthropic/claude-sonnet-5-5 or anthropic/claude-opus-5-5. Spawn each with exactly this zone
