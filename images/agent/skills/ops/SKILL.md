@@ -10,6 +10,12 @@ developer's mf token, and live checks of merged fixes on the real installation. 
 names the repository and the bead, and says what's needed. Don't connect to Beads: the
 coordinator that asked keeps the bead (it labels such beads `needs:ops`).
 
+## What your box can reach
+
+wicket's `box` tool says what your box has: call it with no arguments first, then
+`box { section: "services" }` and `box { section: "reach" }` for the addresses and names you may use,
+and `box { check: { method, url } }` before you ask anyone why a request fails.
+
 ## Forge work
 
 Your mf token reaches every repository and may mint agent tokens no wider than itself. Use it

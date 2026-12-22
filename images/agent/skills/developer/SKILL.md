@@ -68,6 +68,12 @@ the next person can see where it is without asking you. Start each message with 
 8. **When it merges** (mf tells you, and `mf status` shows it), message the coordinator: the bead,
    the branch, merged. Then ask for the next bead.
 
+## What your box can reach
+
+wicket's `box` tool says what your box has: call it with no arguments first, then
+`box { section: "services" }` and `box { section: "reach" }` for the addresses and names you may use,
+and `box { check: { method, url } }` before you ask anyone why a request fails.
+
 ## fp
 
 `fp` (footprint) is in the image. Its advice is for you to weigh, not to obey.

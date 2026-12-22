@@ -75,6 +75,12 @@ before you start or replace a developer.
 
 fp gives advice, not rules. Weigh it against what you know of the work.
 
+## What your box can reach
+
+wicket's `box` tool says what your box has: call it with no arguments first, then
+`box { section: "services" }` and `box { section: "reach" }` for the addresses and names you may use,
+and `box { check: { method, url } }` before you ask anyone why a request fails.
+
 ## Start developers
 
 - Give every child the forge's whole address, port included: set `agent.env` `MF_URL` and

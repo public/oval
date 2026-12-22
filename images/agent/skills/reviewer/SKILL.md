@@ -16,6 +16,12 @@ any: they say what that project checks.
 The forge's address is in `MF_URL`, port included: clone from `$MF_URL/git/<repo>.git`. If a call
 to the forge gives a 502, check the port before anything else.
 
+## What your box can reach
+
+wicket's `box` tool says what your box has: call it with no arguments first, then
+`box { section: "services" }` and `box { section: "reach" }` for the addresses and names you may use,
+and `box { check: { method, url } }` before you ask anyone why a request fails.
+
 ## Review by reading
 
 - Fetch the branch and read its diff against main, and the code around it.
