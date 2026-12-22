@@ -47,10 +47,12 @@ the next person can see where it is without asking you. Start each message with 
    report to the coordinator, not the branch.
 3. **Test only what your change touches.** Run the subset of tests you think relate to the change,
    by name. CI runs the full suite: don't run it, or a repository's "full" preflight, here.
-4. **Push for CI, then keep working.** No wip commits. Start `mf ci wait --repo <repo> <branch>` in
-   the background (mf's notices may go to another agent, so don't wait for one), and while CI runs,
-   use the time: review your own diff as a reviewer would, run further tests near the change, and
-   tidy what you find. Never poll, and never use shell `sleep`.
+4. **Push for CI, then keep working.** No wip commits. mf sends the result to you, by your wicket
+   identity, so don't wait for it with a command. While CI runs, use the time: review your own diff
+   as a reviewer would, run further tests near the change, and tidy what you find. When only CI,
+   review or the queue is left to wait for, call `wicket_hibernate`: mf's message wakes you. First
+   let your own builds and tests finish, because hibernating stops them. Never poll, and never use
+   shell `sleep`.
 5. **Fix red CI** with new commits until CI is green.
 6. **Ask for review** once CI is green and you think it's ready to merge: `mf request`, then
    start a reviewer for the branch with `spawn`. Use your own zone, except
@@ -62,7 +64,7 @@ the next person can see where it is without asking you. Start each message with 
    changed.
 7. **Never approve, queue or merge your own branch**, even if your token could. The reviewer
    queues it. If mf drops it from the merge queue, fix what it says and push again.
-8. **When it merges** (`mf ci wait` or `mf status` shows it), message the coordinator: the bead,
+8. **When it merges** (mf tells you, and `mf status` shows it), message the coordinator: the bead,
    the branch, merged. Then ask for the next bead.
 
 ## fp

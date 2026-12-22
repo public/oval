@@ -35,7 +35,7 @@ and the developer. Gaps 2, 3 and 7 below then belong to mf's design of that feat
 | Coordinator's box only reads mf | `zone.own.reach`: GET on the API, fetch only on git. The zone (what its children may have) stays wide. | **Works.** It's in the manifests. |
 | Children get more than the coordinator itself | A spawn is checked against the whole zone, not `own`. A child beyond `own` is started by the control host and audited (`spawn.beyond_own`). | **Works.** |
 | A model per developer | `spawn`'s `agent.model`, within `zone.llm.models` | **Works.** |
-| CI result goes to the developer | mf `ci_finished` goes to the agent linked to the forge identity that pushed, which a new developer usually isn't | **Doesn't reach new developers.** They run `mf ci wait` in the background instead. |
+| CI result goes to the developer | mf `ci_finished` goes to the wicket identity that pushed the branch or asked for review (`caller: true` on the zone's mf injection) | **Works** (seen on 2026-12-22 for developers of wicket and microforge). |
 | Changes requested goes to the developer | mf `review` notice to the branch's owner | **Works.** |
 | Dropped from the merge queue goes to the developer | mf `queue_notice`, to the queuer and the owner | **Works.** |
 | Merged goes to the developer | mf `merged` notice to the owner | **Works.** |
