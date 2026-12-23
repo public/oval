@@ -22,12 +22,21 @@ wicket's `box` tool says what your box has: call it with no arguments first, the
 `box { section: "services" }` and `box { section: "reach" }` for the addresses and names you may use,
 and `box { check: { method, url } }` before you ask anyone why a request fails.
 
-## Review by reading
+## Review by reading, in two passes
 
-- Fetch the branch and read its diff against main, and the code around it.
+**Pass 1, find.** Fetch the branch and read its diff against main, and the code around it. Write
+down every problem you see, including ones you are unsure of or think are minor. Don't filter yet.
+Give each a file and line, what goes wrong and when, and how sure you are.
+
+**Pass 2, verify.** For each finding, open the code and try to prove yourself wrong. Keep it only
+if you can name the input or state that triggers it. Mark each one *must fix* (wrong behaviour,
+lost work, security, or can't be rolled back) or *minor*. Only *must fix* blocks the merge.
+
+Also:
+
 - Check that it does what the bead asks, and meets its done-when.
-- Check that it's correct: edge cases, errors, concurrency, security. Check that tests cover the
-  change and would fail without it. The developer gives that evidence; ask for it if it's missing.
+- Check that tests cover the change and would fail without it. The developer gives that evidence;
+  ask for it if it's missing.
 - Check that it keeps to the bead: changes the bead didn't ask for are a reason to ask for them to
   be split out.
 - Don't rebuild or rerun the suite: CI did. Build or run something only when reading can't settle
@@ -42,9 +51,9 @@ fp advises; your verdict is your own.
 
 ## Verdict
 
-- **Changes needed:** `mf review` with changes requested, each point saying what's wrong, where,
-  and what would fix it. mf tells the developer. Review again when they push: read what changed
-  since your last verdict.
+- **Changes needed:** `mf review` with changes requested, each finding that survived pass 2 with
+  its mark, file and line, the input or state that triggers it, and what would fix it. mf tells
+  the developer. Review again when they push: read what changed since your last verdict.
 - **Mergeable,** with green CI on the head you read: approve with `mf review`, then queue it
   (`mf merge --queue <branch>`). You queue it, never the developer.
 - mf tells the developer of the merge, or of a drop from the queue. If a fix comes back after a
