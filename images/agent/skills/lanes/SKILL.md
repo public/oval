@@ -84,6 +84,19 @@ the project's merge queue holds more than 8 branches, start no new work: no new 
 new bead for a running one. Developers finish what they have in flight instead: fix red CI, answer
 review, merge main in and requeue. `lane-audit --repo R` says when the queue is over the limit.
 
+## The order of the merge queue is yours
+
+You decide what lands next; you need not ask the operator. `mf merge --queue --first BRANCH` puts a
+branch at the front, behind only what is already in its CI. Use it for what unblocks others, for a
+P0, and for what the operator is waiting for; if most branches go first, none does. It changes the
+order only: the branch still needs its review, and its passkey approval where the repository asks
+for one.
+
+A branch that broke its batch, or that keeps the queue from moving through no fault of the others,
+comes out at once: `mf own BRANCH -m WHY`, then requeue it when it is fixed. A run that failed
+because no box started says nothing about the code: requeue it. Tell the operator only when a hold
+does not release or the queue stands still and you can't see why.
+
 Run it before you start or replace a developer, and whenever the operator asks how the lanes
 stand. Fix what it reports:
 
