@@ -5,8 +5,11 @@
 # subagent extension into every pi box, and pi refuses to start with two `subagent` tools. Once
 # wicket stops, add `-e /opt/pi/node_modules/@ravshansbox/pi-subagent/index.ts` and
 # `--exclude-tools background_bash` (it doesn't wake pi; bg_run does). Versions and sha512s are
-# pinned in package-lock.json. pi-acp starts `pi` from PATH, so every harness gets these.
+# pinned in package-lock.json. extensions/compact.ts is oval's own: a `compact`
+# tool, and notes of how full the context is. pi-acp starts `pi` from PATH, so every harness gets
+# these.
 exec /opt/pi/node_modules/.bin/pi \
   -e /opt/pi/node_modules/pi-background/extensions/background.ts \
+  -e /opt/pi/extensions/compact.ts \
   --tools +codemode \
   "$@"
