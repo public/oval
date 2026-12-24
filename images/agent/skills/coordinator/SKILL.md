@@ -32,24 +32,33 @@ written without a decision that is theirs to make.
 
 ## Set priorities
 
-Nobody estimates how big a bead is: estimates of effort are poorly calibrated, so they aren't used.
-Split work instead, until each bead is one branch (above), and rank beads by what waiting costs.
+Rank beads by what waiting costs against how much there is to do (WSJF). P0 stands outside that:
 
 - **P0 is for broken now.** Something is broken and blocks work today: merges, CI, reviews,
   developer boxes, deploys or the forge. Every P0 says in its description what it blocks. A design
   or a feature is never P0, however much it matters.
-- **Everything else is scored** with a label `cod:V-T` (cost of delay), and a comment giving the
-  reason for each number:
-  - V, value: 9 the operator asked for it, a core feature doesn't work, or it speeds up all
-    development (CI, merges, reviews, starting developers); 3 noticeably better to run or use the
-    project; 1 nice to have.
-  - T, time criticality: 3 a date, harm happening now, or other work held up by it now; 1 it gets
-    worse or dearer over time (data piling up, workarounds growing); 0 waiting costs nothing.
-  - The score is V + T, highest first. In a tie, the easier one first (its `model:` label), then the
-    oldest. `lane-audit --priorities` ranks the beads that way and shows the priority each rank maps
-    to: the top fifth P1, the next three fifths P2, the rest P3. P4 is kept for "someday". Set that
-    priority.
-- Score a bead when you file it, and re-score the beads an operator's change of direction touches.
+- **Everything else is scored:** (value + urgency + unblocks) / size. Label the bead
+  `wsjf:VALUE-URGENCY-SIZE`; `lane-audit --priorities` counts what it unblocks and works out the score.
+
+| | 8 | 5 | 3 | 1 | 0 |
+|---|---|---|---|---|---|
+| **Value**: who notices? | work stops or gets lost, at least weekly | costs someone time every day | noticeable now and then | nice to have | |
+| **Urgency**: what does a month's wait cost? | | harm now, a date this week, or started work waits for it | gets worse every week | nothing much | |
+| **Unblocks**: open beads that depend on it | | | three or more | one or two | none |
+
+**Size** is what the change touches, never hours: 1 is one place in the code and a test; 2 is several
+files in one part; 3 is several parts, or a check on the live system. Anything larger is split first,
+and its pieces are scored.
+
+- Comment the evidence for each number in one line, with a date or a place ("killed two developers'
+  builds on 24 December"). Without evidence, take the lower number.
+- That the operator asked for it is no evidence of value. Work they want first whatever its score,
+  they say so, and you put it first.
+- The score is the order. `lane-audit --priorities` prints it, with ties by urgency, then the smaller
+  size, then the older bead. P1, P2 and P3 are names for ranges of scores, so a P1 means the same
+  however many there are; set the priority it shows. P4 is "someday" and isn't scored.
+- When more than a tenth of the beads have value 8, `lane-audit` says so: check their evidence again.
+- Score a bead when you file it, and again when the operator's direction or its evidence changes.
 - `lane-audit --repo R --slow` lists branches that needed three times the median pushes or more to
   merge: rework rounds of CI and review. Each such bead was too big or unclear: split work like it in
   future. Elapsed hours aren't a size signal: they mostly count nights and waiting.
