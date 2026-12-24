@@ -37,26 +37,30 @@ Rank beads by what waiting costs against how much there is to do (WSJF). P0 stan
 - **P0 is for broken now.** Something is broken and blocks work today: merges, CI, reviews,
   developer boxes, deploys or the forge. Every P0 says in its description what it blocks. A design
   or a feature is never P0, however much it matters.
-- **Everything else is scored:** (value + urgency + unblocks) / size. Label the bead
-  `wsjf:VALUE-URGENCY-SIZE`; `lane-audit --priorities` counts what it unblocks and works out the score.
+- **Everything else is scored:** (value + urgency) / size. Label the bead `wsjf:VALUE-URGENCY-SIZE`.
 
-| | 8 | 5 | 3 | 1 | 0 |
-|---|---|---|---|---|---|
-| **Value**: who notices? | work stops or gets lost, at least weekly | costs someone time every day | noticeable now and then | nice to have | |
-| **Urgency**: what does a month's wait cost? | | harm now, a date this week, or started work waits for it | gets worse every week | nothing much | |
-| **Unblocks**: open beads that depend on it | | | three or more | one or two | none |
+| | 8 | 5 | 3 | 1 |
+|---|---|---|---|---|
+| **Value**: who notices? | work stopped or was lost, at least once in the last month | costs someone time every day | noticeable now and then | nobody would notice yet, or nice to have |
+| **Urgency**: what does a month's wait cost? | | harm now, a date this week, or started work waits for it | gets worse every week | nothing much |
 
-**Size** is what the change touches, never hours: 1 is one place in the code and a test; 2 is several
-files in one part; 3 is several parts, or a check on the live system. Anything larger is split first,
-and its pieces are scored.
+**Size** is what is left to do, by what the change touches, never hours: 1 is one place in the code and
+a test, or a finished branch; 2 is several files in one part; 3 is several parts. A check on the live
+system doesn't make it larger. Anything larger is split first.
 
+- For security and for losing work, harm that hasn't happened yet counts: value is how bad it would be,
+  urgency how likely it is.
+- The pieces of a split feature each take the whole's value and urgency, or the last piece would be the
+  only one worth doing.
+- A bead that others wait for takes the highest score among them. `lane-audit` does this from the
+  dependencies, so record them.
 - Comment the evidence for each number in one line, with a date or a place ("killed two developers'
   builds on 24 December"). Without evidence, take the lower number.
 - That the operator asked for it is no evidence of value. Work they want first whatever its score,
   they say so, and you put it first.
 - The score is the order. `lane-audit --priorities` prints it, with ties by urgency, then the smaller
   size, then the older bead. P1, P2 and P3 are names for ranges of scores, so a P1 means the same
-  however many there are; set the priority it shows. P4 is "someday" and isn't scored.
+  however many there are; set the priority it shows. Blocked beads are listed apart. P4 is "someday" and isn't scored.
 - When more than a tenth of the beads have value 8, `lane-audit` says so: check their evidence again.
 - Score a bead when you file it, and again when the operator's direction or its evidence changes.
 - `lane-audit --repo R --slow` lists branches that needed three times the median pushes or more to
