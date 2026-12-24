@@ -1,15 +1,26 @@
 #!/bin/sh
 # oval's pi: pi with the image's own additions, which wicket's settings.json (written at each start)
-# can't carry: pi-background (bg_run, bg_status, bg_kill; a job's exit wakes pi) and the built-in
-# codemode tool. @ravshansbox/pi-subagent is installed but not loaded yet: wicket still writes its own
-# subagent extension into every pi box, and pi refuses to start with two `subagent` tools. Once
-# wicket stops, add `-e /opt/pi/node_modules/@ravshansbox/pi-subagent/index.ts` and
-# `--exclude-tools background_bash` (it doesn't wake pi; bg_run does). Versions and sha512s are
-# pinned in package-lock.json. extensions/compact.ts is oval's own: a `compact`
-# tool, and notes of how full the context is. pi-acp starts `pi` from PATH, so every harness gets
-# these.
+# can't carry: pi-background (bg_run, bg_status, bg_kill; a job's exit wakes pi), pi-advisor-flow
+# (ask_advisor, with Opus as the advisor model) and the built-in codemode tool. @ravshansbox/pi-subagent
+# is installed but not loaded yet: wicket still writes its own subagent extension into every pi box,
+# and pi refuses to start with two `subagent` tools. Once wicket stops, add
+# `-e /opt/pi/node_modules/@ravshansbox/pi-subagent/index.ts` and `--exclude-tools background_bash`
+# (it doesn't wake pi; bg_run does). Versions and sha512s are pinned in package-lock.json.
+# extensions/compact.ts is oval's own: a `compact` tool, and notes of how full the context is.
+# pi-acp starts `pi` from PATH, so every harness gets these.
+#
+# pi-advisor-flow reads its settings from $PI_CODING_AGENT_DIR/advisor.json. Wicket creates that
+# directory at each start; give new sessions the image's defaults without overwriting an agent's
+# own advisor.json.
+agent_dir=${PI_CODING_AGENT_DIR:-$HOME/.pi/agent}
+if [ ! -e "$agent_dir/advisor.json" ]; then
+  mkdir -p "$agent_dir"
+  install -m 0600 /opt/pi/advisor.json "$agent_dir/advisor.json"
+fi
+
 exec /opt/pi/node_modules/.bin/pi \
   -e /opt/pi/node_modules/pi-background/extensions/background.ts \
+  -e /opt/pi/node_modules/pi-advisor-flow/dist/index.js \
   -e /opt/pi/extensions/compact.ts \
   --tools +codemode \
   "$@"

@@ -46,7 +46,7 @@ zone:
       paths: ["/git/**", "/healthz", "/api/**"]
   llm:
     routes: [{ name: claude }]
-    models: [claude-sonnet-5-5, deepseek-v4.1-flash]
+    models: [claude-opus-5-6, claude-sonnet-5-5, deepseek-v4.1-flash]
     max_requests: 100000
     max_output_tokens: 100000000
   # Reservations low, limits high (the operator's rule); its own box gets own.limits.
