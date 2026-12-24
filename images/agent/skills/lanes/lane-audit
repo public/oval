@@ -19,7 +19,7 @@ def beads():
 
 queued = set()
 queue_depth = [0]
-MODELS = ["deepseek", "sonnet", "opus"]  # easiest first
+MODELS = ["deepseek", "sonnet"]  # easiest first; developers never run on Opus
 QUEUE_LIMIT = 8  # the lanes skill's "don't outrun the merge queue"
 
 def branches(repo):

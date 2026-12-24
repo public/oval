@@ -74,10 +74,11 @@ RUN set -eu; \
 # carrying another copy of it are removed. Its peers aren't installed (--legacy-peer-deps): its
 # sdk.mjs is a bundle that imports only Node's own modules. Its version is the one whose engine is
 # CLAUDE_CODE_VERSION: the two are bumped together. /usr/local/bin/pi is pi-wrapper, which adds
-# pi-background (background jobs that wake pi when they exit), oval's extensions/compact.ts (the
-# `compact` tool), @ravshansbox/pi-subagent (subagents, in the background too) and turns codemode on.
+# pi-background (background jobs that wake pi when they exit), pi-advisor-flow (the ask_advisor
+# tool, with Opus as its advisor model), oval's extensions/compact.ts (the `compact` tool),
+# @ravshansbox/pi-subagent (subagents, in the background too) and turns codemode on.
 WORKDIR /opt/pi
-COPY package.json package-lock.json .npmrc pi-wrapper ./
+COPY package.json package-lock.json .npmrc pi-wrapper advisor.json ./
 COPY extensions ./extensions
 RUN npm ci --ignore-scripts --legacy-peer-deps --no-audit --no-fund \
  && rm -rf /opt/pi/node_modules/@anthropic-ai/claude-agent-sdk-* \
@@ -90,6 +91,7 @@ RUN npm ci --ignore-scripts --legacy-peer-deps --no-audit --no-fund \
  && test -x /usr/local/bin/pi-acp \
  && test -f /opt/pi/node_modules/pi-mcp-adapter/index.ts \
  && test -f /opt/pi/node_modules/pi-background/extensions/background.ts \
+ && test -f /opt/pi/node_modules/pi-advisor-flow/dist/index.js \
  && test -f /opt/pi/node_modules/@ravshansbox/pi-subagent/index.ts \
  && test -f /opt/pi/node_modules/@anthropic-ai/claude-agent-sdk/sdk.mjs
 # extensions/compact.ts loads, and pi still exports what it calls (a name that is gone loads as

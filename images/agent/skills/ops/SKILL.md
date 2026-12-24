@@ -16,6 +16,11 @@ wicket's `box` tool says what your box has: call it with no arguments first, the
 `box { section: "services" }` and `box { section: "reach" }` for the addresses and names you may use,
 and `box { check: { method, url } }` before you ask anyone why a request fails.
 
+## Advisor
+
+Pi includes the `ask_advisor` tool, which consults an Opus advisor for a second opinion when you
+are uncertain. The advisor only advises; it cannot run tools or take over.
+
 ## Forge work
 
 Your mf token reaches every repository and may mint agent tokens no wider than itself. Use it

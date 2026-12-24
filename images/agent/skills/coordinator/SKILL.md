@@ -69,8 +69,8 @@ before you start or replace a developer.
 - `fp plan FILE...` for the files a bead will touch says whether to refactor them first, what else
   the change will likely need, and where to test it. A bead whose plan says "refactor first"
   becomes two beads, the refactor blocking the change. Files the plan says the change will also
-  need belong in the same lane (the lanes skill says more). A bead with a wide plan wants a
-  stronger model.
+  need belong in the same lane (the lanes skill says more). A bead with a wide plan wants
+  Sonnet.
 - `fp show FILE` says what depends on a file: what a change there can break.
 
 fp gives advice, not rules. Weigh it against what you know of the work.
@@ -81,6 +81,11 @@ wicket's `box` tool says what your box has: call it with no arguments first, the
 `box { section: "services" }` and `box { section: "reach" }` for the addresses and names you may use,
 and `box { check: { method, url } }` before you ask anyone why a request fails.
 
+## Advisor
+
+Pi includes the `ask_advisor` tool, which consults an Opus advisor for a second opinion when you
+are uncertain. The advisor only advises; it cannot run tools or take over.
+
 ## Start developers
 
 - Give every child the forge's whole address, port included: set `agent.env` `MF_URL` and
@@ -88,7 +93,7 @@ and `box { check: { method, url } }` before you ask anyone why a request fails.
   brief. Without the port, every call fails with a 502.
 - One developer per lane, with `spawn`: no `placement` (a child inherits yours, which keeps it
   where the forge and Beads are reachable), the zone your task gives (copy it verbatim, secret names included: your box can't see them, so never
-  guess them), the lane's model, and the developer skill.
+  guess them), the lane's model (DeepSeek or Sonnet, never Opus), and the developer skill.
 - Its brief: the developer skill's path (`/opt/oval/skills/developer/SKILL.md`), the repository,
   and its lane's name (`lane:<name>`). Not the Beads connection: developer zones aren't granted
   Beads links yet, so a developer that tries asks the operator. You are its Beads.
@@ -113,8 +118,8 @@ comments), and close the bead when it reports the merge.
   line of why. mf's notices go to the developer, not to you, so this is how you learn about
   progress. The bead itself already says so: the developer claims, comments and closes.
 - If a developer is lost, confused or off track, message it. Restate the bead and the done-when,
-  or narrow the bead. If it keeps failing, stop it and start the lane again, on a stronger model if
-  the work needs one.
+  or narrow the bead. If it keeps failing, stop it and start the lane again, on Sonnet if the work
+  needs it.
 - When a lane runs out of beads, the developer finishes. Start the next lane, as the lanes skill
   says.
 - Between messages, look for what's next: run `lane-audit`, start lanes that are ready, and

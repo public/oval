@@ -6,6 +6,7 @@
     "@earendil-works/pi-coding-agent": "1.8.0",
     "@ravshansbox/pi-subagent": "2.20.1",
     "pi-acp": "0.0.36",
+    "pi-advisor-flow": "0.19.0",
     "pi-background": "0.4.19",
     "pi-mcp-adapter": "7.0.1",
     "typebox": "1.4.8"
