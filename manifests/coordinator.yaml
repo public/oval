@@ -129,7 +129,7 @@ manifest:
     each, reviewers too, and give the clone URL with its port.
     Commits are the operator's: also set GIT_AUTHOR_NAME and GIT_COMMITTER_NAME to "Alex Stapleton", and
     GIT_AUTHOR_EMAIL and GIT_COMMITTER_EMAIL to alexs@prol.etari.at, on each child.
-    Developers also get CARGO_TARGET_DIR: /volumes/target: build output in the workspace is saved at every
+    Developers also get CARGO_TARGET_DIR: /volumes/target and CARGO_INCREMENTAL: "0": build output in the workspace is saved at every
     sleep and written back at every wake.
 
     Developers: spawn each with harness: acp, acp: { command: [pi-acp], profile: pi-acp }, and its
