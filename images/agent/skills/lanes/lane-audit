@@ -21,7 +21,7 @@ def beads():
 queued = set()
 queue_depth = [0]
 VALUES, URGENCIES, SIZES = (8, 5, 3, 1), (5, 3, 1), (1, 2, 3)  # the coordinator skill's rubric
-P1_FROM, P2_FROM = 3, 1.1  # the scores where P1 and P2 begin
+P1_ABOVE, P2_FROM = 4, 1.1  # P1 is every score above 4 (a small change of little value and no urgency scores 4), P2 from 1.1
 QUEUE_LIMIT = 8  # the lanes skill's "don't outrun the merge queue"
 
 def branches(repo):
@@ -107,7 +107,7 @@ def priorities(items, waits):
     order = sorted(own.values(), key=lambda x: (-score[x[1]["id"]], -x[0][1], x[0][2], x[1].get("created_at") or "", x[1]["id"]))
     rows = [{"id": b["id"], "score": round(score[b["id"]], 1), "value": v, "urgency": u, "size": size, "from": taken.get(b["id"]),
              "blocked_by": waits.get(b["id"], []), "priority": b.get("priority"),
-             "should_be": 1 if score[b["id"]] >= P1_FROM else 2 if score[b["id"]] >= P2_FROM else 3,
+             "should_be": 1 if score[b["id"]] > P1_ABOVE else 2 if score[b["id"]] >= P2_FROM else 3,
              "labels": b.get("labels") or [], "title": b["title"]} for (v, u, size), b in order]
     return {"scored": rows}, p0, unscored
 
