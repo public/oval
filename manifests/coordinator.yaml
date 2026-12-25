@@ -41,6 +41,10 @@ template:
         - zone.own.reach[2].paths[6]
         - zone.own.reach[2].paths[7]
         - zone.own.reach[2].paths[8]
+        - zone.own.reach[3].paths[0]
+        - zone.own.reach[4].paths[0]
+        - zone.own.reach[5].paths[0]
+        - zone.own.reach[5].paths[1]
         - zone.reach[0].paths[0]
         - zone.reach[0].paths[1]
         - zone.reach[0].paths[2]
@@ -231,13 +235,16 @@ manifest:
       # budget: a zone with no llm caps is uncapped (wk-lz0mk), and so are its children's.
       routes: [{ name: claude }]
       models: [deepseek-v4.1-flash, claude-opus-5-6, claude-opus-5-5, claude-sonnet-5-6, claude-sonnet-5-5, kimi-k3.1-pro]
-    # the coordinator box itself only reads the forge (no push, review, approve,
+    # the coordinator box itself only reads the forge and its project's GitHub repository (no push, review, approve,
     # queue or CI runs); its developers and reviewers get those within the zone above.
     own:
       reach:
         - { host: home1.local, methods: [GET], paths: ["/git/*/info/refs"] }
         - { host: home1.local, methods: [POST], paths: ["/git/*/git-upload-pack"], allow_dangerous: true }
         - { host: home1.local, paths: ["/healthz", "/api/ci/drain", "/api/ci/**", "/api/whoami", "/api/queue", "/api/repos", "/api/repos/${project}", "/api/repos/${project}/**", "/api/ci/${project}/**", "/api/cli", "/api/cli/**"] }
+        - { host: github.com, methods: [GET], paths: ["/public/${project}.git/info/refs"] }
+        - { host: github.com, methods: [POST], paths: ["/public/${project}.git/git-upload-pack"], allow_dangerous: true }
+        - { host: api.github.com, methods: [GET], paths: ["/repos/public/${project}", "/repos/public/${project}/**"] }
       limits: { memory: 4g, cpus: 4 }   # the coordinator box itself, 4 GB
     # The zone is the ceiling for its developers; each developer reserves 2g (so
     # placement spreads them) and is limited to 8g/8 CPUs (so one build can't starve a node). Reviewers
