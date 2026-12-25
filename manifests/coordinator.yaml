@@ -145,7 +145,8 @@ manifest:
     # harness's; Claude Code's takes its one.
     harness: acp
     acp: { command: [pi-acp], profile: pi-acp }
-    model: anthropic/claude-opus-5-6
+    # In this order: wicket moves the session to the next one while the first is at its usage limit, and back.
+    models: [anthropic/claude-opus-5-6, opencode-go/kimi-k3.1-pro]
     effort: medium
     image: "${image}"
     # Developer and reviewer boxes it starts, over its whole life (wk-onc50.23: a lifetime count).
@@ -204,7 +205,7 @@ manifest:
       # pi's route: Claude models through the Agent SDK, DeepSeek through OpenCode Go. No model
       # budget: a zone with no llm caps is uncapped (wk-lz0mk), and so are its children's.
       routes: [{ name: claude }]
-      models: [deepseek-v4.1-flash, claude-opus-5-6, claude-opus-5-5, claude-sonnet-5-5]
+      models: [deepseek-v4.1-flash, claude-opus-5-6, claude-opus-5-5, claude-sonnet-5-5, kimi-k3.1-pro]
     # the coordinator box itself only reads the forge (no push, review, approve,
     # queue or CI runs); its developers and reviewers get those within the zone above.
     own:
