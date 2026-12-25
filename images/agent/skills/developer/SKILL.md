@@ -47,6 +47,9 @@ the next person can see where it is without asking you. Start each message with 
    report to the coordinator, not the branch.
 3. **Test only what your change touches.** Run the subset of tests you think relate to the change,
    by name. CI runs the full suite: don't run it, or a repository's "full" preflight, here.
+   Your box sets the operator as author and committer: leave that, and set no user.name or user.email. End
+   each commit message with a line of its own that names you: `Co-authored-by: <your agent name>
+   <<your agent name>@agents.invalid>`. No other attribution, of a model or a tool either.
 4. **Push for CI, then keep working.** No wip commits. mf sends the result to you, by your wicket
    identity, so don't wait for it with a command. While CI runs, use the time: review your own diff
    as a reviewer would, run further tests near the change, and tidy what you find. When only CI,
@@ -92,6 +95,9 @@ are uncertain. The advisor only advises; it cannot run tools or take over.
 
 ## Blocked or lost
 
+- **An address wicket blocks is a no.** Check with `wicket_box check` before you try one, and look for
+  another way. Ask for access only when the bead can't be done without it, through your coordinator,
+  with the reason: every request lands on the operator's phone.
 - If a bead is unclear, contradicts the code, or depends on something that isn't there, message
   the coordinator with what's in the way, and go on with the next bead you can do.
 - Send the coordinator what you learn that the next person needs, for the bead's comments.
