@@ -127,6 +127,8 @@ manifest:
 
     Children: set agent.env MF_URL: https://home1.local:20000 and MF_CA_FILE: /wicket/ca/ca.pem on
     each, reviewers too, and give the clone URL with its port.
+    Developers also get CARGO_TARGET_DIR: /volumes/target: build output in the workspace is saved at every
+    sleep and written back at every wake.
 
     Developers: spawn each with harness: acp, acp: { command: [pi-acp], profile: pi-acp }, and its
     lane's model as agent.model: opencode-go/deepseek-v4.1-flash (never the bare id) or
