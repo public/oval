@@ -34,13 +34,15 @@ template:
         - zone.inject[0].paths[19]
         - zone.inject[0].paths[22]
         - zone.inject[0].paths[23]
-        - zone.inject[0].paths[24]
         - zone.inject[0].paths[25]
         - zone.inject[0].paths[26]
+        - zone.inject[0].paths[27]
+        - zone.inject[0].paths[28]
+        - zone.inject[0].paths[29]
         - zone.name
-        - zone.own.reach[2].paths[6]
         - zone.own.reach[2].paths[7]
         - zone.own.reach[2].paths[8]
+        - zone.own.reach[2].paths[9]
         - zone.own.reach[3].paths[0]
         - zone.own.reach[4].paths[0]
         - zone.own.reach[5].paths[0]
@@ -48,9 +50,9 @@ template:
         - zone.reach[0].paths[0]
         - zone.reach[0].paths[1]
         - zone.reach[0].paths[2]
-        - zone.reach[3].paths[6]
         - zone.reach[3].paths[7]
         - zone.reach[3].paths[8]
+        - zone.reach[3].paths[9]
         - zone.reach[4].paths[0]
         - zone.reach[4].paths[1]
         - zone.reach[5].paths[0]
@@ -150,7 +152,7 @@ manifest:
     agent.effort: medium. Spawn each with exactly this zone
     (copy it verbatim, secret names included; your box can't see the secret names, so never guess
     them):
-    {"isolation":"gvisor","images":["${image}"],"reach":[{"host":"home1.local","methods":["GET","POST"],"paths":["/git/${project}.git/info/refs","/git/${project}.git/git-upload-pack","/git/${project}.git/git-receive-pack"],"allow_dangerous":true},{"host":"home1.local","methods":["GET"],"paths":["/git/*/info/refs"]},{"host":"home1.local","methods":["POST"],"paths":["/git/*/git-upload-pack"],"allow_dangerous":true},{"host":"home1.local","paths":["/healthz","/api/ci/drain","/api/ci/**","/api/whoami","/api/queue","/api/repos","/api/repos/${project}","/api/repos/${project}/**","/api/ci/${project}/**","/api/cli","/api/cli/**"]},{"host":"home1.local","methods":["POST"],"paths":["/api/repos/${project}/request","/api/repos/${project}/ci/run"]},{"host":"home1.local","methods":["POST"],"paths":["/api/repos/${project}/review","/api/repos/${project}/review/**","/api/repos/${project}/approve","/api/repos/${project}/merge-queue","/api/repos/${project}/merge-queue/own"]},{"host":"index.crates.io"},{"host":"static.crates.io"},{"host":"crates.io","paths":["/api/v1/crates/**"]},{"host":"registry.npmjs.org","decode_slash":[1]},{"host":"github.com","methods":["GET"],"paths":["/public/${project}.git/info/refs"]},{"host":"github.com","methods":["POST"],"paths":["/public/${project}.git/git-upload-pack"],"allow_dangerous":true},{"host":"api.github.com","methods":["GET"],"paths":["/repos/public/${project}","/repos/public/${project}/**"]}],"inject":[{"host":"home1.local","header":"Authorization","format":"Basic {basic:mf}","secret":"${dev_secret}","caller":true,"paths":["/git/**","/healthz","/api/ci/drain","/api/ci/**","/api/whoami","/api/queue","/api/repos","/api/repos/${project}","/api/repos/${project}/request","/api/repos/${project}/ci","/api/repos/${project}/ci/**","/api/repos/${project}/status","/api/repos/${project}/outcome","/api/repos/${project}/prime","/api/repos/${project}/tags","/api/repos/${project}/pins","/api/repos/${project}/pins/**","/api/repos/${project}/packages/**","/api/repos/${project}/audit","/api/ci/${project}/**","/api/cli","/api/cli/**","/api/repos/${project}/review","/api/repos/${project}/review/**","/api/repos/${project}/approve","/api/repos/${project}/merge-queue","/api/repos/${project}/merge-queue/own"]}],"delegate_inject":[{"host":"home1.local","header":"Authorization","format":"Basic {basic:mf}","secret":"${reviewer_secret}","caller":true,"paths":["/api/repos/${project}/review","/api/repos/${project}/review/**","/api/repos/${project}/approve","/api/repos/${project}/merge-queue","/api/repos/${project}/merge-queue/own"]}],"volumes":[{"name":"cargo","path":"/volumes/cargo"},{"name":"${target_volume}","path":"/volumes/target"}],"accept_from":["mf"],"llm":{"routes":[{"name":"claude"}],"models":["deepseek-v4.1-flash","claude-opus-5-6","claude-opus-5-5","claude-sonnet-5-6","claude-sonnet-5-5"]},"limits":{"memory":"8g","memory_reserve":"2g","cpus":8,"cpus_reserve":0.25,"timeout":"600h","pids":8192}}
+    {"isolation":"gvisor","images":["${image}"],"reach":[{"host":"home1.local","methods":["GET","POST"],"paths":["/git/${project}.git/info/refs","/git/${project}.git/git-upload-pack","/git/${project}.git/git-receive-pack"],"allow_dangerous":true},{"host":"home1.local","methods":["GET"],"paths":["/git/*/info/refs"]},{"host":"home1.local","methods":["POST"],"paths":["/git/*/git-upload-pack"],"allow_dangerous":true},{"host":"home1.local","paths":["/healthz","/api/ci/drain","/api/ci/**","/api/whoami","/api/queue","/api/watch","/api/repos","/api/repos/${project}","/api/repos/${project}/**","/api/ci/${project}/**","/api/cli","/api/cli/**"]},{"host":"home1.local","methods":["POST"],"paths":["/api/repos/${project}/request","/api/repos/${project}/ci/run"]},{"host":"home1.local","methods":["POST"],"paths":["/api/repos/${project}/review","/api/repos/${project}/review/**","/api/repos/${project}/approve","/api/repos/${project}/merge-queue","/api/repos/${project}/merge-queue/own"]},{"host":"index.crates.io"},{"host":"static.crates.io"},{"host":"crates.io","paths":["/api/v1/crates/**"]},{"host":"registry.npmjs.org","decode_slash":[1]},{"host":"github.com","methods":["GET"],"paths":["/public/${project}.git/info/refs"]},{"host":"github.com","methods":["POST"],"paths":["/public/${project}.git/git-upload-pack"],"allow_dangerous":true},{"host":"api.github.com","methods":["GET"],"paths":["/repos/public/${project}","/repos/public/${project}/**"]}],"inject":[{"host":"home1.local","header":"Authorization","format":"Basic {basic:mf}","secret":"${dev_secret}","caller":true,"paths":["/git/**","/healthz","/api/ci/drain","/api/ci/**","/api/whoami","/api/queue","/api/repos","/api/repos/${project}","/api/repos/${project}/request","/api/repos/${project}/ci","/api/repos/${project}/ci/**","/api/repos/${project}/status","/api/repos/${project}/outcome","/api/repos/${project}/prime","/api/repos/${project}/tags","/api/repos/${project}/pins","/api/repos/${project}/pins/**","/api/repos/${project}/packages/**","/api/repos/${project}/audit","/api/ci/${project}/**","/api/cli","/api/cli/**","/api/repos/${project}/changes","/api/repos/${project}/tests","/api/watch","/api/repos/${project}/review","/api/repos/${project}/review/**","/api/repos/${project}/approve","/api/repos/${project}/merge-queue","/api/repos/${project}/merge-queue/own"]}],"delegate_inject":[{"host":"home1.local","header":"Authorization","format":"Basic {basic:mf}","secret":"${reviewer_secret}","caller":true,"paths":["/api/repos/${project}/review","/api/repos/${project}/review/**","/api/repos/${project}/approve","/api/repos/${project}/merge-queue","/api/repos/${project}/merge-queue/own"]}],"volumes":[{"name":"cargo","path":"/volumes/cargo"},{"name":"${target_volume}","path":"/volumes/target"}],"accept_from":["mf"],"llm":{"routes":[{"name":"claude"}],"models":["deepseek-v4.1-flash","claude-opus-5-6","claude-opus-5-5","claude-sonnet-5-6","claude-sonnet-5-5"]},"limits":{"memory":"8g","memory_reserve":"2g","cpus":8,"cpus_reserve":0.25,"timeout":"600h","pids":8192}}
     Its reviewers get the same zone, except: no delegate_inject; inject is these two rules: the developer's own
     rule without its last five paths (review, review/**, approve, merge-queue, merge-queue/own), and the rule from delegate_inject as it is; and limits {"memory":"4g","memory_reserve":"1g","cpus":4,"cpus_reserve":0.25,"timeout":"24h","pids":8192} (a timeout shorter than its developer's time left, until wk-onc50.30 drops timeouts). Put both in the developer's brief.
 
@@ -200,7 +202,7 @@ manifest:
       # Every repo on the forge may be read (cloned and fetched), never pushed: Alex 2026-12-16.
       - { host: home1.local, methods: [GET], paths: ["/git/*/info/refs"] }
       - { host: home1.local, methods: [POST], paths: ["/git/*/git-upload-pack"], allow_dangerous: true }
-      - { host: home1.local, paths: ["/healthz", "/api/ci/drain", "/api/ci/**", "/api/whoami", "/api/queue", "/api/repos", "/api/repos/${project}", "/api/repos/${project}/**", "/api/ci/${project}/**", "/api/cli", "/api/cli/**"] }
+      - { host: home1.local, paths: ["/healthz", "/api/ci/drain", "/api/ci/**", "/api/whoami", "/api/queue", "/api/watch", "/api/repos", "/api/repos/${project}", "/api/repos/${project}/**", "/api/ci/${project}/**", "/api/cli", "/api/cli/**"] }
       # A lane's: ask for review, run CI.
       - { host: home1.local, methods: [POST], paths: ["/api/repos/${project}/request", "/api/repos/${project}/ci/run"] }
       # The reviewer's: a verdict and its threads, approve, queue.
@@ -224,7 +226,7 @@ manifest:
         secret: ${dev_secret}
         # Wicket-Caller: mf routes each branch's notices to the agent and session that pushed it (wk-onc50.18, mf-dlf.7).
         caller: true
-        paths: ["/git/**", "/healthz", "/api/ci/drain", "/api/ci/**", "/api/whoami", "/api/queue", "/api/repos", "/api/repos/${project}", "/api/repos/${project}/request", "/api/repos/${project}/ci", "/api/repos/${project}/ci/**", "/api/repos/${project}/status", "/api/repos/${project}/outcome", "/api/repos/${project}/prime", "/api/repos/${project}/tags", "/api/repos/${project}/pins", "/api/repos/${project}/pins/**", "/api/repos/${project}/packages/**", "/api/repos/${project}/audit", "/api/ci/${project}/**", "/api/cli", "/api/cli/**", "/api/repos/${project}/review", "/api/repos/${project}/review/**", "/api/repos/${project}/approve", "/api/repos/${project}/merge-queue", "/api/repos/${project}/merge-queue/own"]
+        paths: ["/git/**", "/healthz", "/api/ci/drain", "/api/ci/**", "/api/whoami", "/api/queue", "/api/repos", "/api/repos/${project}", "/api/repos/${project}/request", "/api/repos/${project}/ci", "/api/repos/${project}/ci/**", "/api/repos/${project}/status", "/api/repos/${project}/outcome", "/api/repos/${project}/prime", "/api/repos/${project}/tags", "/api/repos/${project}/pins", "/api/repos/${project}/pins/**", "/api/repos/${project}/packages/**", "/api/repos/${project}/audit", "/api/ci/${project}/**", "/api/cli", "/api/cli/**", "/api/repos/${project}/changes", "/api/repos/${project}/tests", "/api/watch", "/api/repos/${project}/review", "/api/repos/${project}/review/**", "/api/repos/${project}/approve", "/api/repos/${project}/merge-queue", "/api/repos/${project}/merge-queue/own"]
     # The reviewer's identity: only what gives a verdict, approves or queues. Held for the reviewers:
     # neither this box nor a developer's can use it, a developer only passes it on to its reviewer. The
     # developers' token is on the same paths to read them; mf refuses it a verdict (it is --no-merge).
@@ -249,7 +251,7 @@ manifest:
       reach:
         - { host: home1.local, methods: [GET], paths: ["/git/*/info/refs"] }
         - { host: home1.local, methods: [POST], paths: ["/git/*/git-upload-pack"], allow_dangerous: true }
-        - { host: home1.local, paths: ["/healthz", "/api/ci/drain", "/api/ci/**", "/api/whoami", "/api/queue", "/api/repos", "/api/repos/${project}", "/api/repos/${project}/**", "/api/ci/${project}/**", "/api/cli", "/api/cli/**"] }
+        - { host: home1.local, paths: ["/healthz", "/api/ci/drain", "/api/ci/**", "/api/whoami", "/api/queue", "/api/watch", "/api/repos", "/api/repos/${project}", "/api/repos/${project}/**", "/api/ci/${project}/**", "/api/cli", "/api/cli/**"] }
         - { host: github.com, methods: [GET], paths: ["/public/${project}.git/info/refs"] }
         - { host: github.com, methods: [POST], paths: ["/public/${project}.git/git-upload-pack"], allow_dangerous: true }
         - { host: api.github.com, methods: [GET], paths: ["/repos/public/${project}", "/repos/public/${project}/**"] }
