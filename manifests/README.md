@@ -27,7 +27,7 @@ wicket run --template coordinator \
   --set beads_project_id=b689692d-9757-43c3-abdb-f9d6e62cd2db \
   --set dev_secret=forge-dev-wicket \
   --set reviewer_secret=forge-reviewer-wicket \
-  --set image=oval/dev:38b5ee47934e \
+  --set image=oval/dev:2426b3c62c22 \
   --set target_volume=target-agents
 ```
 
@@ -42,7 +42,7 @@ wicket run --template coordinator \
   --set beads_project_id=2fbfcc19-ee1b-4f88-90de-87ed907c0e8d \
   --set dev_secret=mf-dev \
   --set reviewer_secret=forge-mf-reviewer \
-  --set image=oval/dev:38b5ee47934e \
+  --set image=oval/dev:2426b3c62c22 \
   --set target_volume=target-microforge
 ```
 
@@ -57,8 +57,18 @@ wicket run --template coordinator \
   --set beads_project_id=210c784a-b474-49a5-be3b-075ceaf02c27 \
   --set dev_secret=forge-footprint-dev \
   --set reviewer_secret=forge-reviewer-footprint \
-  --set image=oval/dev:38b5ee47934e \
+  --set image=oval/dev:2426b3c62c22 \
   --set target_volume=target-footprint
+```
+
+footprint's exception, beside the template's rules (Alex, 24 Dec 2026): it may clone public
+repositories from GitHub, read only and without a token. A template parameter can't hold a rule,
+so add these two at the end of `zone.reach` and of `reach` in the developers' zone, each time the
+manifest is rendered, and check that both are still there before applying it:
+
+```json
+{"host":"github.com","methods":["GET"],"paths":["/*/*/info/refs"]}
+{"host":"github.com","methods":["POST"],"paths":["/*/*/git-upload-pack"],"allow_dangerous":true}
 ```
 
 ## ducat
@@ -72,7 +82,7 @@ wicket run --template coordinator \
   --set beads_project_id=9e490df3-1728-400f-b46e-cde7fd9ee25d \
   --set dev_secret=forge-ducat-dev \
   --set reviewer_secret=forge-reviewer-ducat \
-  --set image=oval/dev:34ccb1b3c5ef \
+  --set image=oval/dev:2426b3c62c22 \
   --set target_volume=target-ducat
 ```
 
@@ -94,7 +104,7 @@ wicket run --template coordinator \
   --set beads_project_id=2884376e-9809-4c1c-bbab-fe21590237d0 \
   --set dev_secret=forge-dev-ma \
   --set reviewer_secret=forge-reviewer-ma \
-  --set image=oval/dev:38b5ee47934e \
+  --set image=oval/dev:2426b3c62c22 \
   --set target_volume=target-ma
 ```
 
@@ -109,7 +119,7 @@ wicket run --template coordinator \
   --set beads_project_id=ddba56df-2bc0-402e-bbbb-7fd97c0e210f \
   --set dev_secret=forge-dev-pen \
   --set reviewer_secret=forge-reviewer-pen \
-  --set image=oval/dev:38b5ee47934e \
+  --set image=oval/dev:2426b3c62c22 \
   --set target_volume=target-pen
 ```
 
