@@ -86,12 +86,20 @@ wicket run --template coordinator \
   --set target_volume=target-ducat
 ```
 
+## A new project
+
+Before its coordinator starts:
+
+1. Its agents' access to the forge: `scripts/forge-access.sh PROJECT DEV_SECRET REVIEWER_SECRET`,
+   with the two secret names its values use. It makes a developer's and a reviewer's token, gives
+   both read access to every repository, as every project's agents have, tests them and stores
+   them in wicket's vault.
+2. A Beads database, and the standing link grants from its zone to `bd-<project>.beads`.
+
 ## Not runnable yet
 
-These projects have a Beads database, so they get a coordinator, but their mf tokens aren't in
-wicket's vault yet: a coordinator for one needs a developer token and a reviewer token, each
-stored as a vault secret bound to `home1.local`, and standing link grants from its zone to its
-`bd-<project>.beads` name. The secret names below are what they should be called.
+These projects have a Beads database, so they get a coordinator, but step 1 above isn't done for
+them, nor are the link grants. The secret names below are what to give the script.
 
 ### ma
 
