@@ -180,7 +180,15 @@ manifest:
   zone:
     name: ${project}-coordinator
     # mf notifies the coordinator, and its developers inherit at most this (Microforge, 2026-12-19).
-    accept_from: [mf]
+    # The other projects' coordinators, themselves and not their developers, write to it directly
+    # (Alex, 25 Dec 2026). A new project adds its coordinator here.
+    accept_from:
+      - mf
+      - spiffe://wicket.claude-box/t/t0/z/wicket-coordinator/a/wicket-coordinator
+      - spiffe://wicket.claude-box/t/t0/z/microforge-coordinator/a/microforge-coordinator
+      - spiffe://wicket.claude-box/t/t0/z/microforge-coordinator/a/microforge-coordinator-3
+      - spiffe://wicket.claude-box/t/t0/z/footprint-coordinator/a/footprint-coordinator
+      - spiffe://wicket.claude-box/t/t0/z/ducat-coordinator/a/ducat-coordinator
     isolation: gvisor
     images: ["${image}"]
     # It starts developer and reviewer boxes within its zone, and never decides a request for

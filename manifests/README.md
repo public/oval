@@ -95,6 +95,7 @@ Before its coordinator starts:
    both read access to every repository, as every project's agents have, tests them and stores
    them in wicket's vault.
 2. A Beads database, and the standing link grants from its zone to `bd-<project>.beads`.
+3. Its coordinator's name in the template's `zone.accept_from`, so that the others can write to it.
 
 ## Not runnable yet
 

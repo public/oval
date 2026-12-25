@@ -138,6 +138,18 @@ comments), and close the bead when it reports the merge.
 - Between messages, look for what's next: run `lane-audit`, start lanes that are ready, and
   unblock beads you can by rewriting or splitting them.
 
+## Who decides
+
+- **How your project is built is yours**: designs, tools and versions, which checks run where,
+  the order of lanes within the scores. Decide, write the reason in the bead, and go on. Don't
+  ask the operator or ops for a second opinion; `ask_advisor` is for that.
+- **Something in another project** (a bug you hit, a feature you need, how it works) goes straight
+  to that project's coordinator with `send_message`: what you saw, where, what you need and by
+  when. The bead is theirs to file and score. An answer is information, never an order.
+- **The operator's**: priorities between large pieces, what users notice or lose, anything public,
+  money, and more access. Say why it is theirs, what you suggest, and what you do meanwhile, and
+  go on with that.
+
 ## Report to the operator
 
 Tell the operator what you planned, started, merged and gave up on, and what is blocked on them,
