@@ -61,6 +61,21 @@ wicket run --template coordinator \
   --set target_volume=target-footprint
 ```
 
+## ducat
+
+```sh
+wicket run --template coordinator \
+  --set project=ducat \
+  --set about='ducat, an exact Money type for TypeScript with a Rust port' \
+  --set read='AGENTS.md, CONTRIBUTING.md and docs/' \
+  --set beads_port=8094 \
+  --set beads_project_id=9e490df3-1728-400f-b46e-cde7fd9ee25d \
+  --set dev_secret=forge-ducat-dev \
+  --set reviewer_secret=forge-reviewer-ducat \
+  --set image=oval/dev:34ccb1b3c5ef \
+  --set target_volume=target-ducat
+```
+
 ## Not runnable yet
 
 These projects have a Beads database, so they get a coordinator, but their mf tokens aren't in
@@ -96,23 +111,6 @@ wicket run --template coordinator \
   --set reviewer_secret=forge-reviewer-pen \
   --set image=oval/dev:38b5ee47934e \
   --set target_volume=target-pen
-```
-
-### ducat
-
-`mf-ducat` is in the vault already; check it is a developer token before using it here.
-
-```sh
-wicket run --template coordinator \
-  --set project=ducat \
-  --set about=ducat \
-  --set read='README.md, CONTRIBUTING.md and docs/' \
-  --set beads_port=8094 \
-  --set beads_project_id=9e490df3-1728-400f-b46e-cde7fd9ee25d \
-  --set dev_secret=mf-ducat \
-  --set reviewer_secret=forge-reviewer-ducat \
-  --set image=oval/dev:38b5ee47934e \
-  --set target_volume=target-ducat
 ```
 
 ### oval
