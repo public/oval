@@ -1,0 +1,3 @@
+# mf copies main to GitHub after each merge. No jobs run there. Read from main only.
+repo = "public/oval"
+push_main = true
