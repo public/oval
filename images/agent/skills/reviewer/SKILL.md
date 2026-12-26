@@ -47,6 +47,14 @@ Also:
 - Don't rebuild or rerun the suite: CI did. Build or run something only when reading can't settle
   a question.
 
+## When the change alters what people see
+
+Review the page as well as the code, with the design review skill the repository or its design
+system has (ma's is `ma-design-review`): all its passes, on the running page in your box's browser,
+in the sizes, themes and states it names. Don't judge by eye instead, and don't take the developer's word
+for a pass. What it finds against its floor is *must fix*. Put its whole output in your verdict: the
+coordinator needs it for the operator. No such skill in the repository: say so in the verdict.
+
 ## fp
 
 `fp review --base origin/main`, run on the branch, says whether the change wants refactoring
