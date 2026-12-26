@@ -1,0 +1,115 @@
+#!/usr/bin/env python3
+"""artifact: put a page or pictures on the artifact server, and read what people say about them.
+
+  artifact publish PATH --name NAME [--tag TAG]... [--entry FILE] [--interact]
+  artifact publish PATH --update ARTIFACT_ID        a new version of the same page
+  artifact comments ARTIFACT_ID [--all]             open comments (all: resolved ones too)
+  artifact reply ARTIFACT_ID COMMENT_ID TEXT
+
+PATH is a file or a folder. A folder needs index.html (or --entry); a folder of pictures without one
+gets a plain page that shows them all with their names. Prints the link to give to a person first.
+The key is added on the way by wicket: this program has none and needs none. ARTIFACT_SERVER names
+the server."""
+import argparse, hashlib, html, json, mimetypes, os, sys, urllib.error, urllib.parse, urllib.request, uuid
+
+SERVER = os.environ.get("ARTIFACT_SERVER", "https://artifacts.w.prol.etari.at").rstrip("/")
+PICTURES = (".png", ".jpg", ".jpeg", ".webp", ".gif", ".svg")
+mimetypes.add_type("text/javascript", ".mjs"); mimetypes.add_type("font/woff2", ".woff2"); mimetypes.add_type("text/markdown", ".md")
+
+
+def call(method, path, body=None, raw=None, headers=None):
+    url = path if path.startswith("http") else SERVER + path
+    if not url.startswith(SERVER + "/"):
+        sys.exit(f"artifact: the server named an address that isn't its own: {url}")
+    data = raw if raw is not None else (json.dumps(body).encode() if body is not None else None)
+    h = {"Content-Type": "application/octet-stream" if raw is not None else "application/json", "Accept": "application/json", **(headers or {})}
+    try:
+        with urllib.request.urlopen(urllib.request.Request(url, data=data, method=method, headers=h), timeout=300) as r:
+            return json.load(r)
+    except urllib.error.HTTPError as e:
+        said = e.read().decode("utf8", "replace")[:600]
+        sys.exit(f"artifact: {method} {urllib.parse.urlparse(url).path} answered {e.code}: {said}")
+    except urllib.error.URLError as e:
+        sys.exit(f"artifact: {SERVER} can't be reached: {e.reason}")
+
+
+def gallery(names, title):
+    figs = "".join(f'<figure><img src="{urllib.parse.quote(n)}" alt="{html.escape(n)}"><figcaption>{html.escape(n)}</figcaption></figure>' for n in names)
+    return (f'<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>{html.escape(title)}</title>'
+            "<style>:root{color-scheme:light dark}body{margin:0;padding:24px;font:16px/1.5 system-ui}h1{font-size:28px}"
+            "main{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:28px}figure{margin:0}"
+            "img{display:block;max-width:100%;height:auto;outline:1px solid #8886}figcaption{padding-top:6px;overflow-wrap:anywhere}</style>"
+            f"<h1>{html.escape(title)}</h1><main>{figs}</main></html>").encode()
+
+
+def collect(path, entry, title):
+    """The files as {served path: bytes}, and the one to open."""
+    if os.path.isfile(path):
+        n = os.path.basename(path)
+        return {n: open(path, "rb").read()}, n
+    files = {}
+    for d, dirs, names in os.walk(path):
+        dirs[:] = sorted(x for x in dirs if not x.startswith("."))
+        for n in sorted(names):
+            p = os.path.join(d, n)
+            if n.startswith(".") or os.path.islink(p):
+                continue
+            files[os.path.relpath(p, path).replace(os.sep, "/")] = open(p, "rb").read()
+    entry = entry or "index.html"
+    if entry not in files:
+        shown = [n for n in files if n.lower().endswith(PICTURES)]
+        if entry != "index.html" or not shown:
+            sys.exit(f"artifact: {path} has no {entry}")
+        files[entry] = gallery(shown, title)
+    return files, entry
+
+
+def publish(a):
+    if not a.update and not a.name:
+        sys.exit("artifact: --name says what it is (or --update ARTIFACT_ID for a new version)")
+    if not os.path.exists(a.path):
+        sys.exit(f"artifact: no such file or folder: {a.path}")
+    current = call("GET", f"/api/v1/artifacts/{a.update}") if a.update else None
+    files, entry = collect(a.path, a.entry, a.name or os.path.basename(os.path.abspath(a.path)))
+    plan = call("POST", "/api/v1/uploads", {"entryPath": entry, "files": [
+        {"path": p, "size": len(b), "sha256": hashlib.sha256(b).hexdigest(), "mediaType": mimetypes.guess_type(p)[0] or "application/octet-stream"} for p, b in files.items()]})
+    for f in plan["files"]:
+        call("PUT", f["uploadUrl"], raw=files[f["path"]])
+    if a.update:
+        art = current.get("artifact", current)
+        target = {"kind": "new_version", "artifactId": a.update, "expectedCurrentVersionId": art["currentVersionId"]}
+    else:
+        target = {"kind": "new_artifact", "name": a.name, "tags": a.tag, "reviewMode": "interact" if a.interact else "annotate"}
+    done = call("POST", plan["commitUrl"], {"target": target}, headers={"Idempotency-Key": str(uuid.uuid4())})
+    links = done.get("links", {})
+    print(links.get("review") or json.dumps(done))
+    print(f"artifact {done.get('artifact', {}).get('id') or a.update}, {len(files)} file(s)")
+
+
+def comments(a):
+    q = "" if a.all else "&state=open"
+    page = call("GET", f"/api/v1/artifacts/{a.id}/comments?limit=100{q}")
+    for t in page.get("items", []):
+        where = f" on {t['path']}" if t.get("path") else ""
+        print(f"{t['id']} {t['state']} {t['createdAt'][:16]} {t['author'].get('displayName', '?')}{where}: {t['body']}")
+        if t.get("anchor"):
+            print("  marks: " + json.dumps(t["anchor"], ensure_ascii=False)[:600])
+        if t.get("replyCount"):
+            full = call("GET", f"/api/v1/artifacts/{a.id}/comments/{t['id']}")
+            for r in full.get("thread", full).get("replies", full.get("replies", [])):
+                print(f"  {r['createdAt'][:16]} {r['author'].get('displayName', '?')}: {r['body']}")
+    if page.get("nextCursor"):
+        print("(there are more than 100)")
+
+
+def reply(a):
+    r = call("POST", f"/api/v1/artifacts/{a.id}/comments/{a.comment}/replies", {"body": a.text}, headers={"Idempotency-Key": str(uuid.uuid4())})
+    print("replied" if r else "")
+
+
+p = argparse.ArgumentParser(prog="artifact", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+s = p.add_subparsers(dest="cmd", required=True)
+x = s.add_parser("publish"); x.add_argument("path"); x.add_argument("--name"); x.add_argument("--tag", action="append", default=[]); x.add_argument("--entry"); x.add_argument("--update", metavar="ARTIFACT_ID"); x.add_argument("--interact", action="store_true"); x.set_defaults(f=publish)
+x = s.add_parser("comments"); x.add_argument("id"); x.add_argument("--all", action="store_true"); x.set_defaults(f=comments)
+x = s.add_parser("reply"); x.add_argument("id"); x.add_argument("comment"); x.add_argument("text"); x.set_defaults(f=reply)
+a = p.parse_args(); a.f(a)

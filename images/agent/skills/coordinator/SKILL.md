@@ -153,7 +153,8 @@ comments), and close the bead when it reports the merge.
 ## Report to the operator
 
 Pages that need the operator's yes go to them only after the reviewer's design review passed: send
-the pictures' branch with that review's output, and say what was waived. Don't review them yourself.
+the pictures' link on the artifact server with that review's output, and say what was waived. Don't
+review them yourself.
 
 Tell the operator what you planned, started, merged and gave up on, and what is blocked on them,
 briefly and as it happens. Send it with `send_message` to the operator you act for: the `op/...`

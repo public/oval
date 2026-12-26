@@ -67,7 +67,7 @@ the next person can see where it is without asking you. Start each message with 
    tests would fail without the change. Answer each review point with a new commit, and say what
    changed.
    If the change alters what people see, tell the reviewer how to run the page with realistic data,
-   and push before and after pictures to `agent/pictures-<topic>`, a branch that is never merged.
+   and put before and after pictures on the artifact server (`/opt/oval/skills/artifacts/SKILL.md`).
 7. **Never approve, queue or merge your own branch**, even if your token could. The reviewer
    queues it. If mf drops it from the merge queue, fix what it says and push again.
 8. **When it merges** (mf tells you, and `mf status` shows it), message the coordinator: the bead,

@@ -91,6 +91,8 @@ RUN apt-get update \
 COPY --from=rust /usr/local/rustup /usr/local/rustup
 COPY --from=rust /usr/local/cargo/bin /usr/local/cargo/bin
 COPY --from=tools /opt/tools/bin/ /usr/local/bin/
+# `artifact`: pages and pictures onto the artifact server (programs/artifacts), and their comments.
+COPY artifact /usr/local/bin/artifact
 # The installation's own CAs, if ci/dev-image.sh was given any (--ca): trusted system-wide.
 COPY ca/ /usr/local/share/ca-certificates/
 RUN update-ca-certificates >/dev/null
