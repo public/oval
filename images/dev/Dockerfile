@@ -73,15 +73,20 @@ RUN apt-get update \
  && git lfs install --system --skip-repo \
  && rm -rf /var/lib/apt/lists/*
 # A browser, so developers and reviewers of web pages run their browser tests and take pictures
-# themselves (Alex, 26 Dec 2026). Playwright uses this Chromium and downloads none; it starts it with
-# --no-sandbox, as the box is the sandbox. CI's image for web projects has the same.
+# themselves (Alex, 26 Dec 2026). Playwright downloads none: it looks only in its own folder, under a
+# revision its version names, so this Chromium is linked there. It starts it with --no-sandbox, as
+# the box is the sandbox. A project that pins another Playwright passes executablePath: CHROME_PATH.
 ARG PLAYWRIGHT_VERSION=1.63.0
-ENV CHROME_PATH=/usr/bin/chromium PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/usr/bin/chromium \
+ENV CHROME_PATH=/usr/bin/chromium PLAYWRIGHT_BROWSERS_PATH=/opt/ms-playwright \
     PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 PUPPETEER_EXECUTABLE_PATH=/usr/bin/chromium PUPPETEER_SKIP_DOWNLOAD=1
 RUN apt-get update \
  && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends chromium fonts-liberation \
  && rm -rf /var/lib/apt/lists/* \
  && npm install -g --ignore-scripts --no-audit --no-fund "playwright@${PLAYWRIGHT_VERSION}" \
+ && rev=$(node -p 'const b=require(require("child_process").execSync("find $(npm root -g)/playwright -name browsers.json").toString().trim().split("\n")[0]).browsers; b.find(x=>x.name==="chromium").revision+" "+b.find(x=>x.name==="chromium-headless-shell").revision') \
+ && set -- $rev && mkdir -p "/opt/ms-playwright/chromium-$1/chrome-linux64" "/opt/ms-playwright/chromium_headless_shell-$2/chrome-headless-shell-linux64" \
+ && ln -s /usr/bin/chromium "/opt/ms-playwright/chromium-$1/chrome-linux64/chrome" \
+ && ln -s /usr/bin/chromium "/opt/ms-playwright/chromium_headless_shell-$2/chrome-headless-shell-linux64/chrome-headless-shell" \
  && chromium --version
 COPY --from=rust /usr/local/rustup /usr/local/rustup
 COPY --from=rust /usr/local/cargo/bin /usr/local/cargo/bin
