@@ -1,0 +1,9 @@
+# Nightly by artifacts-backup.timer: see backup.sh. The three addresses are this installation's.
+[Unit]
+Description=Back the artifact server's data up into mf
+[Service]
+Type=oneshot
+Environment=MF_URL=https://home1.local:20000 MF_CA_FILE=%h/.config/microforge/mf-cert.pem MF_TOKEN_FILE=%h/.config/microforge/owner-token
+Environment=MF=%h/.local/share/microforge/wicket/current/program/mf TMPDIR=%h/.cache/tmp
+ExecStart=%h/.local/share/oval/artifacts/backup.sh
+TimeoutStartSec=30min
