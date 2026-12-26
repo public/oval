@@ -86,6 +86,48 @@ wicket run --template coordinator \
   --set target_volume=target-ducat
 ```
 
+## ma
+
+```sh
+wicket run --template coordinator \
+  --set project=ma \
+  --set about='ma, a Lit design system' \
+  --set read='AGENTS.md and skills/' \
+  --set beads_port=8092 \
+  --set beads_project_id=2884376e-9809-4c1c-bbab-fe21590237d0 \
+  --set dev_secret=forge-ma-dev \
+  --set reviewer_secret=forge-reviewer-ma \
+  --set image=oval/dev:2426b3c62c22 \
+  --set target_volume=target-ma
+```
+
+## pen
+
+```sh
+wicket run --template coordinator \
+  --set project=pen \
+  --set about='pen (Wet Ink), an ink rendering engine' \
+  --set read='README.md and docs/' \
+  --set beads_port=8095 \
+  --set beads_project_id=ddba56df-2bc0-402e-bbbb-7fd97c0e210f \
+  --set dev_secret=forge-pen-dev \
+  --set reviewer_secret=forge-reviewer-pen \
+  --set image=oval/dev:2426b3c62c22 \
+  --set target_volume=target-pen
+```
+
+pen's exception, beside the template's rules (Alex, 26 Dec 2026): it reads the repository
+`pen-reference-images` with its pictures. Cloning it is already in the template; the pictures are in
+Git LFS, which needs these two. Add them at the end of `zone.reach`, of `zone.own.reach` and of
+`reach` in the developers' zone, each time the manifest is rendered. The archive is 53.6 GB, so a box
+clones it with `GIT_LFS_SKIP_SMUDGE=1` and pulls only the folders it needs
+(`git lfs pull --include 'samples/mountain-of-ink/images/waterman-serenity-blue/**'`).
+
+```json
+{"host":"home1.local","methods":["GET"],"paths":["/git/pen-reference-images.git/info/lfs/objects/*"]}
+{"host":"home1.local","methods":["POST"],"paths":["/git/pen-reference-images.git/info/lfs/objects/batch"],"allow_dangerous":true}
+```
+
 ## A new project
 
 Before its coordinator starts:
@@ -98,39 +140,6 @@ Before its coordinator starts:
 3. Its coordinator's name in the template's `zone.accept_from`, so that the others can write to it.
 
 ## Not runnable yet
-
-These projects have a Beads database, so they get a coordinator, but step 1 above isn't done for
-them, nor are the link grants. The secret names below are what to give the script.
-
-### ma
-
-```sh
-wicket run --template coordinator \
-  --set project=ma \
-  --set about='ma, a Lit design system' \
-  --set read='AGENTS.md and skills/' \
-  --set beads_port=8092 \
-  --set beads_project_id=2884376e-9809-4c1c-bbab-fe21590237d0 \
-  --set dev_secret=forge-dev-ma \
-  --set reviewer_secret=forge-reviewer-ma \
-  --set image=oval/dev:2426b3c62c22 \
-  --set target_volume=target-ma
-```
-
-### pen
-
-```sh
-wicket run --template coordinator \
-  --set project=pen \
-  --set about='pen (Wet Ink), an ink rendering engine' \
-  --set read='README.md and docs/' \
-  --set beads_port=8095 \
-  --set beads_project_id=ddba56df-2bc0-402e-bbbb-7fd97c0e210f \
-  --set dev_secret=forge-dev-pen \
-  --set reviewer_secret=forge-reviewer-pen \
-  --set image=oval/dev:2426b3c62c22 \
-  --set target_volume=target-pen
-```
 
 ### oval
 
