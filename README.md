@@ -19,7 +19,7 @@ The parts most useful elsewhere are the role instructions in `images/agent/skill
 - `images/agent`: one image with Claude Code and pi (pi-acp, pi-mcp-adapter, the Claude Agent
   SDK, and pi-advisor-flow's `ask_advisor` tool configured with Opus as its advisor), copied from
   wicket's `images/claude-code` at 1099859d8.
-  `images/dev` adds the developers' tools on top (Rust, cargo-nextest, bd, mf, git-lfs).
+  `images/dev` adds the developers' tools on top (Rust, cargo-nextest, bd, mf, git-lfs, and Chromium with Playwright).
   Build both in one go with `sudo scripts/build-image.sh <tag>`, which gives `oval/dev:<tag>` and
   checks it has every tool and skill; tag it with the commit (`git rev-parse --short=12 HEAD`).
   Manifests use `oval/dev:<tag>`; never `oval/agent:<tag>` alone, which lacks bd and Rust.

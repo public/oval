@@ -72,6 +72,17 @@ RUN apt-get update \
       gcc libc6-dev musl-tools git-lfs="${GIT_LFS_VERSION}" \
  && git lfs install --system --skip-repo \
  && rm -rf /var/lib/apt/lists/*
+# A browser, so developers and reviewers of web pages run their browser tests and take pictures
+# themselves (Alex, 26 Dec 2026). Playwright uses this Chromium and downloads none; it starts it with
+# --no-sandbox, as the box is the sandbox. CI's image for web projects has the same.
+ARG PLAYWRIGHT_VERSION=1.63.0
+ENV CHROME_PATH=/usr/bin/chromium PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/usr/bin/chromium \
+    PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 PUPPETEER_EXECUTABLE_PATH=/usr/bin/chromium PUPPETEER_SKIP_DOWNLOAD=1
+RUN apt-get update \
+ && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends chromium fonts-liberation \
+ && rm -rf /var/lib/apt/lists/* \
+ && npm install -g --ignore-scripts --no-audit --no-fund "playwright@${PLAYWRIGHT_VERSION}" \
+ && chromium --version
 COPY --from=rust /usr/local/rustup /usr/local/rustup
 COPY --from=rust /usr/local/cargo/bin /usr/local/cargo/bin
 COPY --from=tools /opt/tools/bin/ /usr/local/bin/
