@@ -18,6 +18,16 @@ RUN RUSTFLAGS="-C target-feature=+crt-static -C strip=symbols" \
  && cp target/*/release/wicket-fwd /wicket-fwd \
  && /wicket-fwd --help >/dev/null
 
+# The box's sftp-server (wicket's crates/wicket-sftp), for an SSH client's scp, sftp and uploads
+# through wicket's exec streams: static, as the forwarder. It has dependencies (russh-sftp),
+# fetched here as its lockfile names them.
+COPY wicket-sftp /src/wicket-sftp
+WORKDIR /src/wicket-sftp
+RUN RUSTFLAGS="-C target-feature=+crt-static -C strip=symbols" \
+      cargo build --release --locked --target "$(rustc -vV | sed -n 's/^host: //p')" \
+ && cp target/*/release/wicket-sftp-server /wicket-sftp-server \
+ && printf '\0\0\0\5\1\0\0\0\3' | /wicket-sftp-server | head -c 9 | tail -c 5 | od -An -tx1 | grep -qx ' 02 00 00 00 03'
+
 # Node's Active LTS line (#732): 26, LTS from 2026-10-28, maintained to 2029-04-30.
 FROM node:26.13.1-bookworm-slim@sha256:5df79989ed685e09f0a98019db4cebfb22fb9df1a53c0161664a011f7ff6b0f1
 
@@ -119,8 +129,9 @@ COPY skills /opt/oval/skills
 RUN chmod -R a+rX /opt/oval
 
 COPY --from=fwd /wicket-fwd /usr/local/bin/wicket-fwd
+COPY --from=fwd /wicket-sftp-server /usr/local/bin/wicket-sftp-server
 COPY wicket-entry /usr/local/bin/wicket-entry
-RUN chmod 0755 /usr/local/bin/wicket-entry /usr/local/bin/wicket-fwd
+RUN chmod 0755 /usr/local/bin/wicket-entry /usr/local/bin/wicket-fwd /usr/local/bin/wicket-sftp-server
 # What this wicket-entry does that older ones don't, space-separated, for the node to read when it
 # starts a box (wk-6ynry.23). An image built on this one inherits it with the entry; one built on an
 # older agent image lacks it. `tcp-ports`: a listener on each of the zone's raw TCP ports

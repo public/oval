@@ -44,7 +44,7 @@ docker build --network host --build-arg "BASE=oval/agent:$tag" -t "oval/dev:$tag
 
 docker run --rm --entrypoint sh "oval/dev:$tag" -c '
   set -e
-  for t in claude pi fp bd mf cargo cargo-nextest wicket-fwd git-lfs chromium; do command -v "$t" >/dev/null || { echo "missing $t" >&2; exit 1; }; done
+  for t in claude pi fp bd mf cargo cargo-nextest wicket-fwd wicket-sftp-server git-lfs chromium; do command -v "$t" >/dev/null || { echo "missing $t" >&2; exit 1; }; done
   export NODE_PATH=$(npm root -g)
   node -e "require(\"playwright\").chromium.launch().then(async b=>{const p=await b.newPage();await p.setContent(\"<p>ok</p>\");if(await p.innerText(\"p\")!==\"ok\")throw 1;await b.close()}).catch(e=>{console.error(\"the browser does not start\",e);process.exit(1)})"
   for s in coordinator developer reviewer ops lanes; do [ -f /opt/oval/skills/$s/SKILL.md ] || { echo "missing skill $s" >&2; exit 1; }; done'
