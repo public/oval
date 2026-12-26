@@ -1,0 +1,21 @@
+# The artifact server as a wicket program: pages from agents, for people to look at and comment on.
+# See README.md beside this file.
+program:
+  name: artifacts
+  command: [bash, ./start.sh]
+  source: program
+  image: "oval/artifacts:0.2.0"
+placement:
+  node_selector: { publish: "true" }
+  anti_affinity: [ { zone: artifacts, required: true } ]
+zone:
+  name: artifacts
+  isolation: gvisor
+  images: ["oval/artifacts:0.2.0"]
+  # Only the sign-in server.
+  reach:
+    - { host: id.prol.etari.at, methods: [GET], paths: ["/.well-known/**", "/api/oidc/userinfo"] }
+    - { host: id.prol.etari.at, methods: [POST], paths: ["/api/oidc/token"], allow_dangerous: true }
+  volumes:
+    - { name: artifacts-data, path: /volumes/artifacts, persist: node, keep: true }
+  limits: { memory: 1g, memory_reserve: 256m, cpus: 1, cpus_reserve: 0.1, timeout: 720h, pids: 512 }

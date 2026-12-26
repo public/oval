@@ -1,0 +1,15 @@
+#!/bin/sh
+# Stores the DuckDNS token for the artifact pages' domain (Alex, 26 Dec 2026). Reads it without
+# showing it, checks it with DuckDNS by setting the name's address, and keeps it for root only.
+set -eu
+name=publicdev ip=159.173.149.37
+[ "$(id -u)" = 0 ] || { echo "run it with sudo"; exit 1; }
+printf 'DuckDNS token for %s (not shown): ' "$name"
+trap 'stty echo 2>/dev/null || true' EXIT INT TERM
+stty -echo 2>/dev/null || true; read -r tok; stty echo 2>/dev/null || true; echo
+case "$tok" in ''|*[!0-9a-fA-F-]*) echo "that doesn't look like a DuckDNS token; nothing stored"; exit 1 ;; esac
+ans=$(printf 'url = "https://www.duckdns.org/update?domains=%s&token=%s&ip=%s"\n' "$name" "$tok" "$ip" | curl -s -m 20 -K - || true)
+[ "$ans" = OK ] || { echo "DuckDNS refused the token for $name; nothing stored"; exit 1; }
+umask 077; mkdir -p /etc/lego
+printf 'DUCKDNS_TOKEN=%s\n' "$tok" > /etc/lego/duckdns.env
+echo "stored: the token works, and $name.duckdns.org points to $ip"

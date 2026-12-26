@@ -1,0 +1,18 @@
+#!/bin/sh
+# Gets and renews *.publicdev.duckdns.org for the artifact pages (Alex, 26 Dec 2026), through a DNS
+# record at DuckDNS. Root only. ARTIFACTS_CA=staging tries it with Let's Encrypt's test service.
+set -eu
+set -a; . /etc/lego/duckdns.env; set +a
+dir=/etc/lego/live srv=https://acme-v02.api.letsencrypt.org/directory
+[ "${ARTIFACTS_CA:-}" = staging ] && { dir=/etc/lego/staging; srv=https://acme-staging-v02.api.letsencrypt.org/directory; }
+crt=$dir/certificates/_.publicdev.duckdns.org
+l() { lego --accept-tos --email noreply@publicdev.duckdns.org --server "$srv" --path "$dir" --dns duckdns --dns.resolvers 1.1.1.1:53 --domains '*.publicdev.duckdns.org' "$@"; }
+if [ -s "$crt.crt" ]; then l renew --days 30; else l run; fi
+[ "${ARTIFACTS_CA:-}" = staging ] && exit 0
+if ! cmp -s "$crt.crt" /etc/caddy/certs/artifacts.crt; then
+  install -d -m 750 -o root -g caddy /etc/caddy/certs
+  install -m 640 -o root -g caddy "$crt.crt" /etc/caddy/certs/artifacts.crt
+  install -m 640 -o root -g caddy "$crt.key" /etc/caddy/certs/artifacts.key
+  echo "new certificate in place"
+  [ -e /etc/caddy/sites.d/artifacts.caddy ] && systemctl reload caddy || true
+fi

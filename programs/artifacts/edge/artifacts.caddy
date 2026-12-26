@@ -1,0 +1,22 @@
+# The artifact server on home1, over the tunnel (127.0.0.1:20004 -> home1 20004). Alex, 2026-12-26.
+# It signs people in itself through Pocket ID and checks agents' API keys, so it isn't behind (gated).
+artifacts.w.prol.etari.at {
+	encode zstd gzip
+	reverse_proxy 127.0.0.1:20004 {
+		header_up Host {host}
+		flush_interval -1
+	}
+}
+# The uploaded pages, one host for each version. Untrusted, so on a domain that isn't ours: no cookie
+# of *.prol.etari.at reaches it. Certificate: /usr/local/sbin/artifacts-cert, by DNS.
+*.publicdev.duckdns.org {
+	tls /etc/caddy/certs/artifacts.crt /etc/caddy/certs/artifacts.key
+	# Only a well-formed page address (16 to 63 characters) is content; the server would answer any
+	# other host here with its own app.
+	@other not header_regexp Host ^[A-Za-z0-9_-]{16,63}\.publicdev\.duckdns\.org$
+	respond @other 404
+	reverse_proxy 127.0.0.1:20004 {
+		header_up Host {host}
+		flush_interval -1
+	}
+}

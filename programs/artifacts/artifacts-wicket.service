@@ -1,0 +1,12 @@
+# The artifact server in wicket, kept running (as beads-wicket does): programs/artifacts in oval, copied to ~/.local/share/oval/artifacts.
+[Unit]
+Description=Artifact server in a wicket box (wicket run artifacts.yaml)
+After=network-online.target
+[Service]
+WorkingDirectory=%h/.local/share/oval/artifacts
+ExecStart=/usr/bin/sg wicket-operators -c "exec wicket run artifacts.yaml"
+Restart=always
+RestartSec=15
+TimeoutStopSec=90
+[Install]
+WantedBy=default.target
