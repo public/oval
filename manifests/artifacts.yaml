@@ -1,5 +1,6 @@
 # The artifact server as a wicket program: pages from agents, for people to look at and comment on.
-# See README.md beside this file.
+# programs/artifacts/README.md says how to install it: `source` is that folder's program/, copied beside
+# this file.
 program:
   name: artifacts
   command: [bash, ./start.sh]

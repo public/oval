@@ -12,7 +12,7 @@ read the comments.
 
 | File | What |
 |---|---|
-| `artifacts.yaml`, `program/start.sh` | the manifest, and what runs in the box |
+| `../../manifests/artifacts.yaml`, `program/start.sh` | the manifest, and what runs in the box |
 | `Dockerfile` | the release image's app and node on wicket's agent image, which brings the box's entry, proxy and certificates |
 | `artifacts-wicket.service` | the user unit that keeps it running, as `beads-wicket` does |
 | `backup.sh`, `artifacts-backup.service`, `.timer` | nightly: the data as one archive in mf's package `artifacts-backup`, the newest 14; how to restore is in the script |
@@ -22,7 +22,7 @@ read the comments.
 
 ## Install or update
 
-    d=~/.local/share/oval/artifacts; mkdir -p $d && cp -r programs/artifacts/. $d/ && cd $d
+    d=~/.local/share/oval/artifacts; mkdir -p $d && cp -r programs/artifacts/. manifests/artifacts.yaml $d/ && cd $d
     sudo docker build --build-arg BASE=wicket/claude-code:<build> -t oval/artifacts:0.2.0 .
     echo you@example.com > program/admin-email     # only before the first start
     cp artifacts-wicket.service ~/.config/systemd/user/ && systemctl --user daemon-reload
@@ -31,7 +31,7 @@ read the comments.
 
 The first start asks for the public name `artifacts` (approve it in the console). wicket gives it a host
 port; the edge reaches that port through the reverse tunnel (`127.0.0.1:20004` there). A new release:
-change the digest in `Dockerfile` and the tag in `artifacts.yaml`, after a backup, since upstream doesn't
+change the digest in `Dockerfile` and the tag in `manifests/artifacts.yaml`, after a backup, since upstream doesn't
 promise that a database goes back to an older release.
 
 ## Agents

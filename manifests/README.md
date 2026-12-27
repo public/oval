@@ -1,4 +1,26 @@
-# Coordinator manifests
+# Manifests
+
+| File | What |
+|---|---|
+| `coordinator.yaml` | a template: one coordinator for each project, below |
+| `ops.yaml` | the ops agent, one for the installation; not running yet |
+| `artifacts.yaml` | the artifact server; installed as [programs/artifacts](../programs/artifacts/README.md) says |
+
+## Models and keys
+
+They are set in the manifests only (`agent.models`, `zone.llm.models`, `zone.llm.keys`), the same for
+every project:
+
+- Coordinators: Opus, then Kimi K3.1 Pro on OpenCode Go.
+- Developers: DeepSeek on OpenCode Go, then Sonnet; Sonnet alone for a bead marked `model:sonnet`.
+- Reviewers: Sonnet.
+- Claude calls use the vault secrets `claude-oauth`, `claude-second` and `claude-api-key`, in that order.
+  The last is an API key, billed for each call: only for when both subscriptions are used up.
+
+A changed key list reaches a running box at once with `wicket manifest apply`; changed models count from
+its next wake.
+
+## Coordinators
 
 `coordinator.yaml` is a wicket manifest template: one coordinator, with each project's specifics
 as parameters. The role itself, how a coordinator works, is the image's skill
@@ -16,7 +38,7 @@ Every coordinator is placed on a node labelled `lan=true`: boxes on ovh can't re
 `home1.local` (wk-8lzkn). That stays until developers can reach the forge and Beads over wicket
 links from any node (wk-7h9ki, wk-ns99b).
 
-## wicket
+### wicket
 
 ```sh
 wicket run --template coordinator \
@@ -31,7 +53,7 @@ wicket run --template coordinator \
   --set target_volume=target-agents
 ```
 
-## microforge
+### microforge
 
 ```sh
 wicket run --template coordinator \
@@ -46,7 +68,7 @@ wicket run --template coordinator \
   --set target_volume=target-microforge
 ```
 
-## footprint
+### footprint
 
 ```sh
 wicket run --template coordinator \
@@ -71,7 +93,7 @@ manifest is rendered, and check that both are still there before applying it:
 {"host":"github.com","methods":["POST"],"paths":["/*/*/git-upload-pack"],"allow_dangerous":true}
 ```
 
-## ducat
+### ducat
 
 ```sh
 wicket run --template coordinator \
@@ -86,7 +108,7 @@ wicket run --template coordinator \
   --set target_volume=target-ducat
 ```
 
-## ma
+### ma
 
 ```sh
 wicket run --template coordinator \
@@ -101,7 +123,7 @@ wicket run --template coordinator \
   --set target_volume=target-ma
 ```
 
-## pen
+### pen
 
 ```sh
 wicket run --template coordinator \
