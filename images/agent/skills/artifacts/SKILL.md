@@ -20,6 +20,8 @@ tool for it; it needs no key, wicket adds that on the way.
   sentence what they see and what you want to know from them.
 - One artifact for one thing. After a change publish a new version of it, not another artifact: its
   link and its comments stay. Tag it with the repository's name.
+- A page for the operator is short: the question first, what it does for them in two sentences, at most
+  five pictures, what is still wrong in a line each. A reviewer's full set is an artifact of its own.
 - `--interact` for a prototype that is meant to be clicked; without it, clicks place comments.
 - Before you say something is done, read the open comments. Answer each one; the person closes it.
 - Only signed-in people can open it. It is not a place for secrets, tokens or a customer's data, and
