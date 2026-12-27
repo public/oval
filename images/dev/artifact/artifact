@@ -5,12 +5,13 @@
   artifact publish PATH --update ARTIFACT_ID        a new version of the same page
   artifact comments ARTIFACT_ID [--all]             open comments (all: resolved ones too)
   artifact reply ARTIFACT_ID COMMENT_ID TEXT
+  artifact get ARTIFACT_ID DIR [--version ID]       its files, into a new folder (default: the newest version)
 
 PATH is a file or a folder. A folder needs index.html (or --entry); a folder of pictures without one
 gets a plain page that shows them all with their names. Prints the link to give to a person first.
 The key is added on the way by wicket: this program has none and needs none. ARTIFACT_SERVER names
 the server."""
-import argparse, hashlib, html, json, mimetypes, os, sys, urllib.error, urllib.parse, urllib.request, uuid
+import argparse, hashlib, html, io, json, mimetypes, os, sys, urllib.error, urllib.parse, urllib.request, uuid, zipfile
 
 SERVER = os.environ.get("ARTIFACT_SERVER", "https://artifacts.w.prol.etari.at").rstrip("/")
 PICTURES = (".png", ".jpg", ".jpeg", ".webp", ".gif", ".svg")
@@ -70,7 +71,7 @@ def publish(a):
     if not os.path.exists(a.path):
         sys.exit(f"artifact: no such file or folder: {a.path}")
     current = call("GET", f"/api/v1/artifacts/{a.update}") if a.update else None
-    files, entry = collect(a.path, a.entry, a.name or os.path.basename(os.path.abspath(a.path)))
+    files, entry = collect(a.path, a.entry, a.name or call("GET", f"/api/v1/artifacts/{a.update}")["artifact"]["name"])
     plan = call("POST", "/api/v1/uploads", {"entryPath": entry, "files": [
         {"path": p, "size": len(b), "sha256": hashlib.sha256(b).hexdigest(), "mediaType": mimetypes.guess_type(p)[0] or "application/octet-stream"} for p, b in files.items()]})
     for f in plan["files"]:
@@ -107,9 +108,26 @@ def reply(a):
     print("replied" if r else "")
 
 
+def get(a):
+    v = a.version or call("GET", f"/api/v1/artifacts/{a.id}")["artifact"]["currentVersionId"]
+    if os.path.exists(a.dir):
+        sys.exit(f"artifact: {a.dir} exists already")
+    url = f"{SERVER}/api/v1/artifacts/{a.id}/versions/{v}/archive"
+    try:
+        with urllib.request.urlopen(url, timeout=300) as r:
+            z = zipfile.ZipFile(io.BytesIO(r.read()))
+    except urllib.error.HTTPError as e:
+        sys.exit(f"artifact: {url} answered {e.code}: {e.read().decode('utf8', 'replace')[:600]}")
+    except urllib.error.URLError as e:
+        sys.exit(f"artifact: {SERVER} can't be reached: {e.reason}")
+    z.extractall(a.dir)
+    print(f"{v}, {len(z.namelist())} file(s) in {a.dir}")
+
+
 p = argparse.ArgumentParser(prog="artifact", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
 s = p.add_subparsers(dest="cmd", required=True)
 x = s.add_parser("publish"); x.add_argument("path"); x.add_argument("--name"); x.add_argument("--tag", action="append", default=[]); x.add_argument("--entry"); x.add_argument("--update", metavar="ARTIFACT_ID"); x.add_argument("--interact", action="store_true"); x.set_defaults(f=publish)
 x = s.add_parser("comments"); x.add_argument("id"); x.add_argument("--all", action="store_true"); x.set_defaults(f=comments)
 x = s.add_parser("reply"); x.add_argument("id"); x.add_argument("comment"); x.add_argument("text"); x.set_defaults(f=reply)
+x = s.add_parser("get"); x.add_argument("id"); x.add_argument("dir"); x.add_argument("--version"); x.set_defaults(f=get)
 a = p.parse_args(); a.f(a)

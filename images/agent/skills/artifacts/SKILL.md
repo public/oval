@@ -12,6 +12,7 @@ tool for it; it needs no key, wicket adds that on the way.
     artifact publish PATH --update art_…        a new version of the same page
     artifact comments art_…                     what people said, still open
     artifact reply art_… cmt_… "Fixed in the new version."
+    artifact get art_… DIR                      its files, to look at (a reviewer's way in)
 
 - `PATH` is a file or a folder with `index.html`. A folder with only pictures becomes a page that
   shows them all, so give the files names a person understands (`2-queue-phone-dark.png`).
