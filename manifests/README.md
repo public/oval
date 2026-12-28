@@ -68,6 +68,14 @@ wicket run --template coordinator \
   --set target_volume=target-microforge
 ```
 
+microforge's exception, beside the template's rules (Alex, 26 Dec 2026): it may download ma's public
+source archive from GitHub, read only and without a token, as CI's fetch step does for ma. Add it at the
+end of `zone.reach` and of `zone.own.reach` each time the manifest is rendered:
+
+```json
+{"host":"codeload.github.com","methods":["GET"],"paths":["/public/ma/tar.gz/**"]}
+```
+
 ### footprint
 
 ```sh
@@ -123,6 +131,23 @@ wicket run --template coordinator \
   --set target_volume=target-ma
 ```
 
+ma's exceptions, beside the template's rules, all read only and without a token. Add them each time the
+manifest is rendered.
+
+Its published site (Alex, 26 Dec 2026), at the end of `zone.reach` and of `zone.own.reach`:
+
+```json
+{"host":"public.github.io","methods":["GET"],"paths":["/ma","/ma/**"]}
+```
+
+pen's public repository on GitHub, where ma's ink engine comes from: `npm ci` fetches it (Alex, 28 Dec
+2026). At the end of `zone.reach` and of `reach` in the developers' zone:
+
+```json
+{"host":"github.com","methods":["GET"],"paths":["/public/pen.git/info/refs"]}
+{"host":"github.com","methods":["POST"],"paths":["/public/pen.git/git-upload-pack"],"allow_dangerous":true}
+```
+
 ### pen
 
 ```sh
@@ -149,6 +174,14 @@ clones it with `GIT_LFS_SKIP_SMUDGE=1` and pulls only the folders it needs
 {"host":"home1.local","methods":["GET"],"paths":["/git/pen-reference-images.git/info/lfs/objects/*"]}
 {"host":"home1.local","methods":["POST"],"paths":["/git/pen-reference-images.git/info/lfs/objects/batch"],"allow_dangerous":true}
 ```
+
+## Do the running coordinators match?
+
+`sudo python3 scripts/manifest-drift.py` (on the control host; it only reads) renders the template with
+the values above and lists what each running coordinator has more (`+live`) or less (`-live`): only the
+exceptions written down here may be left. Run it after every `wicket manifest apply` on a coordinator.
+Lines beginning `child.` compare the developers' zone in the coordinator's task, which it was given when it
+started: a later change there reaches it as a message, so those lines may stay until it is started afresh.
 
 ## A new project
 
