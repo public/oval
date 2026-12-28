@@ -64,8 +64,9 @@ the next person can see where it is without asking you. Start each message with 
    reviewer skill's path (`/opt/oval/skills/reviewer/SKILL.md`), the repository, the branch, the
    bead's id, and the bead's text and done-when as your coordinator sent them (the reviewer doesn't
    connect to Beads). Say which
-   tests would fail without the change. Answer each review point with a new commit, and say what
-   changed.
+   tests would fail without the change. Answer each review point with a new commit on the same
+   branch, and say what changed. Never start a new branch for it, and never rewrite pushed commits: the
+   merge queue squashes the branch into one.
    If the change alters what people see, tell the reviewer how to run the page with realistic data,
    and put before and after pictures on the artifact server (`/opt/oval/skills/artifacts/SKILL.md`).
 7. **Never approve, queue or merge your own branch**, even if your token could. The reviewer

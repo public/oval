@@ -44,6 +44,8 @@ Also:
   ask for it if it's missing.
 - Check that it keeps to the bead: changes the bead didn't ask for are a reason to ask for them to
   be split out.
+- Don't ask for commits to be reworded, squashed or rebased: the merge queue squashes the branch. If a
+  message is wrong, ask for a further commit that says it right.
 - Don't rebuild or rerun the suite: CI did. Build or run something only when reading can't settle
   a question.
 
