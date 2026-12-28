@@ -148,6 +148,13 @@ pen's public repository on GitHub, where ma's ink engine comes from: `npm ci` fe
 {"host":"github.com","methods":["POST"],"paths":["/public/pen.git/git-upload-pack"],"allow_dangerous":true}
 ```
 
+Its own source archive on GitHub, which is how every app installs ma, so that its agents can prove an
+install (Alex, 28 Dec 2026). At the end of `zone.reach` and of `reach` in the developers' zone:
+
+```json
+{"host":"codeload.github.com","methods":["GET"],"paths":["/public/ma/tar.gz/**"]}
+```
+
 ### pen
 
 ```sh
