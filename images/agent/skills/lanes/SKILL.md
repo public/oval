@@ -65,6 +65,11 @@ first, then the highest scores. `lane-audit --priorities --lane <name>` gives a 
 order. A lane runs when its ready beads (`bd ready --label lane:<name>`) each have a done-when. Keep the next lane ready so it starts as soon as a
 developer finishes.
 
+The operator's limit is the number to run, not only the most you may run. While there is ready work and the merge queue
+is not over its limit (below), keep every place filled: an order of beads says which starts first, not that the second
+waits for the first. Only beads that change the same files, or that need each other, wait. A finished branch that needs
+its review gets the next free place before new work does. When a place stays empty, know why.
+
 ## Audit with lane-audit
 
 `/opt/oval/skills/lanes/lane-audit --repo <repo>`, run in a fetched checkout of the repository
