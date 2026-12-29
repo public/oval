@@ -11,11 +11,12 @@
 They are set in the manifests only (`agent.models`, `zone.llm.models`, `zone.llm.keys`), the same for
 every project:
 
-- Coordinators: Opus, then Kimi K3.1 Pro on OpenCode Go.
-- Developers: DeepSeek on OpenCode Go, then Sonnet; Sonnet alone for a bead marked `model:sonnet`.
-- Reviewers: Sonnet.
-- Claude calls use the vault secrets `claude-oauth`, `claude-second` and `claude-api-key`, in that order.
-  The last is an API key, billed for each call: only for when both subscriptions are used up.
+- Coordinators: Opus, then GPT-6.2 Sol, then Kimi K3.1 Pro on OpenCode Go.
+- Developers: DeepSeek on OpenCode Go, then GPT-6.1 Terra, then Sonnet; Sonnet alone for a bead marked `model:sonnet`.
+- Reviewers: Sonnet, then GPT-6.2 Sol, then DeepSeek.
+- Claude calls use the vault secrets `claude-oauth`, then `claude-second`; the GPT models use `chatgpt`, the
+  operator's own ChatGPT plan, signed in with `wicket secret login chatgpt --chatgpt`. No key billed for
+  each call is on a list (Alex, 29 Dec 2026): when all are used up, agents wait.
 
 A changed key list reaches a running box at once with `wicket manifest apply`; changed models count from
 its next wake.

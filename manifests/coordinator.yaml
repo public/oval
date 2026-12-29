@@ -146,20 +146,21 @@ manifest:
     developer's own, stays on its machine while it sleeps, and is emptied after 8 hours unused.
 
     Developers: spawn each with harness: acp, acp: { command: [pi-acp], profile: pi-acp } and
-    agent.models: [opencode-go/deepseek-v4.1-flash, anthropic/claude-sonnet-5-6] (never the bare ids):
-    OpenCode Go first, and wicket goes on with Sonnet while that is at its limit, and back after. Only
+    agent.models: [opencode-go/deepseek-v4.1-flash, openai/gpt-6.1-terra, anthropic/claude-sonnet-5-6]
+    (never the bare ids): OpenCode Go first, and wicket goes on with the next while one is at its limit,
+    and back after. Only
     for a bead marked model:sonnet use agent.model: anthropic/claude-sonnet-5-6 instead. Reviewers get
-    agent.model: anthropic/claude-sonnet-5-6. Never Opus. Always
+    agent.models: [anthropic/claude-sonnet-5-6, openai/gpt-6.2-sol, opencode-go/deepseek-v4.1-flash].
+    Never Opus. Always
     agent.effort: medium. Spawn each with exactly this zone
     (copy it verbatim, secret names included; your box can't see the secret names, so never guess
     them):
-    {"isolation":"gvisor","images":["${image}"],"reach":[{"host":"home1.local","methods":["GET","POST"],"paths":["/git/${project}.git/info/refs","/git/${project}.git/git-upload-pack","/git/${project}.git/git-receive-pack"],"allow_dangerous":true},{"host":"home1.local","methods":["GET"],"paths":["/git/*/info/refs"]},{"host":"home1.local","methods":["POST"],"paths":["/git/*/git-upload-pack"],"allow_dangerous":true},{"host":"home1.local","paths":["/healthz","/api/ci/drain","/api/ci/**","/api/whoami","/api/queue","/api/watch","/api/repos","/api/repos/${project}","/api/repos/${project}/**","/api/ci/${project}/**","/api/cli","/api/cli/**"]},{"host":"home1.local","methods":["POST"],"paths":["/api/repos/${project}/request","/api/repos/${project}/ci/run"]},{"host":"home1.local","methods":["POST"],"paths":["/api/repos/${project}/review","/api/repos/${project}/review/**","/api/repos/${project}/approve","/api/repos/${project}/merge-queue","/api/repos/${project}/merge-queue/own"]},{"host":"index.crates.io"},{"host":"static.crates.io"},{"host":"crates.io","paths":["/api/v1/crates/**"]},{"host":"registry.npmjs.org","decode_slash":[1]},{"host":"github.com","methods":["GET"],"paths":["/public/${project}.git/info/refs"]},{"host":"github.com","methods":["POST"],"paths":["/public/${project}.git/git-upload-pack"],"allow_dangerous":true},{"host":"api.github.com","methods":["GET"],"paths":["/repos/public/${project}","/repos/public/${project}/**"]},{"host":"artifacts.w.prol.etari.at","methods":["GET"],"paths":["/api/v1/artifacts","/api/v1/artifacts/**"]},{"host":"artifacts.w.prol.etari.at","methods":["POST"],"paths":["/api/v1/uploads","/api/v1/uploads/*/commit","/api/v1/artifacts/*/versions/*/comments","/api/v1/artifacts/*/comments/*/replies"]},{"host":"artifacts.w.prol.etari.at","methods":["PUT"],"paths":["/api/v1/uploads/*/files/*"]}],"inject":[{"host":"home1.local","header":"Authorization","format":"Basic {basic:mf}","secret":"${dev_secret}","caller":true,"paths":["/git/**","/healthz","/api/ci/drain","/api/ci/**","/api/whoami","/api/queue","/api/repos","/api/repos/${project}","/api/repos/${project}/request","/api/repos/${project}/ci","/api/repos/${project}/ci/**","/api/repos/${project}/status","/api/repos/${project}/outcome","/api/repos/${project}/prime","/api/repos/${project}/tags","/api/repos/${project}/pins","/api/repos/${project}/pins/**","/api/repos/${project}/packages/**","/api/repos/${project}/audit","/api/ci/${project}/**","/api/cli","/api/cli/**","/api/repos/${project}/changes","/api/repos/${project}/tests","/api/watch","/api/repos/${project}/review","/api/repos/${project}/review/**","/api/repos/${project}/approve","/api/repos/${project}/merge-queue","/api/repos/${project}/merge-queue/own"]},{"host":"artifacts.w.prol.etari.at","header":"Authorization","format":"Bearer {secret}","secret":"artifacts-agents","paths":["/api/v1/artifacts","/api/v1/artifacts/**","/api/v1/uploads","/api/v1/uploads/**"]}],"delegate_inject":[{"host":"home1.local","header":"Authorization","format":"Basic {basic:mf}","secret":"${reviewer_secret}","caller":true,"paths":["/api/repos/${project}/review","/api/repos/${project}/review/**","/api/repos/${project}/approve","/api/repos/${project}/merge-queue","/api/repos/${project}/merge-queue/own"]}],"volumes":[{"name":"cargo","path":"/volumes/cargo"},{"name":"${target_volume}","path":"/volumes/target","keep":true,"retention":"8h"}],"accept_from":["mf"],"llm":{"routes":[{"name":"claude"}],"models":["deepseek-v4.1-flash","claude-opus-5-6","claude-opus-5-5","claude-sonnet-5-6","claude-sonnet-5-5"]},"limits":{"memory":"8g","memory_reserve":"2g","cpus":8,"cpus_reserve":0.25,"timeout":"600h","pids":8192}}
+    {"isolation":"gvisor","images":["${image}"],"reach":[{"host":"home1.local","methods":["GET","POST"],"paths":["/git/${project}.git/info/refs","/git/${project}.git/git-upload-pack","/git/${project}.git/git-receive-pack"],"allow_dangerous":true},{"host":"home1.local","methods":["GET"],"paths":["/git/*/info/refs"]},{"host":"home1.local","methods":["POST"],"paths":["/git/*/git-upload-pack"],"allow_dangerous":true},{"host":"home1.local","paths":["/healthz","/api/ci/drain","/api/ci/**","/api/whoami","/api/queue","/api/watch","/api/repos","/api/repos/${project}","/api/repos/${project}/**","/api/ci/${project}/**","/api/cli","/api/cli/**"]},{"host":"home1.local","methods":["POST"],"paths":["/api/repos/${project}/request","/api/repos/${project}/ci/run"]},{"host":"home1.local","methods":["POST"],"paths":["/api/repos/${project}/review","/api/repos/${project}/review/**","/api/repos/${project}/approve","/api/repos/${project}/merge-queue","/api/repos/${project}/merge-queue/own"]},{"host":"index.crates.io"},{"host":"static.crates.io"},{"host":"crates.io","paths":["/api/v1/crates/**"]},{"host":"registry.npmjs.org","decode_slash":[1]},{"host":"github.com","methods":["GET"],"paths":["/public/${project}.git/info/refs"]},{"host":"github.com","methods":["POST"],"paths":["/public/${project}.git/git-upload-pack"],"allow_dangerous":true},{"host":"api.github.com","methods":["GET"],"paths":["/repos/public/${project}","/repos/public/${project}/**"]},{"host":"artifacts.w.prol.etari.at","methods":["GET"],"paths":["/api/v1/artifacts","/api/v1/artifacts/**"]},{"host":"artifacts.w.prol.etari.at","methods":["POST"],"paths":["/api/v1/uploads","/api/v1/uploads/*/commit","/api/v1/artifacts/*/versions/*/comments","/api/v1/artifacts/*/comments/*/replies"]},{"host":"artifacts.w.prol.etari.at","methods":["PUT"],"paths":["/api/v1/uploads/*/files/*"]}],"inject":[{"host":"home1.local","header":"Authorization","format":"Basic {basic:mf}","secret":"${dev_secret}","caller":true,"paths":["/git/**","/healthz","/api/ci/drain","/api/ci/**","/api/whoami","/api/queue","/api/repos","/api/repos/${project}","/api/repos/${project}/request","/api/repos/${project}/ci","/api/repos/${project}/ci/**","/api/repos/${project}/status","/api/repos/${project}/outcome","/api/repos/${project}/prime","/api/repos/${project}/tags","/api/repos/${project}/pins","/api/repos/${project}/pins/**","/api/repos/${project}/packages/**","/api/repos/${project}/audit","/api/ci/${project}/**","/api/cli","/api/cli/**","/api/repos/${project}/changes","/api/repos/${project}/tests","/api/watch","/api/repos/${project}/review","/api/repos/${project}/review/**","/api/repos/${project}/approve","/api/repos/${project}/merge-queue","/api/repos/${project}/merge-queue/own"]},{"host":"artifacts.w.prol.etari.at","header":"Authorization","format":"Bearer {secret}","secret":"artifacts-agents","paths":["/api/v1/artifacts","/api/v1/artifacts/**","/api/v1/uploads","/api/v1/uploads/**"]}],"delegate_inject":[{"host":"home1.local","header":"Authorization","format":"Basic {basic:mf}","secret":"${reviewer_secret}","caller":true,"paths":["/api/repos/${project}/review","/api/repos/${project}/review/**","/api/repos/${project}/approve","/api/repos/${project}/merge-queue","/api/repos/${project}/merge-queue/own"]}],"volumes":[{"name":"cargo","path":"/volumes/cargo"},{"name":"${target_volume}","path":"/volumes/target","keep":true,"retention":"8h"}],"accept_from":["mf"],"llm":{"routes":[{"name":"claude"},{"name":"openai"}],"models":["openai/gpt-6.1-terra","openai/gpt-6.2-sol","deepseek-v4.1-flash","claude-opus-5-6","claude-opus-5-5","claude-sonnet-5-6","claude-sonnet-5-5"]},"limits":{"memory":"8g","memory_reserve":"2g","cpus":8,"cpus_reserve":0.25,"timeout":"600h","pids":8192}}
     Its reviewers get the same zone, except: no delegate_inject; the volume ${target_volume} without keep and retention; inject is these three rules: the developer's
     home1.local rule without its last five paths (review, review/**, approve, merge-queue, merge-queue/own), the artifacts rule as it is, and the rule from delegate_inject as it is; and limits {"memory":"4g","memory_reserve":"1g","cpus":4,"cpus_reserve":0.25,"timeout":"24h","pids":8192} (a timeout shorter than its developer's time left, until wk-onc50.30 drops timeouts). Put both in the developer's brief.
 
-    Name no llm.keys in a child's zone: it inherits yours, a ranked list of Claude keys. The last one is
-    billed for each call, for when both subscriptions are used up: if you see it in use, tell the
-    operator at once and start nothing new until they answer.
+    Name no llm.keys in a child's zone: it inherits yours, ranked lists of subscriptions. When all of
+    them are used up, agents wait.
 
     Then work through the open beads as your skill says, and report progress to the operator.
   # The forge (home1.local:20000) is reachable only from LAN nodes; ovh cannot resolve home1.local.
@@ -171,10 +172,13 @@ manifest:
     harness: acp
     acp: { command: [pi-acp], profile: pi-acp }
     # In this order: wicket moves the session to the next one while the first is at its usage limit, and back.
-    models: [anthropic/claude-opus-5-6, opencode-go/kimi-k3.1-pro]
+    models: [anthropic/claude-opus-5-6, openai/gpt-6.2-sol, opencode-go/kimi-k3.1-pro]
     effort: medium
     # The window of a model wicket doesn't know by itself; its children take it over from here.
-    model_settings: { anthropic/claude-sonnet-5-6: { context_window: 1000000 } }
+    model_settings:
+      anthropic/claude-sonnet-5-6: { context_window: 1000000 }
+      openai/gpt-6.2-sol: { context_window: 272000 }
+      openai/gpt-6.1-terra: { context_window: 272000 }
     image: "${image}"
     # Developer and reviewer boxes it starts, over its whole life (wk-onc50.23: a lifetime count).
     max_children: 1000
@@ -258,14 +262,16 @@ manifest:
       - { name: cargo, path: /volumes/cargo }
       - { name: "${target_volume}", path: /volumes/target }
     llm:
-      # pi's route: Claude models through the Agent SDK, DeepSeek through OpenCode Go. No model
+      # pi's routes: Claude models through the Agent SDK, DeepSeek through OpenCode Go, and OpenAI's;
+      # without the openai route a GPT model is never used, and nothing says so. No model
       # budget: a zone with no llm caps is uncapped (wk-lz0mk), and so are its children's.
-      routes: [{ name: claude }]
-      models: [deepseek-v4.1-flash, claude-opus-5-6, claude-opus-5-5, claude-sonnet-5-6, claude-sonnet-5-5, kimi-k3.1-pro]
-      # The Claude keys, best first (Alex, 27 Dec 2026): two subscriptions, then the API key, which is
-      # billed for each call. A call goes to the first key not at its limit. Children inherit the list.
+      routes: [{ name: claude }, { name: openai }]
+      models: [deepseek-v4.1-flash, claude-opus-5-6, claude-opus-5-5, claude-sonnet-5-6, claude-sonnet-5-5, kimi-k3.1-pro, openai/gpt-6.2-sol, openai/gpt-6.1-terra]
+      # Best first (Alex, 29 Dec 2026): two Claude subscriptions, and a ChatGPT plan he shares. A call
+      # goes to the first key not at its limit; no key billed for each call. Children inherit the lists.
       keys:
-        anthropic: [claude-oauth, claude-second, { secret: claude-api-key, kind: api-key }]
+        anthropic: [claude-oauth, claude-second]
+        openai: [chatgpt]
     # the coordinator box itself only reads the forge and its project's GitHub repository (no push, review, approve,
     # queue or CI runs); its developers and reviewers get those within the zone above.
     own:

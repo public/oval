@@ -106,7 +106,7 @@ are uncertain. The advisor only advises; it cannot run tools or take over.
   brief. Without the port, every call fails with a 502.
 - One developer per lane, with `spawn`: no `placement`, `avoid`, `prefer` or `only` (wicket picks a
   machine that has what the child's zone needs; if it refuses, send the operator its words), the zone your task gives (copy it verbatim, secret names included: your box can't see them, so never
-  guess them), the lane's model (DeepSeek or Sonnet, never Opus), and the developer skill.
+  guess them), the lane's models (as your task lists them, never Opus), and the developer skill.
 - Its brief: the developer skill's path (`/opt/oval/skills/developer/SKILL.md`), the repository,
   and its lane's name (`lane:<name>`). Not the Beads connection: developer zones aren't granted
   Beads links yet, so a developer that tries asks the operator. You are its Beads.

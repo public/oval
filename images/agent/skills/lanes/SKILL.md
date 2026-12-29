@@ -33,9 +33,9 @@ one area of code.
 - **A developer stays in its lane.** Work it finds elsewhere becomes a bead in that lane, not a
   detour.
 - **Epics carry no lane.** Their children do.
-- **One model per lane at a time.** Developers run only DeepSeek or Sonnet; Opus is never a
+- **One model per lane at a time.** Developers run only the models your task lists; Opus is never a
   developer model (it is the advisor's model). Give each bead a model label for its difficulty:
-  - `model:deepseek`, the default: clear, settled work.
+  - `model:deepseek`, the default: clear, settled work (your task says what follows it at its limit).
   - `model:sonnet`: unclear design, subtle concurrency or security, or DeepSeek already failed.
   Pick the weakest model that will do it. A lane whose next beads want Sonnet gets a developer on
   Sonnet for them.

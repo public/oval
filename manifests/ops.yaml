@@ -47,9 +47,9 @@ zone:
   llm:
     routes: [{ name: claude }]
     models: [claude-opus-5-6, claude-sonnet-5-6, claude-sonnet-5-5, deepseek-v4.1-flash]
-    # As in coordinator.yaml: two subscriptions, then the API key, billed for each call.
+    # As in coordinator.yaml: two subscriptions, no key billed for each call.
     keys:
-      anthropic: [claude-oauth, claude-second, { secret: claude-api-key, kind: api-key }]
+      anthropic: [claude-oauth, claude-second]
     max_requests: 100000
     max_output_tokens: 100000000
   # Reservations low, limits high (the operator's rule); its own box gets own.limits.
