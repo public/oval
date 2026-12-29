@@ -126,9 +126,10 @@ text, done-when and comments. Claim them for it. Then leave it alone.
 
 - Don't read diffs, repeat a review, or approve step by step. Read code only when a developer asks you something that
   needs it, or for a change the operator must decide on.
-- Don't ask for progress. `mf queue`, `mf outcome` and `lane-audit` say what is in CI, in review and merged. Look once
-  or twice an hour, on a timer of your own (a background `sleep` wakes you), not after each event, and do everything you find in that one turn: update and close the merged
-  beads, start what is free, send the next lists.
+- Don't ask for progress. `mf queue`, `mf outcome` and `lane-audit` say what is in CI, in review and merged. Look
+  when something has woken you and your last look is more than half an hour old, not after each event, and do
+  everything you find in that one turn: update and close the merged beads, start what is free, send the next
+  lists. A quiet hour without a look is fine; don't set a timer.
 - Answer a developer's question at once: it is the message that matters. Decide it rather than sending it back.
 - Tell the operator what needs their decision when it does, and the rest in one summary now and then.
 - Developers don't use Beads themselves yet: you write a bead's status and comments, from the forge and from their
