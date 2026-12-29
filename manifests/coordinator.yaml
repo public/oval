@@ -267,10 +267,10 @@ manifest:
       # budget: a zone with no llm caps is uncapped (wk-lz0mk), and so are its children's.
       routes: [{ name: claude }, { name: openai }]
       models: [deepseek-v4.1-flash, claude-opus-5-6, claude-opus-5-5, claude-sonnet-5-6, claude-sonnet-5-5, kimi-k3.1-pro, openai/gpt-6.2-sol, openai/gpt-6.1-terra]
-      # Best first (Alex, 29 Dec 2026): two Claude subscriptions, and a ChatGPT plan he shares. A call
+      # Best first (Alex, 29 Dec 2026): a Claude subscription, and a ChatGPT plan he shares. A call
       # goes to the first key not at its limit; no key billed for each call. Children inherit the lists.
       keys:
-        anthropic: [claude-oauth, claude-second]
+        anthropic: [claude-second]
         openai: [chatgpt]
     # the coordinator box itself only reads the forge and its project's GitHub repository (no push, review, approve,
     # queue or CI runs); its developers and reviewers get those within the zone above.

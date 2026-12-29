@@ -14,7 +14,7 @@ every project:
 - Coordinators: Opus, then GPT-6.2 Sol, then Kimi K3.1 Pro on OpenCode Go.
 - Developers: DeepSeek on OpenCode Go, then GPT-6.1 Terra, then Sonnet; Sonnet alone for a bead marked `model:sonnet`.
 - Reviewers: Sonnet, then GPT-6.2 Sol, then DeepSeek.
-- Claude calls use the vault secrets `claude-oauth`, then `claude-second`; the GPT models use `chatgpt`, the
+- Claude calls use the vault secret `claude-second`; the GPT models use `chatgpt`, the
   operator's own ChatGPT plan, signed in with `wicket secret login chatgpt --chatgpt`. No key billed for
   each call is on a list (Alex, 29 Dec 2026): when all are used up, agents wait.
 
