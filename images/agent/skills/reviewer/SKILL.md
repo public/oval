@@ -66,6 +66,8 @@ fp advises; your verdict is your own.
 
 ## Verdict
 
+Your verdict goes on the forge, and a question goes to the developer that started you. Don't write to the coordinator.
+
 - **Changes needed:** `mf review` with changes requested, each finding that survived pass 2 with
   its mark, file and line, the input or state that triggers it, and what would fix it. mf tells
   the developer. Review again when they push: read what changed since your last verdict.

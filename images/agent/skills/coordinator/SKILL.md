@@ -120,16 +120,19 @@ are uncertain. The advisor only advises; it cannot run tools or take over.
 
 ## Keep them on track
 
-Developers ask you what to do: when they start, after each bead, when they're unsure, and before
-they finish. Answer promptly: a developer waiting on you is idle. Name the bead (or say "the next
-ready one in your lane"), and decide what they raise rather than sending it back. Developers
-don't use Beads themselves yet: when one asks for its next bead, claim it for that developer and
-send its id, text, done-when and comments; write each update it sends into the bead (status,
-comments), and close the bead when it reports the merge.
+Your job is to choose the work and keep developers supplied, not to ship it: a developer and its reviewer do that
+between them. Give each developer a list, not one bead: the next three to five of its lane in order, each with its id,
+text, done-when and comments. Claim them for it. Then leave it alone.
 
-- A developer messages you when a bead is merged, blocked or given up, with the branch and one
-  line of why. mf's notices go to the developer, not to you, so this is how you learn about
-  progress. The bead itself already says so: the developer claims, comments and closes.
+- Don't read diffs, repeat a review, or approve step by step. Read code only when a developer asks you something that
+  needs it, or for a change the operator must decide on.
+- Don't ask for progress. `mf queue`, `mf outcome` and `lane-audit` say what is in CI, in review and merged. Look once
+  or twice an hour, on a timer of your own (a background `sleep` wakes you), not after each event, and do everything you find in that one turn: update and close the merged
+  beads, start what is free, send the next lists.
+- Answer a developer's question at once: it is the message that matters. Decide it rather than sending it back.
+- Tell the operator what needs their decision when it does, and the rest in one summary now and then.
+- Developers don't use Beads themselves yet: you write a bead's status and comments, from the forge and from their
+  one message at the end of a list.
 - If a developer is lost, confused or off track, message it. Restate the bead and the done-when,
   or narrow the bead. If it keeps failing, stop it and start the lane again, on Sonnet if the work
   needs it.

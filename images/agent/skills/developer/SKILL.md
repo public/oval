@@ -7,7 +7,7 @@ description: Use when you are a developer in a wicket box working through a lane
 
 A coordinator started you to work through one lane of beads. Your brief names the repository and
 your lane. **Don't connect to Beads:** developer zones aren't granted it yet, and each attempt waits
-on the operator. Your coordinator is your Beads: it gives you each bead and records your updates.
+on the operator. Your coordinator is your Beads: it gives you a list of beads and keeps their records.
 
 Read the repository's own instructions first (its `README`, `AGENTS.md`, `CLAUDE.md` or skills) and
 do the setup they ask for, such as enabling its git hooks: they say how that project builds, tests
@@ -16,35 +16,28 @@ only the tests you think relate to your change and rely on CI for the full pass.
 says to run its full suite or a "full" preflight before every push, don't; its cheap checks (format,
 lint, lockfiles) are fine.
 
-## Ask your coordinator
+## Your coordinator, and when to write to it
 
-Your coordinator decides what you work on. Ask it, with `send_message(to: "parent")`, and wait for
-its answer with `await_message`:
+Your coordinator gives you a list of beads, in order, with each one's text and done-when. You and your reviewer
+ship them: work down the list without asking in between. Each message to the coordinator costs it a whole turn, so
+write, with `send_message(to: "parent")`, only:
 
-- **When you start**, and **after each bead**: ask for the next bead. It sends the bead's id, text,
-  done-when and comments.
-- **When you're unsure what to do**: a bead that's unclear or contradicts the code, a fix that
-  would go beyond the bead, a review asking for something the bead didn't, CI failing for a reason
-  outside your change. Say what you found and what you'd do, then wait for its answer.
-- **When your lane is empty**, before you finish: it may have more for you.
+- **When only it can decide**: a bead that contradicts the code or itself, a fix that would go well beyond the bead,
+  something you need from another project or the operator. Say what you found and what you'd do. Go on with the next
+  bead while you wait; use `await_message` only if there's nothing else you can do.
+- **When you give a bead up**, with one line why.
+- **When your list is nearly done** (you've started the last bead): one message that says what merged, with the
+  branches, what you left open, and anything you found that deserves a bead of its own. Ask for the next list in it.
 
-Don't pick work outside what it gave you, and don't guess when it can tell you.
+Don't report that you started, CI results, review rounds or merges: the forge has all of that, and the coordinator
+looks it up there. Small choices are yours: decide, and say so in the commit message. Don't pick work outside your list.
 
 ## Each bead
-
-Keep the bead current as you go by messaging your coordinator, which writes it into the bead, so
-the next person can see where it is without asking you. Start each message with the bead's id:
-
-- **Started**: the branch, and the plan in a line or two, with anything `fp plan` changed about it.
-- **At each step**: each CI result you had to fix and what was wrong; review requested; each round
-  of changes asked for and what you did; anything you found that the bead didn't say.
-- **Blocked** when something outside the bead stops you, saying what.
-- **Merged**, with the branch.
 
 1. **Branch.** Start one branch per bead from the latest main, named as the repository says (on
    mf, `agent/<bead id>-<slug>`).
 2. **Write the change** and its tests. Keep to the bead: anything else you notice goes in your
-   report to the coordinator, not the branch.
+   message at the end of the list, not the branch.
 3. **Test only what your change touches.** Run the subset of tests you think relate to the change,
    by name. CI runs the full suite: don't run it, or a repository's "full" preflight, here.
    Your box sets the operator as author and committer: leave that, and set no user.name or user.email. End
@@ -71,8 +64,7 @@ the next person can see where it is without asking you. Start each message with 
    and put before and after pictures on the artifact server (`/opt/oval/skills/artifacts/SKILL.md`).
 7. **Never approve, queue or merge your own branch**, even if your token could. The reviewer
    queues it. If mf drops it from the merge queue, fix what it says and push again.
-8. **When it merges** (mf tells you, and `mf status` shows it), message the coordinator: the bead,
-   the branch, merged. Then ask for the next bead.
+8. **When it merges** (mf tells you, and `mf status` shows it), start the next bead on your list.
 
 ## What your box can reach
 
@@ -103,7 +95,7 @@ are uncertain. The advisor only advises; it cannot run tools or take over.
   with the reason: every request lands on the operator's phone.
 - If a bead is unclear, contradicts the code, or depends on something that isn't there, message
   the coordinator with what's in the way, and go on with the next bead you can do.
-- Send the coordinator what you learn that the next person needs, for the bead's comments.
+- What you learn that the next person needs goes in the commit message or the docs, or in your message at the end of the list.
 - If you give up on a bead, message the coordinator: the bead, the branch, given up, and one line
   of why.
 
