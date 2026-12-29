@@ -49,7 +49,7 @@ wicket run --template coordinator \
   --set beads_project_id=b689692d-9757-43c3-abdb-f9d6e62cd2db \
   --set dev_secret=forge-dev-wicket \
   --set reviewer_secret=forge-reviewer-wicket \
-  --set image=oval/dev:fd9043d53eed \
+  --set image=oval/dev:dba5331d8368 \
   --set target_volume=target-agents
 ```
 
@@ -64,7 +64,7 @@ wicket run --template coordinator \
   --set beads_project_id=2fbfcc19-ee1b-4f88-90de-87ed907c0e8d \
   --set dev_secret=mf-dev \
   --set reviewer_secret=forge-mf-reviewer \
-  --set image=oval/dev:fd9043d53eed \
+  --set image=oval/dev:dba5331d8368 \
   --set target_volume=target-microforge
 ```
 
@@ -87,7 +87,7 @@ wicket run --template coordinator \
   --set beads_project_id=210c784a-b474-49a5-be3b-075ceaf02c27 \
   --set dev_secret=forge-footprint-dev \
   --set reviewer_secret=forge-reviewer-footprint \
-  --set image=oval/dev:fd9043d53eed \
+  --set image=oval/dev:dba5331d8368 \
   --set target_volume=target-footprint
 ```
 
@@ -127,7 +127,7 @@ wicket run --template coordinator \
   --set beads_project_id=2884376e-9809-4c1c-bbab-fe21590237d0 \
   --set dev_secret=forge-ma-dev \
   --set reviewer_secret=forge-reviewer-ma \
-  --set image=oval/dev:fd9043d53eed \
+  --set image=oval/dev:dba5331d8368 \
   --set target_volume=target-ma
 ```
 
@@ -153,6 +153,15 @@ install (Alex, 28 Dec 2026). At the end of `zone.reach` and of `reach` in the de
 
 ```json
 {"host":"codeload.github.com","methods":["GET"],"paths":["/public/ma/tar.gz/**"]}
+```
+
+Its own release files on GitHub, so that its agents can prove an install from a release (Alex, 29 Dec
+2026); GitHub sends the download on to its asset host, by ma's repository number. At the end of
+`zone.reach` and of `reach` in the developers' zone:
+
+```json
+{"host":"github.com","methods":["GET"],"paths":["/public/ma/releases/download/**"]}
+{"host":"release-assets.githubusercontent.com","methods":["GET"],"paths":["/github-production-release-asset/1512760445/**"]}
 ```
 
 ### pen
