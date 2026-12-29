@@ -1,0 +1,11 @@
+[Unit]
+Description=footprint data loop: mine boxes' pi sessions into footprint.db
+OnFailure=fp-loop-fail@%n.service
+
+[Service]
+Type=oneshot
+User=root
+Group=fp-loop
+UMask=0002
+ExecStart=/usr/local/bin/fp-loop-in
+Nice=10

@@ -1,0 +1,40 @@
+#!/bin/sh
+# The data loop's IN (docs/data-loop.md, section 7): mine the pi sessions in wicket's run
+# directories into footprint.db, each session once however many runs hold a copy.
+#
+#     fp-loop-in
+#
+# Runs as root (it reads /var/lib/wicket/runs). Environment, all optional:
+#   FP_LOOP_RUNS   run directories (default /var/lib/wicket/runs)
+#   FP_LOOP_DB     the database (default /var/lib/fp-loop/footprint.db)
+#   FP_LOOP_REPOS  lines of `NAME REPO PATH` (default /etc/fp-loop/repos): a box's
+#                  /workspace/NAME is read as PATH on this machine
+# Prints `fp: stored N, unchanged M, older K, conflicts C, busy B` last; exits non-zero when
+# fp does, or when a session's copies conflict.
+set -eu
+RUNS=${FP_LOOP_RUNS:-/var/lib/wicket/runs}
+DB=${FP_LOOP_DB:-/var/lib/fp-loop/footprint.db}
+REPOS=${FP_LOOP_REPOS:-/etc/fp-loop/repos}
+
+[ -r "$REPOS" ] || { echo "fp-loop-in: no $REPOS" >&2; exit 2; }
+set --
+while read -r name _ path; do
+  case $name in ''|'#'*) continue ;; esac
+  set -- "$@" --map-path "/workspace/$name=$path"
+done < "$REPOS"
+
+# Only runs that have pi sessions; none is not an error.
+dirs=$(ls -d "$RUNS"/*/state/pi/sessions 2>/dev/null || true)
+[ -n "$dirs" ] || { echo "fp: no run directories with pi sessions in $RUNS"; exit 0; }
+
+umask 0002
+log=$(mktemp)
+trap 'rm -f "$log"' EXIT
+# shellcheck disable=SC2086  # $dirs: one path per line, none with spaces (wicket's run ids)
+fp mine sessions --harness pi --into-db --db "$DB" --source box "$@" $dirs 2>"$log" || {
+  cat "$log" >&2
+  exit 1
+}
+cat "$log" >&2
+# A session whose copies conflict is a fault of the archive, not of this job: report it.
+if grep -q '^fp: conflict:' "$log"; then exit 3; fi

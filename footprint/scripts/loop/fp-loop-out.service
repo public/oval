@@ -1,0 +1,12 @@
+[Unit]
+Description=footprint data loop: publish each repository's activity summary as an mf package
+OnFailure=fp-loop-fail@%n.service
+
+[Service]
+Type=oneshot
+User=fp-loop
+Group=fp-loop
+# MF_TOKEN_FILE=/etc/fp-loop/token, and MF_URL / MF_CA_FILE if the forge needs them.
+EnvironmentFile=/etc/fp-loop/env
+ExecStart=/usr/local/bin/fp-loop-out
+Nice=10

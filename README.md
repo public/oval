@@ -26,6 +26,7 @@ The parts most useful elsewhere are the role instructions in `images/agent/skill
 - `fp` (footprint) is installed in the image from footprint's `fp-main` package on mf, at the
   version the Dockerfile pins. Run `scripts/fetch-fp.sh` before building (it needs a token that
   reads footprint, `MF_URL` and `MF_CA_FILE`); the build can't reach mf itself.
+- `footprint`: how [footprint](https://github.com/public/footprint) is run here: its data loop, datasets and notes on our setup.
 - `images/agent/skills`: the role skills, `coordinator`, `developer`, `reviewer` (a stopgap) and `ops`, and `lanes` (the coordinator's lane planning, with `lane-audit`), baked into the image at
   `/opt/oval/skills/<role>/SKILL.md`. A role's task tells it to read its skill. Project
   specifics (repo, zone, Beads) stay in the manifest's task and the repo's own skills. The

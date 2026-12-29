@@ -1,0 +1,60 @@
+#!/bin/sh
+# The data loop's OUT (docs/data-loop.md, section 7): write each repository's activity summary
+# from footprint.db and publish it as an unpinned mf package in the repository's own store.
+#
+#     fp-loop-out
+#
+# Runs as user fp-loop. mf needs the owner token: MF_TOKEN_FILE (and MF_URL, MF_CA_FILE where
+# the forge needs them) come from the unit's EnvironmentFile. Environment, all optional:
+#   FP_LOOP_DB     the database (default /var/lib/fp-loop/footprint.db), read only
+#   FP_LOOP_REPOS  lines of `NAME REPO PATH` (default /etc/fp-loop/repos)
+#   FP_LOOP_KEEP   how many unpinned versions of each package to keep (default 14)
+#   FP_LOOP_TODAY  the day to publish for (default today, UTC): for a test
+# One repository failing doesn't stop the others; the exit status is 1 if any failed.
+set -u
+DB=${FP_LOOP_DB:-/var/lib/fp-loop/footprint.db}
+REPOS=${FP_LOOP_REPOS:-/etc/fp-loop/repos}
+KEEP=${FP_LOOP_KEEP:-14}
+day=${FP_LOOP_TODAY:-$(date -u +%F)}
+
+[ -r "$REPOS" ] || { echo "fp-loop-out: no $REPOS" >&2; exit 2; }
+out=$(mktemp -d)
+trap 'rm -rf "$out"' EXIT
+bad=0
+
+# The package's versions, newest first, as `VERSION PINNED` lines. Fails (and says why) when mf
+# or its answer does not: an empty list must mean no versions, never a broken call.
+versions() {
+  json=$(mf --json -R "$1" package list "fp-activity-$2" </dev/null) || return 1
+  printf '%s\n' "$json" | jq -r 'if type == "array" then .[] | "\(.version | strings) \(.pinned | booleans)" else error("not a list") end'
+}
+
+while read -r name repo path; do
+  case $name in ''|'#'*) continue ;; esac
+  pkg=fp-activity-$name
+  fp activity export --repo "$path" --name "$name" --db "$DB" --days 90 -o "$out/$name" </dev/null || { bad=1; continue; }
+  # Only a list that worked says what exists; without one this repository waits for tomorrow.
+  have=$(versions "$repo" "$name") || { echo "fp-loop-out: cannot list $pkg" >&2; bad=1; continue; }
+  if [ -s "$out/$name/activity.json" ]; then
+    # Files never change once uploaded: a second run on one day keeps the first.
+    if printf '%s\n' "$have" | cut -d' ' -f1 | grep -qx "$day"; then
+      echo "fp-loop-out: $pkg $day exists, kept"
+    else
+      mf -R "$repo" package upload "$pkg" "$day" \
+        "$out/$name/activity.json" "$out/$name/activity.manifest.json" </dev/null || {
+        # The list showed the version absent, so what is there is a partial upload: take it
+        # away so the rerun can try again.
+        mf -R "$repo" package delete "$pkg" "$day" >/dev/null 2>&1 </dev/null
+        bad=1
+        continue
+      }
+    fi
+  fi
+  # Retention: the newest KEEP unpinned versions stay, counted after today's upload.
+  have=$(versions "$repo" "$name") || { echo "fp-loop-out: cannot list $pkg" >&2; bad=1; continue; }
+  printf '%s\n' "$have" | grep ' false$' | cut -d' ' -f1 | tail -n +"$((KEEP + 1))" |
+    while read -r old; do
+      mf -R "$repo" package delete "$pkg" "$old" >/dev/null </dev/null || echo "fp-loop-out: could not delete $pkg $old" >&2
+    done
+done < "$REPOS"
+exit $bad

@@ -1,0 +1,8 @@
+[Unit]
+Description=footprint data loop: %i failed
+
+[Service]
+Type=oneshot
+# Replace with the operator's own notice (mail, a wicket message). Until then the failure is in
+# the journal and in `systemctl --failed`.
+ExecStart=/usr/bin/logger -p user.err -t fp-loop "%i failed: journalctl -u %i"
