@@ -1,5 +1,5 @@
 # The ops agent: forge work and live checks that coordinators can't do from their own boxes
-# (images/agent/skills/ops). One for the installation. Set image to the oval/dev build to run,
+# (skills/ops). One for the installation. Set image to the oval/dev build to run,
 # then: wicket run manifests/ops.yaml. It needs the vault secret forge-ops: an mf agent token
 # (person alexs, agent ops, every repo), stored and bound to home1.local by the operator.
 task: |

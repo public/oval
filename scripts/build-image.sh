@@ -32,7 +32,11 @@ grep -q "BEGIN CERTIFICATE" "$ca" && ! grep -q "PRIVATE KEY" "$ca" || { echo "bu
 want=$(sed -n 's/^ARG MF_SHA256=//p' "$here/images/dev/Dockerfile")
 echo "$want  $mf" | sha256sum -c --quiet || { echo "build-image: $mf isn't the mf images/dev pins (MF_SHA256)" >&2; exit 1; }
 
+# The skills live at the top of the repository: the image's build context gets a copy (not in git).
+rm -rf "$here/images/agent/skills"
+cp -r "$here/skills" "$here/images/agent/skills"
 wicket image --dir "$here/images/agent" --tag "oval/agent:$tag"
+rm -rf "$here/images/agent/skills"
 
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT

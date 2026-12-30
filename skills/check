@@ -1,0 +1,13 @@
+#!/bin/sh
+# The skills stand alone: no names of an installation, no links out of this folder, and front matter on each.
+set -eu
+cd "$(dirname "$0")"
+bad=0
+if grep -rnE 'home[0-9]+\.local|\.etari\.at|spiffe://|sk-[a-z]+-|\]\(\.\./\.\./' --include='*.md' --include='lane-audit' .; then
+  echo "skills/check: the lines above name an installation or link out of skills/" >&2; bad=1
+fi
+for f in */SKILL.md; do
+  [ "$(head -1 "$f")" = "---" ] && grep -q '^name: ' "$f" && grep -q '^description: ' "$f" || { echo "skills/check: $f has no name and description" >&2; bad=1; }
+done
+for t in */test_*.py; do [ -f "$t" ] || continue; python3 "$t" || bad=1; done
+exit $bad

@@ -4,9 +4,10 @@
 Run in a checkout whose bd reaches the project's Beads. Reads only; changes nothing.
   lane-audit [--repo R]          the report; with --repo, each in-progress bead's branch on mf too
   lane-audit [--repo R] --json   the same, as JSON
-  lane-audit --priorities        open beads by score, (value + urgency) / size from the label
-                                 wsjf:VALUE-URGENCY-SIZE, or the highest score among the beads that wait
-                                 for it, and the priority the score maps to; P0s, unscored and blocked apart
+  lane-audit --priorities        open beads by class (P1 to P3, from value and urgency), and in a class by score,
+                                 (value + urgency) / size from the label wsjf:VALUE-URGENCY-SIZE; a bead takes
+                                 the highest of both among the beads that wait for it. Beads labelled
+                                 priority:operator keep their priority. P0s, unscored and blocked apart; P4 left out
              [--lane L]          only lane L's beads
   lane-audit --repo R --slow     bead branches merged in the last 30 days that took three times the median
                                  pushes or more (rework rounds), with their CI runs, verdicts and hours
@@ -21,7 +22,14 @@ def beads():
 queued = set()
 queue_depth = [0]
 VALUES, URGENCIES, SIZES = (8, 5, 3, 1), (5, 3, 1), (1, 2, 3)  # the coordinator skill's rubric
-P1_ABOVE, P2_FROM = 4, 1.1  # P1 is every score above 4 (a small change of little value and no urgency scores 4), P2 from 1.1
+BY_HAND = "priority:operator"  # the operator named this priority: it is not worked out again
+
+def service_class(value, urgency):
+    """What waiting costs, whatever the size: 1 goes before normal work, 3 only when it displaces nothing."""
+    if urgency == 5 or (value == 8 and urgency >= 3):
+        return 1
+    return 3 if value + urgency <= 4 else 2
+
 QUEUE_LIMIT = 8  # the lanes skill's "don't outrun the merge queue"
 
 def branches(repo):
@@ -83,7 +91,8 @@ def blockers():
     return {b["id"]: b["blocked_by"] for b in json.loads(out) or []}
 
 def priorities(items, waits):
-    """Highest score first; ties: urgency, the smaller size, the older bead. Reads every open bead, for the scores blockers take."""
+    """Class first, in it the highest score; ties: urgency, the smaller size, the older bead. Reads every open
+    bead, for the class and score blockers take."""
     p0, unscored, own = [], [], {}
     for b in items:
         if b.get("issue_type") == "epic" or (b.get("priority") == 4):
@@ -91,23 +100,27 @@ def priorities(items, waits):
         if b.get("priority") == 0:
             p0.append(b); continue
         found = [tuple(map(int, m.groups())) for l in b.get("labels") or [] if (m := re.fullmatch(r"wsjf:(\d+)-(\d+)-(\d+)", l))]
+        if BY_HAND in (b.get("labels") or []) and len(found) != 1:
+            found = [(1, 1, 1)]  # its place comes from the operator, not from a score
         if len(found) != 1 or found[0][0] not in VALUES or found[0][1] not in URGENCIES or found[0][2] not in SIZES:
             unscored.append(b); continue
         own[b["id"]] = (found[0], b)
-    # A blocker takes the highest score of what waits for it, however far down the chain.
+    # A blocker takes the highest class and score of what waits for it, however far down the chain.
     score = {i: (v + u) / size for i, ((v, u, size), _) in own.items()}
+    klass = {i: b["priority"] if BY_HAND in (b.get("labels") or []) else service_class(v, u) for i, ((v, u, _), b) in own.items()}
     taken = {}
     changed = True
     while changed:
         changed = False
         for i, on in waits.items():
             for k in on:
-                if i in score and k in score and score[i] > score[k]:
-                    score[k], taken[k], changed = score[i], taken.get(i, i), True
-    order = sorted(own.values(), key=lambda x: (-score[x[1]["id"]], -x[0][1], x[0][2], x[1].get("created_at") or "", x[1]["id"]))
+                if i in score and k in score and (score[i] > score[k] or klass[i] < klass[k]):
+                    score[k], klass[k] = max(score[i], score[k]), min(klass[i], klass[k])
+                    taken[k], changed = taken.get(i, i), True
+    order = sorted(own.values(), key=lambda x: (klass[x[1]["id"]], -score[x[1]["id"]], -x[0][1], x[0][2], x[1].get("created_at") or "", x[1]["id"]))
     rows = [{"id": b["id"], "score": round(score[b["id"]], 1), "value": v, "urgency": u, "size": size, "from": taken.get(b["id"]),
              "blocked_by": waits.get(b["id"], []), "priority": b.get("priority"),
-             "should_be": 1 if score[b["id"]] > P1_ABOVE else 2 if score[b["id"]] >= P2_FROM else 3,
+             "should_be": klass[b["id"]], "by_hand": BY_HAND in (b.get("labels") or []),
              "labels": b.get("labels") or [], "title": b["title"]} for (v, u, size), b in order]
     return {"scored": rows}, p0, unscored
 
@@ -159,12 +172,13 @@ def main():
         for b in p0: print(f"  {b['id']}  {b['title'][:80]}")
         print(f"\nUnscored ({len(unscored)}): add one label wsjf:VALUE-URGENCY-SIZE")
         for b in unscored: print(f"  {b['id']} P{b.get('priority')}  {b['title'][:80]}")
-        for name, blocked in ("To start, highest first", False), ("Blocked", True):
+        for name, blocked in ("To start, in this order", False), ("Blocked", True):
             rows = [x for x in r["scored"] if bool(x["blocked_by"]) == blocked]
             print(f"\n{name} ({len(rows)}); * = set the priority shown")
             for x in rows:
                 mark = "*" if x["priority"] != x["should_be"] else " "
-                why = f" [score of {x['from']}, which waits for it]" if x["from"] else ""
+                why = f" [class and score of {x['from']}, which waits for it]" if x["from"] else ""
+                why += " [priority set by the operator]" if x["by_hand"] else ""
                 why += f" [waits for {', '.join(x['blocked_by'])}]" if blocked else ""
                 print(f" {mark}{x['score']:4}  ({x['value']}+{x['urgency']})/{x['size']}  P{x['priority']}->P{x['should_be']}  {x['id']}  {x['title'][:70]}{why}")
         top = sum(x["value"] == 8 for x in r["scored"])
@@ -173,7 +187,7 @@ def main():
         return
     repo = sys.argv[sys.argv.index("--repo") + 1] if "--repo" in sys.argv else None
     branch = branches(repo) if repo else None
-    items = beads()
+    items = [b for b in beads() if "oval:strategy" not in (b.get("labels") or [])]  # the coordinator's strategy, not work
     merged = merged_ids() if repo else set()
     merged_open = []
     lanes = collections.defaultdict(lambda: {"open": 0, "in_progress": 0, "p0": 0, "p1": 0, "devs": collections.Counter()})

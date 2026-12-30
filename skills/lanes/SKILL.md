@@ -61,7 +61,8 @@ coordinator skill says how to use fp).
 ## Choose which lanes run
 
 Within the operator's limits on developers, run the lanes with the most urgent ready work: P0s
-first, then the highest scores. `lane-audit --priorities --lane <name>` gives a lane's beads in
+first, then P1, then P2, the highest scores first in each; P3 only when it displaces nothing better, P4 never.
+`lane-audit --priorities --lane <name>` gives a lane's beads in
 order. A lane runs when its ready beads (`bd ready --label lane:<name>`) each have a done-when. Keep the next lane ready so it starts as soon as a
 developer finishes.
 

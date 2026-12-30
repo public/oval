@@ -36,7 +36,7 @@ promise that a database goes back to an older release.
 
 ## Agents
 
-The agent image has the `artifact` command and its skill (`images/agent/skills/artifacts`); the
+The agent image has the `artifact` command and its skill (`skills/artifacts`); the
 coordinator template gives coordinators, developers and reviewers the reach. They hold no key: wicket
 puts the server's API key (vault secret `artifacts-agents`, bound to this host alone) on their requests.
 They may upload, read, comment and reply, not delete, share or close a comment.

@@ -11,10 +11,15 @@ It is the real setup of one installation, published to read and borrow from, not
 [microforge](https://github.com/public/microforge), the git forge. Names such as `home1.local` and the
 author's address in the coordinator template are ours: put in your own.
 
-The parts most useful elsewhere are the role instructions in `images/agent/skills`, above all the
-[coordinator's](images/agent/skills/coordinator/SKILL.md) rules for ordering work by value, urgency and size.
-
 ## What is here
+
+- [`skills`](skills/README.md): how the agents work, one folder for each role. This is the part most useful
+  elsewhere, above all the [coordinator's](skills/coordinator/SKILL.md) rules for ordering work by value, urgency and
+  size. It names nothing of our installation and is meant to become a repository of its own. The image has a copy at
+  `/opt/oval/skills`.
+- [`OVAL.md`](OVAL.md): what this project is for. Every project has one: the coordinator decides by it what is worth doing.
+
+The rest is what runs on our installation:
 
 - `images/agent`: one image with Claude Code and pi (pi-acp, pi-mcp-adapter, the Claude Agent
   SDK, and pi-advisor-flow's `ask_advisor` tool configured with Opus as its advisor), copied from
@@ -27,10 +32,6 @@ The parts most useful elsewhere are the role instructions in `images/agent/skill
   version the Dockerfile pins. Run `scripts/fetch-fp.sh` before building (it needs a token that
   reads footprint, `MF_URL` and `MF_CA_FILE`); the build can't reach mf itself.
 - `footprint`: how [footprint](https://github.com/public/footprint) is run here: its data loop, datasets and notes on our setup.
-- `images/agent/skills`: the role skills, `coordinator`, `developer`, `reviewer` (a stopgap) and `ops`, and `lanes` (the coordinator's lane planning, with `lane-audit`), baked into the image at
-  `/opt/oval/skills/<role>/SKILL.md`. A role's task tells it to read its skill. Project
-  specifics (repo, zone, Beads) stay in the manifest's task and the repo's own skills. The
-  reviewer is to become an mf feature (docs/roles.md).
 - `manifests`: `coordinator.yaml`, one wicket manifest template for every project's
   coordinator, and in its README each project's values and the command that runs it.
 

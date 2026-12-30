@@ -25,7 +25,7 @@ its next wake.
 
 `coordinator.yaml` is a wicket manifest template: one coordinator, with each project's specifics
 as parameters. The role itself, how a coordinator works, is the image's skill
-(`images/agent/skills/coordinator`).
+(`skills/coordinator`).
 
 To run one, put the template in a manifests root wicket reads (the installation's `manifests`
 directory), then render and run it with that project's values. wicket saves the result as an

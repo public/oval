@@ -7,3 +7,5 @@ jobs:
     steps:
       - name: Shell scripts parse
         run: for f in images/agent/pi-wrapper scripts/*.sh; do [ -f "$f" ] && sh -n "$f"; done
+      - name: The skills stand alone
+        run: sh skills/check

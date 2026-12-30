@@ -21,27 +21,58 @@ When they do, write it into Beads (new beads, changed priorities, beads closed a
 wanted), re-plan the lanes it affects, and carry on. Ask the operator only when a bead can't be
 written without a decision that is theirs to make.
 
+## Know what the project is for
+
+`OVAL.md` at the top of the project's repository says what outcomes are worth pursuing, the limits, and what is out of
+scope. Read it before you decide whether work should exist, what it is worth, or what comes first. It is the operator's:
+you may propose a change to it, never make one or work around it. A direct instruction from the operator goes before it.
+
+**The current strategy is yours.** Keep it on one open bead labelled `oval:strategy` (P4, no lane; your box can't push,
+and it isn't work). Four short parts:
+
+- **Diagnosis:** the one thing that holds the project back most now, and what shows it. Say when it is a guess.
+- **Focus:** what you do about it, and what you leave for later because of it.
+- **Actions:** the few beads that belong together for this.
+- **Revisit when:** what would show that it is wrong or done.
+
+Rewrite it when one of these changes, with a line saying why; not at every look.
+
+**No `OVAL.md`?** Work on: take the direction from the README and what the operator has said, write your strategy bead
+from that, mark what you assumed, and ask the operator only for what would change priorities or limits. Never invent
+an objective.
+
 ## Write and keep beads
 
 - Write each piece of work as a bead: what to change, why, and a done-when a reviewer can check.
   One bead is one branch, so keep each one small enough to review.
 - Record dependencies wherever one bead needs another first (`bd dep add`): priorities count them.
+- Say in the bead why it should exist: what it advances in the project's direction, or what it unblocks.
 - Give every bead a priority as "Set priorities" below says.
 - Developers claim, comment on and close their lane's beads. Check what they closed, and keep the
   rest current: a bead that no longer says what's true misleads the next developer.
 
 ## Set priorities
 
-Rank beads by what waiting costs against how much there is to do (WSJF). P0 stands outside that:
+Two separate questions: **should this be worked on at all**, which the class answers, and **in which order**, which the
+score answers within a class. Both are judged against this project's direction. Neither compares with another project's.
 
-- **P0 is for broken now.** Something is broken and blocks work today: merges, CI, reviews,
-  developer boxes, deploys or the forge. Every P0 says in its description what it blocks. A design
-  or a feature is never P0, however much it matters.
-- **Everything else is scored:** (value + urgency) / size. Label the bead `wsjf:VALUE-URGENCY-SIZE`.
+| Class | What it means | What you do |
+|---|---|---|
+| **P0** | broken now, and it blocks work: merges, CI, reviews, developer boxes, deploys, the forge | restore it first; the bead says what it blocks; review stays |
+| **P1** | waiting costs a lot: harm now, a real date, or it frees what holds the project back | goes before normal work when somebody suitable is free |
+| **P2** | worthwhile and committed, nothing urgent | in the order of its score |
+| **P3** | waiting costs little: a small improvement, a plausible idea | only when it displaces nothing better, and you can say what it is good for |
+| **P4** | parked: someday, obsolete, or not worth it now | never started on your own; comes back with new evidence or the operator's word |
+
+A design or a feature is never P0. That something is difficult, that an agent is sure of it, or that it is asked for with
+enthusiasm, is no reason for a higher class. The best of a weak backlog is still P3: then finish, look for something
+worthwhile, or leave a place empty.
+
+**The score** is (value + urgency) / size, the label `wsjf:VALUE-URGENCY-SIZE`:
 
 | | 8 | 5 | 3 | 1 |
 |---|---|---|---|---|
-| **Value**: who notices? | work stopped or was lost, at least once in the last month | costs someone time every day | noticeable now and then | nobody would notice yet, or nice to have |
+| **Value**: who notices, or which outcome in `OVAL.md` moves? | work stopped or was lost, at least once in the last month | costs someone time every day, or a named outcome clearly moves | noticeable now and then | nobody would notice yet, or nice to have |
 | **Urgency**: what does a month's wait cost? | | harm now, a date this week, or started work waits for it | gets worse every week | nothing much |
 
 **Size** is what is left to do, by what the change touches, never hours: 1 is one place in the code and
@@ -50,22 +81,25 @@ system doesn't make it larger. Anything larger is split first.
 
 - For security and for losing work, harm that hasn't happened yet counts: value is how bad it would be,
   urgency how likely it is.
-- The pieces of a split feature each take the whole's value and urgency, or the last piece would be the
-  only one worth doing.
-- A bead that others wait for takes the highest score among them. `lane-audit` does this from the
+- A bead that others wait for takes the highest class and score among them. `lane-audit` does this from the
   dependencies, so record them.
-- Comment the evidence for each number in one line, with a date or a place ("killed two developers'
-  builds on 24 December"). Without evidence, take the lower number.
-- That the operator asked for it is no evidence of value. Work they want first whatever its score,
-  they say so, and you put it first.
-- The score is the order. `lane-audit --priorities` prints it, with ties by urgency, then the smaller
-  size, then the older bead. P1, P2 and P3 are names for ranges of scores, so a P1 means the same
-  however many there are; set the priority it shows. Blocked beads are listed apart. P4 is "someday" and isn't scored.
+- Comment one line for the numbers: what the bead advances or unblocks, and the evidence, with a date or a place
+  ("killed two developers' builds on 24 December"). Say when it is an assumption. Without evidence, take the lower number.
+- `lane-audit --priorities` prints class and order: P1 is urgency 5, or value 8 with urgency 3; P3 is value and urgency
+  of 4 or less together; the rest is P2. Within a class the higher score first, with ties by urgency, then the smaller
+  size, then the older bead. Set the priority it shows. Blocked beads are listed apart.
+- **The operator's word** goes before all this. Label the bead `priority:operator` and set the priority they named:
+  `lane-audit` then leaves it alone and says so. That they asked for something is no evidence of value by itself.
 - When more than a tenth of the beads have value 8, `lane-audit` says so: check their evidence again.
-- Score a bead when you file it, and again when the operator's direction or its evidence changes.
+- Score a bead when you file it, and again when the direction or its evidence changes. When the operator changes an
+  objective, go through the open beads: park what no longer serves it.
 - `lane-audit --repo R --slow` lists branches that needed three times the median pushes or more to
   merge: rework rounds of CI and review. Each such bead was too big or unclear: split work like it in
   future. Elapsed hours aren't a size signal: they mostly count nights and waiting.
+
+For example: "the queue drops every second branch" is P0. "Clones fail once a day" (5+5) is P1. "One settings page for
+three" (5+1) is P2. "A nicer name for a flag" (1+1) is P3 even at size 1. "Support a second database" with nobody
+asking is P4.
 
 ## Organise beads into lanes
 

@@ -1,0 +1,20 @@
+# Skills
+
+How the agents work: one folder for each role or procedure, each with a `SKILL.md`.
+
+| Skill | Who reads it |
+|---|---|
+| `coordinator` | the project's coordinator: what to work on, in which order, and by whom |
+| `lanes` | the coordinator, to divide work between developers; `lane-audit` checks the result |
+| `developer` | a developer, from a bead to a merged branch |
+| `reviewer` | the reviewer of one branch |
+| `ops` | the agent that does the forge and live checks others can't |
+| `artifacts` | anybody showing a page or pictures to a person |
+
+**This folder stands alone, so that it can become a repository of its own.** Nothing in it names a machine, an address,
+a secret, a person or a model provider's key, and nothing links out of it. What differs between installations (which
+models there are, where the forge is, how many developers may run) comes from the agent's task, which
+the installation's manifests write. CI checks this (`skills/check`).
+
+The skills expect these tools in the agent's box: `bd` (Beads), `mf` (microforge), `git`, `fp` (footprint) and wicket's
+own tools. They are read from `/opt/oval/skills/<name>/SKILL.md`, where the image puts them.
