@@ -115,8 +115,8 @@ RUN echo '{"type":"get_state","id":"1"}' | PI_OFFLINE=1 PI_CODING_AGENT_DIR=/tmp
 # mf, built against this image's glibc; scripts/fetch-fp.sh downloads it here first, since the build
 # can't reach mf. The version is pinned in mf (mf package pin fp-main <version>) so it doesn't
 # expire. A new version changes both lines.
-ARG FP_VERSION=331c4133196741d2da5791a8c8360253a9c683e2
-ARG FP_SHA256=14cc254031429e8ccf46f84c1c9bdf7d9e3f673de4c420f002c6aad862f4ff00
+ARG FP_VERSION=25471c941042bfe757763d4fe6c1be4b51f3dbda
+ARG FP_SHA256=ed7f1e40b1d03c6b8f4452a5440310d42008345e3ba9af5f0a22d1b79c24d902
 COPY fp /usr/local/bin/fp
 RUN echo "${FP_SHA256}  /usr/local/bin/fp" | sha256sum -c --quiet \
  && chmod 0755 /usr/local/bin/fp \
