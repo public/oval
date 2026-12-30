@@ -6,6 +6,7 @@ How the agents work: one folder for each role or procedure, each with a `SKILL.m
 |---|---|
 | `coordinator` | the project's coordinator: what to work on, in which order, and by whom |
 | `classify` | the coordinator, for each bead: how difficult, what it needs at least, whether to split it |
+| `diagnose` | the coordinator, when it decides what work should exist |
 | `lanes` | the coordinator, to divide work between developers; `lane-audit` checks the result |
 | `developer` | a developer, from a bead to a merged branch |
 | `reviewer` | the reviewer of one branch |

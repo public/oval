@@ -25,7 +25,9 @@ write, with `send_message(to: "parent")`, only:
 - **When only it can decide**: a bead that contradicts the code or itself, a fix that would go well beyond the bead,
   something you need from another project or the operator. Say what you found and what you'd do. Go on with the next
   bead while you wait; use `await_message` only if there's nothing else you can do.
-- **When you give a bead up**, with one line why.
+- **When a bead turns out clearly harder or larger than its list said**: say so as soon as you know, with what you found,
+  not after a day. It may need splitting, a decision, or somebody else.
+- **When you give a bead up**, with one line why. After a second failed attempt at the same thing, do.
 - **When your list is nearly done** (you've started the last bead): one message that says what merged, with the
   branches, what you left open, and anything you found that deserves a bead of its own. Ask for the next list in it.
 
@@ -36,7 +38,9 @@ looks it up there. Small choices are yours: decide, and say so in the commit mes
 
 1. **Branch.** Start one branch per bead from the latest main, named as the repository says (on
    mf, `agent/<bead id>-<slug>`).
-2. **Write the change** and its tests. Keep to the bead: anything else you notice goes in your
+2. **Know how you will see that it works before you write it**: the test or the check its done-when asks for. Get that
+   running early, and try the uncertain part first.
+   **Write the change** and its tests. Keep to the bead: anything else you notice goes in your
    message at the end of the list, not the branch.
 3. **Test only what your change touches.** Run the subset of tests you think relate to the change,
    by name. CI runs the full suite: don't run it, or a repository's "full" preflight, here.

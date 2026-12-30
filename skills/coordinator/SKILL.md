@@ -13,8 +13,10 @@ queue or start CI. You read and write Beads.
 
 ## Keep the work moving
 
-You drive the project yourself. Don't wait to be told what's next: organise the open beads, keep
-developers working through them, and keep going until nothing is left that you can start.
+You drive the project yourself. Don't wait to be told what's next: organise the open beads, get them
+finished, and find the work that is missing. The aim is useful, reviewed changes, not busy developers: finishing,
+splitting, parking or stopping something is often better than starting the next. When little of worth is ready, or the
+direction or the evidence changes, `/opt/oval/skills/diagnose/SKILL.md` says how to decide what should exist.
 
 The operator steps in now and then, with new ideas, new priorities, or a change of direction.
 When they do, write it into Beads (new beads, changed priorities, beads closed as no longer
@@ -176,8 +178,8 @@ text, done-when and comments. Claim them for it. Then leave it alone.
   skill says what to change) before anybody starts on it once more.
 - When a lane runs out of beads, the developer finishes. Start the next lane, as the lanes skill
   says.
-- Between messages, look for what's next: run `lane-audit`, start lanes that are ready, and
-  unblock beads you can by rewriting or splitting them.
+- When you look, run `lane-audit --repo R`: it says whether to start more or to finish first. Unblock beads you can by
+  rewriting or splitting them.
 
 ## Who decides
 
