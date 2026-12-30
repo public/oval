@@ -24,7 +24,7 @@ and `box { check: { method, url } }` before you ask anyone why a request fails.
 
 ## Advisor
 
-Pi includes the `ask_advisor` tool, which consults an Opus advisor for a second opinion when you
+Pi includes the `ask_advisor` tool, which asks a strong model for a second opinion when you
 are uncertain. The advisor only advises; it cannot run tools or take over.
 
 ## Review by reading, in two passes

@@ -85,7 +85,7 @@ RUN set -eu; \
 # sdk.mjs is a bundle that imports only Node's own modules. Its version is the one whose engine is
 # CLAUDE_CODE_VERSION: the two are bumped together. /usr/local/bin/pi is pi-wrapper, which adds
 # pi-background (background jobs that wake pi when they exit), pi-advisor-flow (the ask_advisor
-# tool, with Opus as its advisor model), oval's extensions/compact.ts (the `compact` tool),
+# tool, with the advisor model advisor.json names), oval's extensions/compact.ts (the `compact` tool),
 # @ravshansbox/pi-subagent (subagents, in the background too) and turns codemode on.
 WORKDIR /opt/pi
 COPY package.json package-lock.json .npmrc pi-wrapper advisor.json ./
