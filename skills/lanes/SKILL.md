@@ -36,8 +36,8 @@ one area of code.
   classify skill). Your task lists the models that may do each tier, in the order to try them. Start a lane's developer with
   the list of the highest tier among its next beads. Order beads of one tier together where the scores are close: a
   developer who knows the code is worth more than a small difference in score. A new developer only for the tier's sake
-  pays when the next beads are clearly beyond the present one. Old beads with a `model:` label: `model:sonnet` counts as T2,
-  any other as T1, until you next touch them.
+  pays when the next beads are clearly beyond the present one. Old beads with a `model:` label: `model:opus` counts as T3,
+  `model:sonnet` as T2, any other as T1, until you next touch them.
 
 ## Where the two aims pull apart
 
@@ -96,6 +96,9 @@ and ends with one line: start more, or finish first, and why.
 | the tier a bead needs can't be had | leave it first in line, start other work if that doesn't lengthen the same queue |
 | an uncertain, valuable bead | a bounded trial, if its result can change a decision |
 | the queues are clear again | start again, within the limits |
+
+mf asks for a review of every green branch by itself. One that must wait, for a decision or another branch, is marked draft
+in mf: then it counts as held, not as waiting for a reviewer.
 
 Never end useful work under way only to make the numbers look better. If mf doesn't answer, stay with what you last knew.
 

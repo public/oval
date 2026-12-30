@@ -31,12 +31,13 @@ def tier(b):
     if found:
         return max(found)
     old = [l for l in labels if l.startswith("model:")]
-    return None if not old else 2 if "model:sonnet" in old else 1
+    return None if not old else 3 if "model:opus" in old else 2 if "model:sonnet" in old else 1
 
-STAGES = ("writing", "sent back", "fix CI", "in CI", "review", "merge queue")
+STAGES = ("held", "writing", "sent back", "fix CI", "in CI", "review", "merge queue")
 
 def stage(states):
-    """A started bead's one place on its way to main: the furthest of its branches, or "writing" without one."""
+    """A started bead's one place on its way to main: the furthest of its branches, or "writing" without one. "held" is a
+    branch marked draft in mf: on purpose, so nobody is late with it."""
     known = [STAGES.index({"pushed": "in CI"}.get(x, x)) for x in states]
     return STAGES[max(known)] if known else "writing"
 
@@ -72,7 +73,7 @@ def branches(repo):
     queue_depth[0] = sum(1 for b in rows if b.get("merge_queue"))
     for b in rows:
         queued.add(b["ref"].removeprefix("refs/heads/"))
-        state = "merge queue" if b.get("merge_queue") else "review" if b.get("requested") else "fix CI" if b.get("ci") in ("fail", "error") else "pushed"
+        state = "merge queue" if b.get("merge_queue") else "held" if b.get("draft") else "review" if b.get("requested") else "fix CI" if b.get("ci") in ("fail", "error") else "pushed"
         named = re.match(r"([a-z0-9]+-[a-z0-9]+(?:\.[0-9]+)*)", b["ref"].split("/")[-1])
         for key in filter(None, {b.get("issue"), named and named.group(1)}):
             m[key].append(state)
@@ -268,7 +269,9 @@ def main():
         if b["status"] == "in_progress" and not (branch and branch.get(b["id"])):
             # A bead whose branch is in review or the merge queue is waiting on others: fine to hold.
             by_dev[b.get("assignee") or "(none)"].append((b, ls))
+    not_marked = [b for b in items if b["status"] == "open" and branch and branch.get(b["id"]) and b.get("issue_type") != "epic"]
     report = {
+        "open_with_a_branch": {b["id"]: branch[b["id"]] for b in not_marked},
         "lanes": {l: {**{k: v for k, v in x.items() if k != "devs"}, "devs": dict(x["devs"])} for l, x in lanes.items()},
         "no_lane": [b["id"] for b in no_lane],
         "merged_still_open": [b["id"] for b in merged_open],
@@ -299,6 +302,7 @@ def main():
             print(f"\n{title}:")
             for r in rows: print("  " + r)
     section(f"Merged to main but still in progress ({len(merged_open)}): close once its done-when holds", [f"{b['id']} {b.get('assignee') or ''}  {b['title'][:70]}" for b in merged_open])
+    section(f"Open, but with an unmerged branch ({len(not_marked)}): mark it in progress, or it isn't counted above", [f"{b['id']} ({', '.join(branch[b['id']])})  {b['title'][:70]}" for b in not_marked])
     section(f"No lane ({len(no_lane)})", [f"{b['id']} P{b.get('priority')} {b['title'][:80]}" for b in no_lane])
     section(f"Several lanes ({len(multi)}): pick one", [f"{b['id']} {', '.join(ls)}  {b['title'][:60]}" for b, ls in multi])
     section(f"A developer with more than {LIST_LIMIT} beads claimed" + (" and no branch yet" if branch else " (pass --repo to leave out beads in review)") + ": too long a list", [f"{d}: {', '.join(v)}" for d, v in report["devs_with_several_in_progress_without_branch"].items()])

@@ -54,8 +54,8 @@ class Priorities(unittest.TestCase):
 
 class Tiers(unittest.TestCase):
     def test_from_its_own_label_or_an_old_model_label(self):
-        got = [audit.tier(bead("x", labels=l)) for l in (["tier:3"], ["model:sonnet"], ["model:deepseek"], ["model:terra"], ["model:sonnet", "tier:1"], [])]
-        self.assertEqual(got, [3, 2, 1, 1, 1, None])
+        got = [audit.tier(bead("x", labels=l)) for l in (["tier:3"], ["model:sonnet"], ["model:deepseek"], ["model:terra"], ["model:opus"], ["model:sonnet", "tier:1"], [])]
+        self.assertEqual(got, [3, 2, 1, 1, 3, 1, None])
 
     def test_a_tier_changes_neither_class_nor_place(self):
         self.assertEqual(order([bead("a", "5-1-1", labels=["tier:3"]), bead("b", "5-1-2", labels=["tier:1"])])[0], [("a", 2), ("b", 2)])
@@ -78,6 +78,9 @@ class Flow(unittest.TestCase):
     def test_work_sent_back_is_waiting_not_writing(self):
         self.assertEqual(audit.stage(["sent back"]), "sent back")
         self.assertFalse(audit.flow(["sent back"] * 3, 0)[0])
+
+    def test_a_branch_held_on_purpose_waits_for_nobody(self):
+        self.assertTrue(audit.flow([audit.stage(["held"])] * 5, 0)[0])
 
     def test_broken_branches_count_as_waiting(self):
         self.assertFalse(audit.flow(["fix CI", "fix CI", "review"], 0)[0])
