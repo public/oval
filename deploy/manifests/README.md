@@ -11,8 +11,8 @@
 They are set in the manifests only (`agent.models`, `zone.llm.models`, `zone.llm.keys`), the same for
 every project:
 
-- Coordinators, and the advisor every agent can ask: GPT-6.2 Sol. Coordinators go on with Opus, then Kimi K3.1 Pro on
-  OpenCode Go, while it is at its limit.
+- Coordinators: GPT-6.2 Sol, then Opus, then Kimi K3.1 Pro on OpenCode Go.
+- The advisor every agent can ask: GPT-6.3 Astra, then Opus.
 - Developers, by the bead's tier (`tier:1` to `tier:3`, from the classify skill), in this order. A model may stand in a
   tier only if it may do every tier below it, or a busy model's stand-in would be too weak; `deploy/scripts/check-tiers.py`
   checks this in CI:

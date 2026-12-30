@@ -1,5 +1,6 @@
 {
-  "advisor": "wicket-openai/gpt-6.2-sol",
+  "advisor": "wicket-openai/gpt-6.3-astra",
+  "advisorFallbackModel": "claude-sdk/claude-opus-5-6",
   "simpleMode": true,
   "advisorActivation": "persistent",
   "advisorToolsEnabled": true
