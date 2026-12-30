@@ -1,0 +1,2 @@
+# Every change to main waits for the owner's passkey (Alex, 30 December 2026).
+human_only = ["**"]
