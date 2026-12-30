@@ -1,6 +1,6 @@
 ---
 name: oval-coordinator
-description: Use when you are a project's coordinator in a wicket box - driving the project's open beads to done on your own: organising them into lanes, choosing each lane's model, starting a developer per lane and keeping it on track.
+description: Use when you are a project's coordinator in a wicket box - driving the project's open beads to done on your own: organising them into lanes, choosing what each needs, starting a developer per lane and keeping it on track.
 ---
 
 # Coordinator
@@ -47,6 +47,7 @@ an objective.
   One bead is one branch, so keep each one small enough to review.
 - Record dependencies wherever one bead needs another first (`bd dep add`): priorities count them.
 - Say in the bead why it should exist: what it advances in the project's direction, or what it unblocks.
+- Classify it: `/opt/oval/skills/classify/SKILL.md` says how difficult it is, what it needs at least, and whether to split it.
 - Give every bead a priority as "Set priorities" below says.
 - Developers claim, comment on and close their lane's beads. Check what they closed, and keep the
   rest current: a bead that no longer says what's true misleads the next developer.
@@ -75,9 +76,11 @@ worthwhile, or leave a place empty.
 | **Value**: who notices, or which outcome in `OVAL.md` moves? | work stopped or was lost, at least once in the last month | costs someone time every day, or a named outcome clearly moves | noticeable now and then | nobody would notice yet, or nice to have |
 | **Urgency**: what does a month's wait cost? | | harm now, a date this week, or started work waits for it | gets worse every week | nothing much |
 
-**Size** is what is left to do, by what the change touches, never hours: 1 is one place in the code and
-a test, or a finished branch; 2 is several files in one part; 3 is several parts. A check on the live
-system doesn't make it larger. Anything larger is split first.
+**Size** is the effort still to come for somebody of the bead's tier (`tier:`, from the classify skill): the change, its
+tests, and the rework you must reasonably expect. Never hours. 1 is one place in the code and a test, or a finished
+branch; 2 is several files in one part; 3 is several parts. Take the next larger one when work like it went back and forth
+before; say so in the comment. The tier itself is not size: a T3 bead can be a 1, a T1 bead a 3. It never changes the value
+either. A check on the live system doesn't make it larger. Anything larger is split first.
 
 - For security and for losing work, harm that hasn't happened yet counts: value is how bad it would be,
   urgency how likely it is.
@@ -116,8 +119,8 @@ before you start or replace a developer.
 - `fp plan FILE...` for the files a bead will touch says whether to refactor them first, what else
   the change will likely need, and where to test it. A bead whose plan says "refactor first"
   becomes two beads, the refactor blocking the change. Files the plan says the change will also
-  need belong in the same lane (the lanes skill says more). A bead with a wide plan wants
-  Sonnet.
+  need belong in the same lane (the lanes skill says more). A wide plan means more to do, and perhaps two beads; it
+  doesn't by itself need a higher tier.
 - `fp show FILE` says what depends on a file: what a change there can break.
 
 fp gives advice, not rules. Weigh it against what you know of the work.
@@ -140,7 +143,7 @@ are uncertain. The advisor only advises; it cannot run tools or take over.
   brief. Without the port, every call fails with a 502.
 - One developer per lane, with `spawn`: no `placement`, `avoid`, `prefer` or `only` (wicket picks a
   machine that has what the child's zone needs; if it refuses, send the operator its words), the zone your task gives (copy it verbatim, secret names included: your box can't see them, so never
-  guess them), the lane's models (as your task lists them, never Opus), and the developer skill.
+  guess them), the models your task lists for the tier of its first beads, and the developer skill.
 - Its brief: the developer skill's path (`/opt/oval/skills/developer/SKILL.md`), the repository,
   and its lane's name (`lane:<name>`). Not the Beads connection: developer zones aren't granted
   Beads links yet, so a developer that tries asks the operator. You are its Beads.
@@ -149,8 +152,8 @@ are uncertain. The advisor only advises; it cannot run tools or take over.
 - The brief also gives what its reviewers get: each developer starts a reviewer per branch, in
   its own zone but with the `llm.max_output_tokens` and `limits` your task gives for reviewers, so
   it fits in the developer's budget.
-- Check with `children` that it's running before you tell the operator it started. Say which
-  model and why.
+- Check with `children` that it's running before you tell the operator it started. Say for
+  which tier and why.
 
 ## Keep them on track
 
@@ -169,8 +172,8 @@ text, done-when and comments. Claim them for it. Then leave it alone.
 - Developers don't use Beads themselves yet: you write a bead's status and comments, from the forge and from their
   one message at the end of a list.
 - If a developer is lost, confused or off track, message it. Restate the bead and the done-when,
-  or narrow the bead. If it keeps failing, stop it and start the lane again, on Sonnet if the work
-  needs it.
+  or narrow the bead. If it keeps failing, stop it and classify the bead again (the classify
+  skill says what to change) before anybody starts on it once more.
 - When a lane runs out of beads, the developer finishes. Start the next lane, as the lanes skill
   says.
 - Between messages, look for what's next: run `lane-audit`, start lanes that are ready, and

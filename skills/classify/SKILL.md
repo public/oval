@@ -1,0 +1,61 @@
+---
+name: oval-classify
+description: Use when you file, triage or re-plan a bead and must say how difficult it is, which capability it needs at least, how large it is, and whether to split it - before you score it or start a developer on it.
+---
+
+# Classify a bead
+
+Say what the work needs, not which model does it. A minute per bead is enough; look longer only where the answer
+changes what you do. Write "unknown" rather than guess when it matters.
+
+## Look at five things
+
+| | Low | Medium | High |
+|---|---|---|---|
+| **Scope** | one place and its test | several files in one area | several areas: think of splitting |
+| **Ambiguity** | clear what it should do | clear outcome, open how | what it should do is itself open |
+| **Reasoning** | routine | familiar, not trivial | new, subtle, or constraints that pull apart |
+| **Checking** | a test says yes or no | tests in part, the rest by review | hard to observe, no good test |
+| **Consequence** | local, easily undone | rework, or a disturbance | security, lost data, public, hard to undo |
+
+They are independent. A large migration can be mechanical; three lines of locking can be the hardest thing in the project.
+
+Use the bead, `fp plan`, the tests, and what happened to work like it.
+
+## Choose the least tier that will do
+
+| Tier | The work | For example |
+|---|---|---|
+| **T1**, routine | clear intent, a known pattern, easy to check | a rename with good tests, a focused fix, a repeated change |
+| **T2**, complex | real thinking in the code, several constraints at once, or unfamiliar code | a feature over several files, an ordinary refactor, a fault across parts |
+| **T3**, advanced | new, subtle or unusually demanding: a lesser attempt would probably fail or cost more in rework | a race, a design with real trade-offs, a hard diagnosis |
+
+Label it `tier:1`, `tier:2` or `tier:3`, and comment the reason in one line. Don't add the five rows up:
+
+- **Reasoning** decides the tier. **Scope** decides size and splitting, not the tier.
+- **Ambiguity**: settle the question first, or file a small experiment that settles it. A stronger model doesn't supply
+  a missing decision.
+- **Checking and consequence** decide the safeguards, whatever the tier: a test that fails without the change, a security
+  review, a trial, the operator's yes. A strong model replaces none of them.
+
+Your task says which models may do each tier. That is a separate matter: when the models change, the labels stay.
+Never give work to less than its tier because the right one is busy: let it wait, split it, or make it clearer.
+
+## Split when it pays
+
+The best piece is the smallest that is useful or can be checked by itself, not the smallest possible.
+
+- **Split** when the parts can be merged and checked one at a time: feedback comes sooner, conflicts and failures stay
+  small. A long mechanical migration becomes several T1 beads.
+- **Keep together** what is unsafe half done, or could only be checked together. Each extra bead costs its own reading,
+  tests, review and place in the queue.
+- **Start with what teaches most.** For an uncertain design, a bounded trial that decides something beats the first
+  third of a large build. The trial's bead says which decision it settles.
+- **The parts share the value.** Give the whole's value to the part that delivers it; the parts before it are blockers
+  and take its class and score by themselves (`lane-audit`). A part nobody waits for gets what it is worth alone.
+
+## Classify again
+
+When the requirements change, or an attempt failed. After a first failure look for the cause: the bead unclear, too
+large, or truly harder than thought? Change that one thing. After a second failure on the same bead stop, and rewrite,
+split or raise it; never a third try of the same.

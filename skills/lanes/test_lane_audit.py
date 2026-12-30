@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """lane-audit's order of work, on made-up beads. Run by skills/check."""
-import importlib.machinery, importlib.util, pathlib, unittest
+import importlib.machinery, importlib.util, pathlib, sys, unittest
 
+sys.dont_write_bytecode = True
 loader = importlib.machinery.SourceFileLoader("lane_audit", str(pathlib.Path(__file__).with_name("lane-audit")))
-import sys; sys.dont_write_bytecode = True
 audit = importlib.util.module_from_spec(importlib.util.spec_from_loader("lane_audit", loader))
 loader.exec_module(audit)
 
@@ -51,6 +51,40 @@ class Priorities(unittest.TestCase):
     def test_the_same_in_whatever_order_beads_come(self):
         items = [bead("a", "3-3-2"), bead("b", "3-3-2"), bead("c", "5-1-2")]
         self.assertEqual(order(items), order(items[::-1]))
+
+class Tiers(unittest.TestCase):
+    def test_from_its_own_label_or_an_old_model_label(self):
+        got = [audit.tier(bead("x", labels=l)) for l in (["tier:3"], ["model:sonnet"], ["model:deepseek"], ["model:terra"], ["model:sonnet", "tier:1"], [])]
+        self.assertEqual(got, [3, 2, 1, 1, 1, None])
+
+    def test_a_tier_changes_neither_class_nor_place(self):
+        self.assertEqual(order([bead("a", "5-1-1", labels=["tier:3"]), bead("b", "5-1-2", labels=["tier:1"])])[0], [("a", 2), ("b", 2)])
+
+    def test_more_effort_at_the_same_worth_comes_later(self):
+        self.assertEqual([i for i, _ in order([bead("rework", "5-1-3"), bead("clean", "5-1-2")])[0]], ["clean", "rework"])
+
+class Flow(unittest.TestCase):
+    def test_a_bead_counts_once_at_its_furthest_stage(self):
+        self.assertEqual([audit.stage(s) for s in ([], ["pushed"], ["fix CI", "review"], ["review", "merge queue"])], ["writing", "in CI", "review", "merge queue"])
+
+    def test_start_more_when_everything_moves(self):
+        self.assertTrue(audit.flow(["writing", "in CI", "merge queue"], 1)[0])
+        self.assertTrue(audit.flow([], 0)[0])
+
+    def test_a_free_place_is_no_reason_while_reviews_pile_up(self):
+        go, why = audit.flow(["review"] * 3 + ["writing"], 0)
+        self.assertFalse(go); self.assertIn("3 wait for review", why)
+
+    def test_broken_branches_count_as_waiting(self):
+        self.assertFalse(audit.flow(["fix CI", "fix CI", "review"], 0)[0])
+
+    def test_a_long_merge_queue_stops_new_work(self):
+        self.assertFalse(audit.flow([], audit.QUEUE_LIMIT + 1)[0])
+        self.assertTrue(audit.flow([], audit.QUEUE_LIMIT)[0])
+
+    def test_it_starts_again_when_the_pile_is_gone(self):
+        self.assertFalse(audit.flow(["review"] * 4, 0)[0])
+        self.assertTrue(audit.flow(["review", "writing"], 0)[0])
 
 if __name__ == "__main__":
     unittest.main()

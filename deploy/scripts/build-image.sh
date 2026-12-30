@@ -53,5 +53,5 @@ docker run --rm --entrypoint sh "oval/dev:$tag" -c '
   export NODE_PATH=$(npm root -g)
   node -e "require(\"playwright\").chromium.launch().then(async b=>{const p=await b.newPage();await p.setContent(\"<p>ok</p>\");if(await p.innerText(\"p\")!==\"ok\")throw 1;await b.close()}).catch(e=>{console.error(\"the browser does not start\",e);process.exit(1)})"
   artifact --help >/dev/null
-  for s in coordinator developer reviewer ops lanes artifacts; do [ -f /opt/oval/skills/$s/SKILL.md ] || { echo "missing skill $s" >&2; exit 1; }; done'
+  for s in coordinator developer reviewer ops lanes classify artifacts; do [ -f /opt/oval/skills/$s/SKILL.md ] || { echo "missing skill $s" >&2; exit 1; }; done'
 echo "built oval/dev:$tag ($(docker image inspect --format '{{.Id}}' "oval/dev:$tag"))"

@@ -24,6 +24,33 @@ queue_depth = [0]
 VALUES, URGENCIES, SIZES = (8, 5, 3, 1), (5, 3, 1), (1, 2, 3)  # the coordinator skill's rubric
 BY_HAND = "priority:operator"  # the operator named this priority: it is not worked out again
 
+def tier(b):
+    """The least tier the bead's work needs (the classify skill), or None. Beads from before tiers have a model label."""
+    labels = b.get("labels") or []
+    found = [int(l[5:]) for l in labels if re.fullmatch(r"tier:[123]", l)]
+    if found:
+        return max(found)
+    old = [l for l in labels if l.startswith("model:")]
+    return None if not old else 2 if "model:sonnet" in old else 1
+
+STAGES = ("writing", "fix CI", "in CI", "review", "merge queue")
+
+def stage(states):
+    """A started bead's one place on its way to main: the furthest of its branches, or "writing" without one."""
+    known = [STAGES.index({"pushed": "in CI"}.get(x, x)) for x in states]
+    return STAGES[max(known)] if known else "writing"
+
+def flow(stages, queue_depth):
+    """Whether to start more work, from where the started beads stand: (start, why). A guide for the coordinator: P0 and
+    the operator's word go before it."""
+    n = collections.Counter(stages)
+    waiting = n["review"] + n["fix CI"]
+    if queue_depth > QUEUE_LIMIT:
+        return False, f"{queue_depth} branches in the merge queue, over the limit of {QUEUE_LIMIT}: land what is in flight"
+    if waiting > max(2, n["writing"]):
+        return False, f"{n['review']} wait for review and {n['fix CI']} for a CI fix, more than are being written ({n['writing']}): give those the next free place"
+    return True, "what was started is moving: fill a free place if good work is ready"
+
 def service_class(value, urgency):
     """What waiting costs, whatever the size: 1 goes before normal work, 3 only when it displaces nothing."""
     if urgency == 5 or (value == 8 and urgency >= 3):
@@ -121,7 +148,7 @@ def priorities(items, waits):
     rows = [{"id": b["id"], "score": round(score[b["id"]], 1), "value": v, "urgency": u, "size": size, "from": taken.get(b["id"]),
              "blocked_by": waits.get(b["id"], []), "priority": b.get("priority"),
              "should_be": klass[b["id"]], "by_hand": BY_HAND in (b.get("labels") or []),
-             "labels": b.get("labels") or [], "title": b["title"]} for (v, u, size), b in order]
+             "tier": tier(b), "labels": b.get("labels") or [], "title": b["title"]} for (v, u, size), b in order]
     return {"scored": rows}, p0, unscored
 
 def slow(repo):
@@ -180,7 +207,10 @@ def main():
                 why = f" [class and score of {x['from']}, which waits for it]" if x["from"] else ""
                 why += " [priority set by the operator]" if x["by_hand"] else ""
                 why += f" [waits for {', '.join(x['blocked_by'])}]" if blocked else ""
-                print(f" {mark}{x['score']:4}  ({x['value']}+{x['urgency']})/{x['size']}  P{x['priority']}->P{x['should_be']}  {x['id']}  {x['title'][:70]}{why}")
+                print(f" {mark}{x['score']:4}  ({x['value']}+{x['urgency']})/{x['size']}  {'T%d' % x['tier'] if x['tier'] else 'T?'}  P{x['priority']}->P{x['should_be']}  {x['id']}  {x['title'][:70]}{why}")
+        unknown = [x["id"] for x in r["scored"] if not x["tier"] and not x["blocked_by"]][:10]
+        if unknown:
+            print(f"\nNo tier yet, the first ones to start: {', '.join(unknown)}; the classify skill says how.")
         top = sum(x["value"] == 8 for x in r["scored"])
         if top * 10 > len(r["scored"]):
             print(f"\n{top} of {len(r['scored'])} beads have value 8, more than a tenth: check their evidence again.")
@@ -192,6 +222,7 @@ def main():
     merged_open = []
     lanes = collections.defaultdict(lambda: {"open": 0, "in_progress": 0, "p0": 0, "p1": 0, "devs": collections.Counter()})
     no_lane, multi = [], []
+    stages = []  # each started, unmerged bead once
     by_dev = collections.defaultdict(list)    # in progress with no branch yet: what it is doing now
     dev_lanes = collections.defaultdict(set)  # every lane a developer holds beads in
     for b in items:
@@ -215,6 +246,8 @@ def main():
         if b["status"] == "in_progress" and b["id"] in merged and not branch.get(b["id"]):
             merged_open.append(b)
             continue
+        if b["status"] == "in_progress" and branch is not None:
+            stages.append(stage(branch.get(b["id"], [])))
         if b["status"] == "in_progress" and not (branch and branch.get(b["id"])):
             # A bead whose branch is in review or the merge queue is waiting on others: fine to hold.
             by_dev[b.get("assignee") or "(none)"].append((b, ls))
@@ -227,6 +260,8 @@ def main():
         "devs_across_lanes": {d: sorted(v) for d, v in dev_lanes.items() if len(v) > 1},
         "lanes_with_several_devs": {l: dict(x["devs"]) for l, x in lanes.items() if len(x["devs"]) > 1},
         "merge_queue": {"depth": queue_depth[0], "limit": QUEUE_LIMIT, "over": queue_depth[0] > QUEUE_LIMIT} if repo else None,
+        "in_progress_by_stage": {x: stages.count(x) for x in STAGES} if repo else None,
+        "start_more": dict(zip(("yes", "why"), flow(stages, queue_depth[0]))) if repo else None,
         "lost_branches": lost_branches(queued, merged, items) if repo else [],
         "urgent_lanes_without_dev": sorted((l for l, x in lanes.items() if (x["p0"] or x["p1"]) and not x["in_progress"]), key=lambda l: (-lanes[l]["p0"], -lanes[l]["p1"])),
     }
@@ -235,7 +270,9 @@ def main():
     print(f"{len(items)} open beads, {len(lanes)} lanes")
     if repo:
         mq = report["merge_queue"]
-        print(f"merge queue: {mq['depth']} branches" + (f", over the limit of {mq['limit']}: start no new work; land what is in flight" if mq["over"] else f" (limit {mq['limit']})"))
+        print(f"merge queue: {mq['depth']} branches" + (f", over the limit of {mq['limit']}" if mq["over"] else f" (limit {mq['limit']})"))
+        print("started, not merged: " + (", ".join(f"{n} {x}" for x, n in report["in_progress_by_stage"].items() if n) or "nothing"))
+        print(("Start more: " if report["start_more"]["yes"] else "FINISH FIRST: ") + report["start_more"]["why"])
     print()
     print(f"{'lane':24} {'open':>5} {'doing':>5} {'P0':>3} {'P1':>3}  developers")
     for l, x in sorted(lanes.items(), key=lambda kv: (-kv[1]['p0'], -kv[1]['p1'], -kv[1]['open'])):

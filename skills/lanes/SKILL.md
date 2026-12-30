@@ -33,12 +33,12 @@ one area of code.
 - **A developer stays in its lane.** Work it finds elsewhere becomes a bead in that lane, not a
   detour.
 - **Epics carry no lane.** Their children do.
-- **One model per lane at a time.** Developers run only the models your task lists; Opus is never a
-  developer model (it is the advisor's model). Give each bead a model label for its difficulty:
-  - `model:deepseek`, the default: clear, settled work (your task says what follows it at its limit).
-  - `model:sonnet`: unclear design, subtle concurrency or security, or DeepSeek already failed.
-  Pick the weakest model that will do it. A lane whose next beads want Sonnet gets a developer on
-  Sonnet for them.
+- **The bead says the tier, your task says the models.** Each bead has one label `tier:1`, `tier:2` or `tier:3` (the
+  classify skill). Your task lists the models that may do each tier, in the order to try them. Start a lane's developer with
+  the list of the highest tier among its next beads. Order beads of one tier together where the scores are close: a
+  developer who knows the code is worth more than a small difference in score. A new developer only for the tier's sake
+  pays when the next beads are clearly beyond the present one. Old beads with a `model:` label: `model:sonnet` counts as T2,
+  any other as T1, until you next touch them.
 
 ## Where the two aims pull apart
 
@@ -66,10 +66,11 @@ first, then P1, then P2, the highest scores first in each; P3 only when it displ
 order. A lane runs when its ready beads (`bd ready --label lane:<name>`) each have a done-when. Keep the next lane ready so it starts as soon as a
 developer finishes.
 
-The operator's limit is the number to run, not only the most you may run. While there is ready work and the merge queue
-is not over its limit (below), keep every place filled: an order of beads says which starts first, not that the second
-waits for the first. Only beads that change the same files, or that need each other, wait. A finished branch that needs
-its review gets the next free place before new work does. When a place stays empty, know why.
+The operator's limit is the most that may run, not a number to reach. Fill a place when three things hold: there is
+ready work of P2 or better, somebody of its tier can be had, and what has been started is moving through CI, review and the
+merge queue. Otherwise leave it empty and know why. Beads that change different files and don't need each other needn't
+wait for one another. If the best bead's tier can't be had now, it keeps its place in the order and the next suitable one
+starts.
 
 ## Audit with lane-audit
 
@@ -81,6 +82,23 @@ or several, developers with several beads in progress and no branch, or across l
 and gone from mf's queue: dropped, changes requested, or their developer ended), and lanes with
 P0/P1 work and no developer. Give each unwatched branch to its lane's developer to finish, or close
 its bead and say why; reopen a closed bead whose branch never merged. It changes nothing; `--json` gives the same for scripts.
+
+## Finish before you start
+
+A bead isn't done when its developer stops typing. What was started and isn't merged is work in progress: being written,
+waiting for CI, for review, or for the merge queue. `lane-audit --repo R` counts each bead once, at the furthest stage it has reached,
+and ends with one line: start more, or finish first, and why.
+
+| You see | You do |
+|---|---|
+| everything moves, good work is ready | start the next bead |
+| branches wait for review, or for a fix of their CI | those get the next free place: a reviewer, or their developer's attention; start nothing that adds to the pile |
+| something waits for the operator | ask once, with what it costs; park it if the answer will take long; go on elsewhere |
+| the tier a bead needs can't be had | leave it first in line, start other work if that doesn't lengthen the same queue |
+| an uncertain, valuable bead | a bounded trial, if its result can change a decision |
+| the queues are clear again | start again, within the limits |
+
+Never end useful work under way only to make the numbers look better. If mf doesn't answer, stay with what you last knew.
 
 ## Don't outrun the merge queue
 

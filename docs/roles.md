@@ -81,7 +81,7 @@ and the developer. Gaps 2, 3 and 7 below then belong to mf's design of that feat
 
 6. **Lanes and per-bead models aren't Beads concepts.** Beads has labels, priorities,
    dependencies and parents. A lane can be an epic, or a label `lane:<name>`, and a model a label
-   `model:<sonnet|deepseek>` (developers never run on Opus; Opus is the Pi advisor's model). Possible
+   `tier:<1|2|3>`: what the work needs, not who does it (the manifests map tiers to models). Possible
    today, by convention: write it into the coordinator's skill.
 
 7. **"Submit to a reviewer" isn't one step.** `mf review request` tells the repo's fixed `reviewers`

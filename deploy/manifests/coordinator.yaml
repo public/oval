@@ -145,11 +145,13 @@ manifest:
     Developers also get CARGO_TARGET_DIR: /volumes/target and CARGO_INCREMENTAL: "0": that folder is the
     developer's own, stays on its machine while it sleeps, and is emptied after 8 hours unused.
 
-    Developers: spawn each with harness: acp, acp: { command: [pi-acp], profile: pi-acp } and
-    agent.models: [opencode-go/deepseek-v4.1-flash, openai/gpt-6.1-terra, anthropic/claude-sonnet-5-6]
-    (never the bare ids): OpenCode Go first, and wicket goes on with the next while one is at its limit,
-    and back after. Only
-    for a bead marked model:sonnet use agent.model: anthropic/claude-sonnet-5-6 instead. Reviewers get
+    Developers: spawn each with harness: acp, acp: { command: [pi-acp], profile: pi-acp } and as agent.models
+    the list of the tier its beads need (your classify skill), exactly as written, never the bare ids:
+    tier 1: [opencode-go/deepseek-v4.1-flash, openai/gpt-6.1-terra, anthropic/claude-sonnet-5-6, openai/gpt-6.2-sol]
+    tier 2: [anthropic/claude-sonnet-5-6, openai/gpt-6.2-sol]
+    tier 3: [openai/gpt-6.2-sol]
+    wicket uses the first, goes on with the next while one is at its limit, and back after. When none of a tier's
+    can be had, its beads wait. Reviewers get
     agent.models: [anthropic/claude-sonnet-5-6, openai/gpt-6.2-sol, opencode-go/deepseek-v4.1-flash].
     Never Opus. Always
     agent.effort: medium. Spawn each with exactly this zone
