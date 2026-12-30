@@ -151,7 +151,7 @@ manifest:
     tier 2: [anthropic/claude-sonnet-5-6, openai/gpt-6.2-sol]
     tier 3: [openai/gpt-6.2-sol]
     wicket uses the first, goes on with the next while one is at its limit, and back after. When none of a tier's
-    can be had, its beads wait. Reviewers get
+    can be had, its beads wait. For needs:pictures leave out opencode-go's (until one has been seen to open them). Reviewers get
     agent.models: [anthropic/claude-sonnet-5-6, openai/gpt-6.2-sol, opencode-go/deepseek-v4.1-flash].
     Never Opus. Always
     agent.effort: medium. Spawn each with exactly this zone

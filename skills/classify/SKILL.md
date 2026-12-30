@@ -38,6 +38,10 @@ Label it `tier:1`, `tier:2` or `tier:3`, and comment the reason in one line. Don
 - **Checking and consequence** decide the safeguards, whatever the tier: a test that fails without the change, a security
   review, a trial, the operator's yes. A strong model replaces none of them.
 
+**Something apart from the tier:** work that has to look at pictures (screens, before and after pairs) gets the label
+`needs:pictures`. Not every model can open them; your task says which can't. Before you rely on it, have the agent say what
+it sees in one.
+
 Your task says which models may do each tier. That is a separate matter: when the models change, the labels stay.
 Never give work to less than its tier because the right one is busy: let it wait, split it, or make it clearer.
 

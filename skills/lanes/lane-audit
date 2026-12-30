@@ -33,7 +33,7 @@ def tier(b):
     old = [l for l in labels if l.startswith("model:")]
     return None if not old else 2 if "model:sonnet" in old else 1
 
-STAGES = ("writing", "fix CI", "in CI", "review", "merge queue")
+STAGES = ("writing", "sent back", "fix CI", "in CI", "review", "merge queue")
 
 def stage(states):
     """A started bead's one place on its way to main: the furthest of its branches, or "writing" without one."""
@@ -44,11 +44,12 @@ def flow(stages, queue_depth):
     """Whether to start more work, from where the started beads stand: (start, why). A guide for the coordinator: P0 and
     the operator's word go before it."""
     n = collections.Counter(stages)
-    waiting = n["review"] + n["fix CI"]
+    waiting = n["review"] + n["fix CI"] + n["sent back"]
     if queue_depth > QUEUE_LIMIT:
         return False, f"{queue_depth} branches in the merge queue, over the limit of {QUEUE_LIMIT}: land what is in flight"
     if waiting > max(2, n["writing"]):
-        return False, f"{n['review']} wait for review and {n['fix CI']} for a CI fix, more than are being written ({n['writing']}): give those the next free place"
+        return False, (f"{n['review']} wait for review, {n['sent back']} were sent back and {n['fix CI']} need a CI fix, more than are being "
+                       f"written ({n['writing']}): give those the next free place, unless they only wait for a verdict to be recorded")
     return True, "what was started is moving: fill a free place if good work is ready"
 
 def service_class(value, urgency):
@@ -58,6 +59,7 @@ def service_class(value, urgency):
     return 3 if value + urgency <= 4 else 2
 
 QUEUE_LIMIT = 8  # the lanes skill's "don't outrun the merge queue"
+LIST_LIMIT = 5  # the coordinator skill's list for one developer: three to five beads
 
 def branches(repo):
     """bead id -> its branches' states, from mf's queue (a bead's branch names it)."""
@@ -78,15 +80,19 @@ def branches(repo):
 
 def lost_branches(queued, merged, items):
     """Pushed agent/* branches with work not on main that mf's queue no longer lists (dropped, changes
-    requested, or their developer ended): nobody watches them. Leaves out branches whose bead main names."""
+    requested, or their developer ended): nobody watches them. Leaves out branches the forge no longer has (the checkout may
+    remember them), those whose bead main names, and those whose content is on main under another commit (a squash)."""
     open_ids = {b["id"]: b for b in items}
     refs = subprocess.run(["git", "for-each-ref", "--format=%(refname:short) %(committerdate:short)", "refs/remotes/origin/agent/"],
                           capture_output=True, text=True).stdout.split("\n")
+    heads = subprocess.run(["git", "ls-remote", "--heads", "origin", "refs/heads/agent/*"], capture_output=True, text=True)
+    alive = None if heads.returncode else {l.split("refs/heads/", 1)[1] for l in heads.stdout.splitlines() if "refs/heads/" in l}
+    main_tree = subprocess.run(["git", "rev-parse", "origin/main^{tree}"], capture_output=True, text=True).stdout.strip()
     lost = []
     for line in filter(None, refs):
         ref, day = line.split(" ", 1)
         name = ref.removeprefix("origin/")
-        if name in queued:
+        if name in queued or (alive is not None and name not in alive):
             continue
         m = re.match(r"agent/([a-z0-9]+-[a-z0-9]+(?:\.[0-9]+)*)", name)
         bid = m and m.group(1)
@@ -95,6 +101,9 @@ def lost_branches(queued, merged, items):
         cherry = subprocess.run(["git", "cherry", "origin/main", ref], capture_output=True, text=True).stdout
         if "+ " not in cherry:
             continue
+        merge = subprocess.run(["git", "merge-tree", "--write-tree", "origin/main", ref], capture_output=True, text=True)
+        if merge.returncode == 0 and merge.stdout.split("\n")[0] == main_tree:
+            continue  # merging it would change nothing
         b = open_ids.get(bid)
         lost.append({"branch": name, "pushed": day, "bead": bid, "status": b["status"] if b else "closed or none",
                      "assignee": (b or {}).get("assignee")})
@@ -219,10 +228,14 @@ def main():
     branch = branches(repo) if repo else None
     items = [b for b in beads() if "oval:strategy" not in (b.get("labels") or [])]  # the coordinator's strategy, not work
     merged = merged_ids() if repo else set()
+    lost = lost_branches(queued, merged, items) if repo else []
+    for x in lost:  # a started bead whose branch left mf's queue: a reviewer or the queue sent it back
+        if x["status"] == "in_progress" and x["bead"]:
+            branch[x["bead"]].append("sent back")
     merged_open = []
     lanes = collections.defaultdict(lambda: {"open": 0, "in_progress": 0, "p0": 0, "p1": 0, "devs": collections.Counter()})
     no_lane, multi = [], []
-    stages = []  # each started, unmerged bead once
+    stages, writing = [], set()  # each started, unmerged bead once; who writes one
     by_dev = collections.defaultdict(list)    # in progress with no branch yet: what it is doing now
     dev_lanes = collections.defaultdict(set)  # every lane a developer holds beads in
     for b in items:
@@ -247,7 +260,11 @@ def main():
             merged_open.append(b)
             continue
         if b["status"] == "in_progress" and branch is not None:
-            stages.append(stage(branch.get(b["id"], [])))
+            s = stage(branch.get(b["id"], []))
+            if s != "writing" or not b.get("assignee") or b["assignee"] not in writing:  # of a claimed list, one is being written
+                stages.append(s)
+            if s == "writing":
+                writing.add(b.get("assignee"))
         if b["status"] == "in_progress" and not (branch and branch.get(b["id"])):
             # A bead whose branch is in review or the merge queue is waiting on others: fine to hold.
             by_dev[b.get("assignee") or "(none)"].append((b, ls))
@@ -256,13 +273,13 @@ def main():
         "no_lane": [b["id"] for b in no_lane],
         "merged_still_open": [b["id"] for b in merged_open],
         "several_lanes": {b["id"]: ls for b, ls in multi},
-        "devs_with_several_in_progress_without_branch": {d: [b["id"] for b, _ in v] for d, v in by_dev.items() if len(v) > 1},
+        "devs_with_several_in_progress_without_branch": {d: [b["id"] for b, _ in v] for d, v in by_dev.items() if len(v) > LIST_LIMIT},
         "devs_across_lanes": {d: sorted(v) for d, v in dev_lanes.items() if len(v) > 1},
         "lanes_with_several_devs": {l: dict(x["devs"]) for l, x in lanes.items() if len(x["devs"]) > 1},
         "merge_queue": {"depth": queue_depth[0], "limit": QUEUE_LIMIT, "over": queue_depth[0] > QUEUE_LIMIT} if repo else None,
         "in_progress_by_stage": {x: stages.count(x) for x in STAGES} if repo else None,
         "start_more": dict(zip(("yes", "why"), flow(stages, queue_depth[0]))) if repo else None,
-        "lost_branches": lost_branches(queued, merged, items) if repo else [],
+        "lost_branches": lost,
         "urgent_lanes_without_dev": sorted((l for l, x in lanes.items() if (x["p0"] or x["p1"]) and not x["in_progress"]), key=lambda l: (-lanes[l]["p0"], -lanes[l]["p1"])),
     }
     if "--json" in sys.argv:
@@ -284,7 +301,7 @@ def main():
     section(f"Merged to main but still in progress ({len(merged_open)}): close once its done-when holds", [f"{b['id']} {b.get('assignee') or ''}  {b['title'][:70]}" for b in merged_open])
     section(f"No lane ({len(no_lane)})", [f"{b['id']} P{b.get('priority')} {b['title'][:80]}" for b in no_lane])
     section(f"Several lanes ({len(multi)}): pick one", [f"{b['id']} {', '.join(ls)}  {b['title'][:60]}" for b, ls in multi])
-    section("A developer with several beads in progress" + (" and no branch yet" if branch else " (pass --repo to leave out beads in review)") + ": one at a time", [f"{d}: {', '.join(v)}" for d, v in report["devs_with_several_in_progress_without_branch"].items()])
+    section(f"A developer with more than {LIST_LIMIT} beads claimed" + (" and no branch yet" if branch else " (pass --repo to leave out beads in review)") + ": too long a list", [f"{d}: {', '.join(v)}" for d, v in report["devs_with_several_in_progress_without_branch"].items()])
     section("A developer across lanes", [f"{d}: {', '.join(v)}" for d, v in report["devs_across_lanes"].items()])
     section("A lane with several developers", [f"{l}: {', '.join(v)}" for l, v in report["lanes_with_several_devs"].items()])
     section(f"Branches nobody watches ({len(report['lost_branches'])}): pushed, not on main, not in mf's queue; finish or close each", [f"{x['pushed']} {x['branch']}  bead {x['bead'] or '-'} ({x['status']}) {x['assignee'] or ''}" for x in report["lost_branches"]])

@@ -75,6 +75,10 @@ class Flow(unittest.TestCase):
         go, why = audit.flow(["review"] * 3 + ["writing"], 0)
         self.assertFalse(go); self.assertIn("3 wait for review", why)
 
+    def test_work_sent_back_is_waiting_not_writing(self):
+        self.assertEqual(audit.stage(["sent back"]), "sent back")
+        self.assertFalse(audit.flow(["sent back"] * 3, 0)[0])
+
     def test_broken_branches_count_as_waiting(self):
         self.assertFalse(audit.flow(["fix CI", "fix CI", "review"], 0)[0])
 

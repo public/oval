@@ -25,9 +25,8 @@ one area of code.
   in the lane whose code it mostly changes, or two beads.
 - **One developer per lane at a time**, named after the lane (`dev-<lane>`, with a number only when
   wicket won't reuse the name). It works the lane's beads in priority order. A bead is
-  `in_progress` while the developer works on it or its branch waits in review or the merge queue;
-  the developer has one bead in hand without a branch at a time. The rest stay `open`:
-  in_progress is not a queue.
+  `in_progress` from when you give it to a developer, in a list of three to five, until it is merged. The developer
+  writes one at a time. The rest stay `open`: in_progress is not a queue for the whole lane.
 - **Close what merged.** A bead whose change is on main is closed once its done-when holds, not
   left in progress.
 - **A developer stays in its lane.** Work it finds elsewhere becomes a bead in that lane, not a
@@ -78,7 +77,7 @@ starts.
 whose bd reaches the project, reads the open beads, the branches on mf and main's history, and
 reports, per lane, open and in-progress counts, P0s and P1s and its developers, then
 everything that breaks the rules above: beads merged but still in progress, beads with no lane
-or several, developers with several beads in progress and no branch, or across lanes, lanes with several developers, branches nobody watches (pushed, not on main,
+or several, developers with too long a list, or across lanes, lanes with several developers, branches nobody watches (pushed, not on main,
 and gone from mf's queue: dropped, changes requested, or their developer ended), and lanes with
 P0/P1 work and no developer. Give each unwatched branch to its lane's developer to finish, or close
 its bead and say why; reopen a closed bead whose branch never merged. It changes nothing; `--json` gives the same for scripts.
@@ -127,8 +126,7 @@ stand. Fix what it reports:
 - **Merged but still in progress:** check its done-when, then close it, or say what's left.
 - **No lane:** give the bead the lane of the code it changes.
 - **Several lanes:** keep one; split the bead if it really spans two areas.
-- **Several in progress for one developer:** keep its current bead in progress, set the rest back
-  to `open` with the developer still as assignee only if it will do them next.
+- **Too long a list for one developer:** set what it won't reach soon back to `open`.
 - **A developer across lanes, or a lane with several developers:** move beads to the lane of their
   code; when one developer's lane ends, the next lane gets its own developer.
 - **Lanes named after a developer or a bug:** fold their beads into the code-area lanes and stop
