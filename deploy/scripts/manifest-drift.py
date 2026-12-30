@@ -9,7 +9,7 @@ import re
 import sqlite3
 import yaml
 
-O = str(pathlib.Path(__file__).resolve().parent.parent / 'manifests') + '/'
+O = str(pathlib.Path(__file__).resolve().parent.parent.parent / 'manifests') + '/'
 T=yaml.safe_load(open(O+'coordinator.yaml'))['manifest']; T=yaml.safe_dump(T,sort_keys=False,width=100000)
 R=open(O+'README.md').read()
 c=sqlite3.connect('file:/var/lib/wicket/ledger.db?mode=ro',uri=True)

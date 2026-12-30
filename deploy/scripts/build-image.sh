@@ -25,8 +25,8 @@ while [ $# -gt 0 ]; do
   esac
   shift
 done
-[ -n "$tag" ] || { echo "usage: scripts/build-image.sh [--mf FILE] [--ca FILE] TAG" >&2; exit 2; }
-[ -x "$here/images/agent/fp" ] || { echo "build-image: no images/agent/fp; run scripts/fetch-fp.sh first" >&2; exit 1; }
+[ -n "$tag" ] || { echo "usage: deploy/scripts/build-image.sh [--mf FILE] [--ca FILE] TAG" >&2; exit 2; }
+[ -x "$here/images/agent/fp" ] || { echo "build-image: no images/agent/fp; run deploy/scripts/fetch-fp.sh first" >&2; exit 1; }
 [ -n "$mf" ] && [ -f "$mf" ] || { echo "build-image: no mf binary (--mf FILE)" >&2; exit 1; }
 grep -q "BEGIN CERTIFICATE" "$ca" && ! grep -q "PRIVATE KEY" "$ca" || { echo "build-image: $ca isn't a PEM certificate" >&2; exit 1; }
 want=$(sed -n 's/^ARG MF_SHA256=//p' "$here/images/dev/Dockerfile")
@@ -34,7 +34,7 @@ echo "$want  $mf" | sha256sum -c --quiet || { echo "build-image: $mf isn't the m
 
 # The skills live at the top of the repository: the image's build context gets a copy (not in git).
 rm -rf "$here/images/agent/skills"
-cp -r "$here/skills" "$here/images/agent/skills"
+cp -r "$here/../skills" "$here/images/agent/skills"
 wicket image --dir "$here/images/agent" --tag "oval/agent:$tag"
 rm -rf "$here/images/agent/skills"
 

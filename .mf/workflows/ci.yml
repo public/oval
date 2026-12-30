@@ -6,6 +6,6 @@ jobs:
     timeout-minutes: 5
     steps:
       - name: Shell scripts parse
-        run: for f in images/agent/pi-wrapper scripts/*.sh; do [ -f "$f" ] && sh -n "$f"; done
+        run: for f in deploy/images/agent/pi-wrapper deploy/scripts/*.sh; do [ -f "$f" ] && sh -n "$f"; done
       - name: The skills stand alone
         run: sh skills/check

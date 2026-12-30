@@ -194,7 +194,7 @@ clones it with `GIT_LFS_SKIP_SMUDGE=1` and pulls only the folders it needs
 
 ## Do the running coordinators match?
 
-`sudo python3 scripts/manifest-drift.py` (on the control host; it only reads) renders the template with
+`sudo python3 deploy/scripts/manifest-drift.py` (on the control host; it only reads) renders the template with
 the values above and lists what each running coordinator has more (`+live`) or less (`-live`): only the
 exceptions written down here may be left. Run it after every `wicket manifest apply` on a coordinator.
 Lines beginning `child.` compare the developers' zone in the coordinator's task, which it was given when it
@@ -204,7 +204,7 @@ started: a later change there reaches it as a message, so those lines may stay u
 
 Before its coordinator starts:
 
-1. Its agents' access to the forge: `scripts/forge-access.sh PROJECT DEV_SECRET REVIEWER_SECRET`,
+1. Its agents' access to the forge: `deploy/scripts/forge-access.sh PROJECT DEV_SECRET REVIEWER_SECRET`,
    with the two secret names its values use. It makes a developer's and a reviewer's token, gives
    both read access to every repository, as every project's agents have, tests them and stores
    them in wicket's vault.
