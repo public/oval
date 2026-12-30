@@ -22,7 +22,7 @@ read the comments.
 
 ## Install or update
 
-    d=~/.local/share/oval/artifacts; mkdir -p $d && cp -r programs/artifacts/. manifests/artifacts.yaml $d/ && cd $d
+    d=~/.local/share/oval/artifacts; mkdir -p $d && cp -r deploy/programs/artifacts/. deploy/manifests/artifacts.yaml $d/ && cd $d
     sudo docker build --build-arg BASE=wicket/claude-code:<build> -t oval/artifacts:0.2.0 .
     echo you@example.com > program/admin-email     # only before the first start
     cp artifacts-wicket.service ~/.config/systemd/user/ && systemctl --user daemon-reload

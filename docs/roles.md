@@ -97,7 +97,7 @@ and the developer. Gaps 2, 3 and 7 below then belong to mf's design of that feat
 
 A skill alone doesn't restrict anything: a model can ignore it. Keep the two parts separate.
 
-- **Permissions in the zone.** One manifest per role: `manifests/coordinator.yaml`, plus a dev
+- **Permissions in the zone.** One manifest per role: `deploy/manifests/coordinator.yaml`, plus a dev
   zone and a reviewer zone the coordinator spawns with. The dev zone has no reviewer paths in its
   `own`, or none at all if the coordinator spawns reviewers. The reviewer's reaches only review,
   approve and merge-queue, and reads. Use a `--no-merge` token for developers, and a separate
@@ -111,7 +111,7 @@ A skill alone doesn't restrict anything: a model can ignore it. Keep the two par
 
 ## Open work
 
-To become beads once oval has a Beads database (see manifests/README.md):
+To become beads once oval has a Beads database (see deploy/manifests/README.md):
 
 - **pi's extensions come from the image, not wicket.** wicket writes pi extensions into every pi
   box at start (`claude-sdk.ts` for Claude models, a vendored `subagent/`), and pi refuses to start
