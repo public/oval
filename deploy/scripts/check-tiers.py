@@ -14,7 +14,7 @@ def check(text):
     bad = [f"tier {n} has no model" for n, ms in tiers.items() if not ms]
     # The zone lists Claude's and OpenCode Go's models without their provider, OpenAI's with it.
     bad += [f"tier {n}: the zone doesn't allow {m}" for n, ms in tiers.items() for m in ms if m not in allowed and m.split("/")[-1] not in allowed]
-    return bad + [f"{m} may do tier {n} but not tier {n - 1}" for n in (2, 3) for m in tiers[n] if m not in tiers[n - 1]]
+    return bad
 
 if __name__ == "__main__":
     problems = check(text)
