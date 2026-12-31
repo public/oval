@@ -13,6 +13,8 @@ How the agents work: one folder for each role or procedure, each with a `SKILL.m
 | `lanes` | the coordinator, to divide work between developers; `lane-audit` checks the result |
 | `developer` | a developer, from a bead to a merged branch |
 | `reviewer` | the reviewer of one branch |
+| `engineering-quality` | the developer and the reviewer: what a good change is, when a test earns its place, how to weigh `fp` |
+| `critical-review` | the same two: how to challenge a change and check whether a concern is real |
 | `ops` | the agent that does the forge and live checks others can't |
 | `artifacts` | anybody showing a page or pictures to a person |
 

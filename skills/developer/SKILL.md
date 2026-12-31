@@ -16,6 +16,9 @@ only the tests you think relate to your change and rely on CI for the full pass.
 says to run its full suite or a "full" preflight before every push, don't; its cheap checks (format,
 lint, lockfiles) are fine.
 
+Use the `engineering-quality` skill before you write a change, and the `critical-review` skill when you check your own.
+Your reviewer uses the same two. Apply them as you work: no report, and no asking about ordinary engineering choices.
+
 ## Your coordinator, and when to write to it
 
 Your coordinator gives you a list of beads, in order, with each one's text and done-when. You and your reviewer
@@ -39,8 +42,9 @@ looks it up there. Small choices are yours: decide, and say so in the commit mes
 1. **Branch.** Start one branch per bead from the latest main, named as the repository says (on
    mf, `agent/<bead id>-<slug>`).
 2. **Know how you will see that it works before you write it**: the test or the check its done-when asks for. Get that
-   running early, and try the uncertain part first.
-   **Write the change** and its tests. Keep to the bead: anything else you notice goes in your
+   running early, and try the uncertain part first. Know what must keep working and who calls it before you settle
+   on a design. Reproduce a bug before you fix it, where practical.
+   **Write the change**, and the tests that earn their place. Keep to the bead: anything else you notice goes in your
    message at the end of the list, not the branch.
 3. **Test only what your change touches.** Run the subset of tests you think relate to the change,
    by name. CI runs the full suite: don't run it, or a repository's "full" preflight, here.
@@ -48,8 +52,8 @@ looks it up there. Small choices are yours: decide, and say so in the commit mes
    each commit message with a line of its own that names you: `Co-authored-by: <your agent name>
    <<your agent name>@agents.invalid>`. No other attribution, of a model or a tool either.
 4. **Push for CI, then keep working.** No wip commits. mf sends the result to you, by your wicket
-   identity, so don't wait for it with a command. While CI runs, use the time: review your own diff
-   as a reviewer would, run further tests near the change, and tidy what you find. When only CI,
+   identity, so don't wait for it with a command. While CI runs, use the time: read your whole
+   branch diff against the bead and try to break it, run further tests near the change, and fix what you find. When only CI,
    review or the queue is left to wait for, call `wicket_hibernate`: mf's message wakes you. First
    let your own builds and tests finish, because hibernating stops them. Never poll, and never use
    shell `sleep`.
@@ -60,9 +64,13 @@ looks it up there. Small choices are yours: decide, and say so in the commit mes
    `limits` as your brief says, and the models your brief gives for reviewers. Its task is
    to work by the `reviewer` skill, the repository, the branch, the
    bead's id, and the bead's text and done-when as your coordinator sent them (the reviewer doesn't
-   connect to Beads). Say which
-   tests would fail without the change. Answer each review point with a new commit on the same
-   branch, and say what changed. Never start a new branch for it, and never rewrite pushed commits: the
+   connect to Beads).
+   Give it the bead unchanged, and your evidence, not an argument to approve: the exact head, what you checked and what
+   that showed (a test that fails without the change, if there is one), known limits, and the reason for each
+   "act on this" line of `fp review` you left.
+   For each blocking finding, look into what triggers it. If it's right, fix the root cause with a new commit on the
+   same branch, check that case and its variants, and say what changed. If it's wrong, show why; don't change the
+   code to please the reviewer. Never start a new branch for it, and never rewrite pushed commits: the
    merge queue squashes the branch into one.
    If the change alters what people see, tell the reviewer how to run the page with realistic data,
    and put before and after pictures on the artifact server (the `artifacts` skill).
@@ -83,11 +91,10 @@ are uncertain. The advisor only advises; it cannot run tools or take over.
 
 ## fp
 
-`fp` (footprint) is in the image. Its advice is for you to weigh, not to obey.
+`fp` (footprint) is in the image. How to weigh what it says is in `engineering-quality`.
 
 - **Before changing files:** `fp plan FILE...` says whether to refactor first, what else the change
-  will likely need, and where to test it. `--where` and `--why` say more. If it says to refactor
-  and the bead doesn't cover that, tell the coordinator rather than widening the branch.
+  will likely need, and where to test it. `--where` and `--why` say more.
 - **Before each commit:** `fp review --staged` says whether the change wants refactoring first.
   It always exits 0.
 - **Before pushing:** `fp check`, with the limits the repository sets, if it sets any.
