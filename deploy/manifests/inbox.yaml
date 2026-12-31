@@ -1,0 +1,22 @@
+# Plannotator Inbox as a wicket program: the coordinators' questions to the operator, and the answers back.
+# programs/inbox/README.md says how to install it: `source` is that folder's program/, copied beside this file.
+program:
+  name: inbox
+  command: [bash, ./start.sh]
+  source: program
+  image: "oval/inbox:0.29.64"
+  # What the web server at the edge adds for a person it has signed in.
+  secrets: [ { name: inbox-edge } ]
+placement:
+  node_selector: { publish: "true" }
+  anti_affinity: [ { zone: inbox, required: true } ]
+zone:
+  name: inbox
+  isolation: gvisor
+  images: ["oval/inbox:0.29.64"]
+  # It reaches nothing. `exec` is for the backup.
+  reach: []
+  exec: true
+  volumes:
+    - { name: inbox-data, path: /volumes/inbox, persist: node, keep: true }
+  limits: { memory: 2g, memory_reserve: 384m, cpus: 1, cpus_reserve: 0.1, timeout: 720h, pids: 512 }

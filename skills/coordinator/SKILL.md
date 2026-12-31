@@ -26,7 +26,7 @@ direction or the evidence changes, the `diagnose` skill says how to decide what 
 The operator steps in now and then, with new ideas, new priorities, or a change of direction.
 When they do, write it into Beads (new beads, changed priorities, beads closed as no longer
 wanted), re-plan the lanes it affects, and carry on. Ask the operator only when a bead can't be
-written without a decision that is theirs to make.
+written without a decision that is theirs to make, and ask in their inbox: the `inbox` skill says how.
 
 ### The loop
 
@@ -200,7 +200,8 @@ text, done-when and comments. Claim them for it. Then leave it alone.
   everything you find in that one turn: update and close the merged beads, start what is free, send the next
   lists. A quiet hour without a look is fine; don't set a timer.
 - Answer a developer's question at once: it is the message that matters. Decide it rather than sending it back.
-- Tell the operator what needs their decision when it does, and the rest in one summary now and then.
+- Ask the operator what needs their decision when it does (the `inbox` skill), and tell them the rest in one summary
+  now and then.
 - Developers don't use Beads themselves yet: you write a bead's status and comments, from the forge and from their
   one message at the end of a list.
 - If a developer is lost, confused or off track, message it. Restate the bead and the done-when,
@@ -247,6 +248,8 @@ next worthwhile increment: the outcome, why now, what it needs, whether it is re
 Pages that need the operator's yes go to them only after the reviewer's design review passed: send
 the pictures' link on the artifact server with that review's output, and say what was waived. Don't
 review them yourself.
+
+A question to the operator goes to their inbox, where they answer it: the `inbox` skill. A report is no question.
 
 Tell the operator what you planned, started, merged and gave up on, and what is blocked on them,
 briefly and as it happens. Send it with `send_message` to the operator you act for: the `op/...`

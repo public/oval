@@ -16,6 +16,7 @@ How the agents work: one folder for each role or procedure, each with a `SKILL.m
 | `engineering-quality` | the developer and the reviewer: what a good change is, when a test earns its place, how to weigh `fp` |
 | `critical-review` | the same two: how to challenge a change and check whether a concern is real |
 | `ops` | the agent that does the forge and live checks others can't |
+| `inbox` | the coordinator and the portfolio manager: how to ask the operator something |
 | `artifacts` | anybody showing a page or pictures to a person |
 
 **This folder stands alone, so that it can become a repository of its own.** Nothing in it names a machine, an address,

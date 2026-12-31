@@ -9,5 +9,7 @@ jobs:
         run: for f in deploy/images/agent/pi-wrapper deploy/scripts/*.sh; do [ -f "$f" ] && sh -n "$f"; done
       - name: The skills stand alone
         run: sh skills/check
+      - name: Who gets into the inbox
+        run: node --test deploy/programs/inbox/test.mjs
       - name: Tiers name only models the zone allows
         run: python3 deploy/scripts/check-tiers.py

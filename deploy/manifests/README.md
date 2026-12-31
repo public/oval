@@ -6,6 +6,7 @@
 | `portfolio-manager.yaml` | the portfolio manager, one for the installation |
 | `ops.yaml` | the ops agent, one for the installation; not running yet |
 | `artifacts.yaml` | the artifact server; installed as [programs/artifacts](../programs/artifacts/README.md) says |
+| `inbox.yaml` | the operator's inbox; installed as [programs/inbox](../programs/inbox/README.md) says |
 
 ## Models and keys
 

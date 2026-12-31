@@ -1,0 +1,17 @@
+# Plannotator Inbox on home1, over the tunnel (127.0.0.1:20005 -> home1 20005).
+# People: signed in by Pocket ID (gated), then marked with the edge key, which the inbox asks for.
+# Agents: /agent/call, where the inbox checks the identity wicket signs itself.
+inbox.w.prol.etari.at {
+	encode zstd gzip
+	handle /agent/call {
+		request_header -X-Inbox-Edge
+		reverse_proxy 127.0.0.1:20005
+	}
+	handle {
+		import gated
+		request_header X-Inbox-Edge "{file./etc/caddy/inbox-edge}"
+		reverse_proxy 127.0.0.1:20005 {
+			flush_interval -1
+		}
+	}
+}

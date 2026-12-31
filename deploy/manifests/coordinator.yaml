@@ -206,6 +206,8 @@ manifest:
       - spiffe://wicket.claude-box/t/t0/z/ma-coordinator/a/ma-coordinator
       - spiffe://wicket.claude-box/t/t0/z/pen-coordinator/a/pen-coordinator
       - spiffe://wicket.claude-box/t/t0/z/portfolio-manager/a/portfolio-manager
+      # The operator's answers to its questions (programs/inbox).
+      - spiffe://wicket.claude-box/t/t0/z/inbox/a/inbox
     isolation: gvisor
     images: ["${image}"]
     # It starts developer and reviewer boxes within its zone, and never decides a request for
@@ -238,7 +240,11 @@ manifest:
       - { host: artifacts.w.prol.etari.at, methods: [GET], paths: ["/api/v1/artifacts", "/api/v1/artifacts/**"] }
       - { host: artifacts.w.prol.etari.at, methods: [POST], paths: ["/api/v1/uploads", "/api/v1/uploads/*/commit", "/api/v1/artifacts/*/versions/*/comments", "/api/v1/artifacts/*/comments/*/replies"] }
       - { host: artifacts.w.prol.etari.at, methods: [PUT], paths: ["/api/v1/uploads/*/files/*"] }
+      # Questions to the operator (programs/inbox): the coordinator's own; its developers' zone leaves it out.
+      - { host: inbox.w.prol.etari.at, methods: [POST], paths: ["/agent/call"] }
     inject:
+      # The inbox knows the agent by the identity wicket signs (caller); the secret is only what `inject` wants beside it.
+      - { host: inbox.w.prol.etari.at, header: Authorization, format: "Bearer {secret}", secret: inbox-agents, caller: true, paths: ["/agent/call"] }
       # The developers' identity: git, and every API path but the reviewer's below.
       - host: home1.local
         header: Authorization
@@ -292,6 +298,7 @@ manifest:
         - { host: artifacts.w.prol.etari.at, methods: [GET], paths: ["/api/v1/artifacts", "/api/v1/artifacts/**"] }
         - { host: artifacts.w.prol.etari.at, methods: [POST], paths: ["/api/v1/uploads", "/api/v1/uploads/*/commit", "/api/v1/artifacts/*/versions/*/comments", "/api/v1/artifacts/*/comments/*/replies"] }
         - { host: artifacts.w.prol.etari.at, methods: [PUT], paths: ["/api/v1/uploads/*/files/*"] }
+        - { host: inbox.w.prol.etari.at, methods: [POST], paths: ["/agent/call"] }
       limits: { memory: 4g, cpus: 4 }   # the coordinator box itself, 4 GB
     # The zone is the ceiling for its developers; each developer reserves 2g (so
     # placement spreads them) and is limited to 8g/8 CPUs (so one build can't starve a node). Reviewers

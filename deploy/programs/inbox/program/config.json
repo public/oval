@@ -1,0 +1,15 @@
+{
+  "origin": "https://inbox.w.prol.etari.at",
+  "port": 8787,
+  "wakePort": 8788,
+  "issuer": "P5jlinKpTqDp3Nnwci-NRhHBsdmJixgCYtNtdrQPnGM",
+  "agents": {
+    "spiffe://wicket.claude-box/t/t0/z/wicket-coordinator/a/wicket-coordinator": "wicket",
+    "spiffe://wicket.claude-box/t/t0/z/microforge-coordinator/a/microforge-coordinator-3": "microforge",
+    "spiffe://wicket.claude-box/t/t0/z/footprint-coordinator/a/footprint-coordinator": "footprint",
+    "spiffe://wicket.claude-box/t/t0/z/ma-coordinator/a/ma-coordinator": "ma",
+    "spiffe://wicket.claude-box/t/t0/z/ducat-coordinator/a/ducat-coordinator": "ducat",
+    "spiffe://wicket.claude-box/t/t0/z/pen-coordinator/a/pen-coordinator": "pen",
+    "spiffe://wicket.claude-box/t/t0/z/portfolio-manager/a/portfolio-manager": "portfolio manager"
+  }
+}

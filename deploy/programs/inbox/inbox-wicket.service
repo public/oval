@@ -1,0 +1,12 @@
+# The inbox in wicket, kept running (as artifacts-wicket does): programs/inbox in oval, copied to ~/.local/share/oval/inbox.
+[Unit]
+Description=Plannotator Inbox in a wicket box (wicket run inbox.yaml)
+After=network-online.target
+[Service]
+WorkingDirectory=%h/.local/share/oval/inbox
+ExecStart=/usr/bin/sg wicket-operators -c "exec wicket run inbox.yaml"
+Restart=always
+RestartSec=15
+TimeoutStopSec=90
+[Install]
+WantedBy=default.target

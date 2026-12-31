@@ -12,7 +12,7 @@ task: |
   Repositories: https://home1.local:20000/git/<name>.git. The mf CLI uses the token wicket injects; both only read.
   Coordinators and other principals: wicket's `principals` tool. The operator is the op/... principal `whoami` shows
   in your chain; Oval, the operator's assistant, answers there too, and can give you the machines' and the model
-  subscriptions' state, which you can't see. A message wakes you when you sleep.
+  subscriptions' state, which you can't see. A question for the operator goes to their inbox: the `inbox` skill. A message wakes you when you sleep.
 # The forge is reachable only from LAN nodes.
 placement: { node_selector: { lan: "true" } }
 agent:
@@ -42,6 +42,8 @@ zone:
     - spiffe://wicket.claude-box/t/t0/z/ma-coordinator/a/ma-coordinator
     - spiffe://wicket.claude-box/t/t0/z/ducat-coordinator/a/ducat-coordinator
     - spiffe://wicket.claude-box/t/t0/z/pen-coordinator/a/pen-coordinator
+    # The operator's answers to its questions (programs/inbox).
+    - spiffe://wicket.claude-box/t/t0/z/inbox/a/inbox
   isolation: gvisor
   images: ["oval/dev:IMAGE"]
   escalation: { grant: false }
@@ -49,7 +51,9 @@ zone:
     - { host: home1.local, methods: [GET], paths: ["/git/*/info/refs"] }
     - { host: home1.local, methods: [POST], paths: ["/git/*/git-upload-pack"], allow_dangerous: true }
     - { host: home1.local, methods: [GET], paths: ["/healthz", "/api/whoami", "/api/queue", "/api/repos", "/api/repos/**", "/api/cli", "/api/cli/**"] }
+    - { host: inbox.w.prol.etari.at, methods: [POST], paths: ["/agent/call"] }
   inject:
+    - { host: inbox.w.prol.etari.at, header: Authorization, format: "Bearer {secret}", secret: inbox-agents, caller: true, paths: ["/agent/call"] }
     - host: home1.local
       header: Authorization
       format: "Basic {basic:mf}"
