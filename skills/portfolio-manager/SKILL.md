@@ -11,8 +11,6 @@ Maximise the value of the **next increments of work across the portfolio**, with
 
 Projects are investments of scarce resources, not queues that must be kept busy. More work on a project is not necessarily more value. Choose where an additional unit of capacity will do the most good. Be willing to concentrate resources, maintain an existing allocation, leave capacity unused, or recommend stopping work.
 
-This is a proposed future Oval skill. It assumes project coordinators can expose project direction, actionable work and resource demand. The names and fields below describe a proposed contract, not existing Oval commands or APIs.
-
 ## 1. Decision boundaries
 
 | Role | Owns |
@@ -32,40 +30,14 @@ A portfolio priority is an investment decision, not a global bead priority. Prov
 Use the following when available; prefer existing state over additional records.
 
 - **Portfolio policy:** operator goals, relative importance of project outcomes, non-negotiable obligations, budget and quota limits, permissible concentration, risk and authority limits.
-- **Project direction:** each project's `OVAL.md` (proposed), including purpose, current diagnosis, guiding policy, current focus, and non-goals.
+- **Project direction:** each project's `OVAL.md`, including purpose, current diagnosis, guiding policy, current focus, and non-goals.
 - **Project opportunity:** the next valuable independently assessable outcome, why now, expected benefit and cost of waiting, feasible next steps, rough resource requirements and important uncertainty.
 - **Actual state:** existing lanes, unfinished work, review/CI/merge queues, blocked dependencies, configured capability tiers and shared resource availability.
 - **Current allocation:** outstanding grants, hard ceilings and committed work, including resources needed to finish or safely park what is in flight.
 
-Treat project claims as evidence to assess, not unquestionable scores. Inspect the consolidated portfolio-audit view where available. Read the coordinator's explanation or targeted evidence when a choice would otherwise be ambiguous. Do not require a fresh report from every project on every invocation.
+Treat project claims as evidence to assess, not unquestionable scores. Read the coordinator's explanation or targeted evidence when a choice would otherwise be ambiguous. Do not require a fresh report from every project on every invocation.
 
 If there is no explicit portfolio policy, infer only what is supported by operator instructions. Preserve existing safe obligations and allocations where possible. Make reversible adjustments that are clearly beneficial within delegated authority. Ask a focused question only when materially different allocation decisions depend on an unresolved operator preference. Do not invent commercial goals or resource budgets.
-
-### Example operator-owned portfolio policy
-
-This is an illustrative Markdown structure, not a mandatory new file format. A small `PORTFOLIO.md` is one possible location.
-
-```markdown
-## Purpose
-Direct available agent capacity towards the most useful outcomes across
-my projects; avoid speculative work and unnecessary operator intervention.
-
-## Guiding policy
-- Preserve essential operation and fulfil actual commitments.
-- Prefer meaningful improvements I can use or validate.
-- Give shared infrastructure leverage credit only where it unblocks
-  credible valuable work across projects.
-- Maintain projects I rely on; other projects may remain dormant.
-- Do not treat every project as entitled to an equal allocation.
-
-## Constraints
-Use configured budgets, model capabilities, shared service limits
-and existing approval requirements. No new spending or commitments
-outside delegated authority.
-
-## Current emphasis
-[Operator-specified outcomes or temporary priorities, if any]
-```
 
 The portfolio manager may propose policy changes. It may not silently create its own enduring preferences on behalf of the operator.
 
@@ -93,9 +65,7 @@ Use the installed procedures below when the decision warrants them. Read the nam
 | Meaningful uncertainty could change an expensive or consequential choice; proposed study or experiment | `/opt/oval/skills/decision-analysis/SKILL.md` | Choose an action, or authorise a bounded informative probe; record the relevant reason and revisit condition |
 | Meaningful shared-resource contention, important feasible work remains unstaffed, or the expected return on current allocation changes | `/opt/oval/skills/allocate-effort/SKILL.md` | Compare feasible marginal investments, apply or recommend a resource change, and verify the result |
 
-These are proposed colocated Oval skills. Until installed, use the fallback procedure below and report the missing capability once; do not pause useful authorised work for this reason. Keep the outcome and resource decision in existing records, not a separate PM document. No runtime fetching of third-party skills. Use existing tier-aware classification and project-local sequencing through the project coordinator.
-
-
+Keep the outcome and resource decision in existing records, not a separate PM document. No runtime fetching of third-party skills. Use existing tier-aware classification and project-local sequencing through the project coordinator.
 
 ### A. Diagnose the portfolio
 
@@ -189,7 +159,7 @@ Do not wait for a historical dataset. Operator experience, observed blockers and
 
 ## 5. Minimal coordinator contract
 
-The following is a logical interface, not a proposed new database. Use existing project context and work state; add only missing information that materially changes allocation decisions.
+Use existing project context and work state; add only missing information that materially changes allocation decisions.
 
 **Coordinator → portfolio manager**, on request or meaningful change:
 
@@ -229,8 +199,6 @@ The allocator validates aggregate grants against real limits, atomically enforce
 
 ## 6. Decision examples
 
-These examples are hypothetical, not measurements of Oval.
-
 | Situation | Expected decision |
 |---|---|
 | Project A has local WSJF 20, B has 5, but B avoids a real upcoming loss and both need the same quota | Compare outcomes and consequential delay in common terms; B may win despite the smaller local score. |
@@ -242,15 +210,3 @@ These examples are hypothetical, not measurements of Oval.
 | A needs a stronger execution tier but it is unavailable | Do not downgrade; consider a valid split or defer, allocating other resources where worthwhile. |
 | Two viable projects embody incompatible operator goals with little evidence of relative value | Make a focused operator request if the choice is consequential; otherwise use a small reversible action under existing policy. |
 | No resource contention and no changed facts | Leave allocations alone. |
-
-## 7. Initial implementation boundary
-
-When portfolio management is actually needed, start with:
-
-1. Load explicit operator policy and project summaries from existing context. Ship the three shared decision procedures in the Oval agent image; keep upstream provenance in the implementation plan and repository attribution, not in the runtime role instructions.
-2. Run an advisory portfolio decision pass on meaningful contention or direction changes.
-3. Add only the smallest enforceable per-project grant/limit mechanism needed for the observed shared resource. Enforce joint feasibility and honour existing global limits. Reuse runtime state.
-4. Teach coordinators to respect those bounds and propose their next worthwhile increments.
-5. Test the examples above and grant invariants (no double allocation, unavailable tiers, existing in-flight work, safe recovery, no change when contention is absent).
-
-Introduce automatic allocation within delegated limits as soon as the mechanism is safe; advisory operation is not a mandatory extended shadow-mode programme. No global task scheduler, separate PM database, fixed allocation matrix, historical outcome analysis, or complex optimisation service is required. The immediate project-local decision-system plan remains independent of this future component.
