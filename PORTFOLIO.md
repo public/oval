@@ -30,7 +30,7 @@ machines and the subscriptions carry.
 | Tier | Projects |
 |---|---|
 | P1 | wicket, microforge |
-| P2 | oval |
+| P2 | oval, footprint |
 | P3 | pen, ma |
 | P4 | ducat |
 
