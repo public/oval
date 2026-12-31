@@ -18,7 +18,7 @@ agent:
   harness: acp
   acp: { command: [pi-acp], profile: pi-acp }
   # As the coordinators.
-  models: [openai/gpt-6.2-sol, anthropic/claude-opus-5-6]
+  models: [anthropic/claude-opus-5-6, openai/gpt-6.2-sol]
   effort: medium
   model_settings:
     openai/gpt-6.3-astra: { context_window: 272000 }

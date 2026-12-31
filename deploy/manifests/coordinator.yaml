@@ -174,7 +174,7 @@ manifest:
     harness: acp
     acp: { command: [pi-acp], profile: pi-acp }
     # In this order: wicket moves the session to the next one while the first is at its usage limit, and back.
-    models: [openai/gpt-6.2-sol, anthropic/claude-opus-5-6, opencode-go/kimi-k3.1-pro]
+    models: [anthropic/claude-opus-5-6, openai/gpt-6.2-sol, opencode-go/kimi-k3.1-pro]
     effort: medium
     # The window of a model wicket doesn't know by itself; its children take it over from here.
     model_settings:
