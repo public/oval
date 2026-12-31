@@ -20,21 +20,23 @@ Use configured budgets, model capabilities, shared service limits
 and existing approval requirements. No new spending or commitments
 outside delegated authority.
 
-Developers awake at once, reviewers not counted for ma and ducat:
-
-| Project | Developers | Note |
-|---|---|---|
-| wicket | 4 | 5 while the GPU work lasts |
-| microforge | 3 | |
-| footprint | 3 | |
-| ma | 1 | and a reviewer |
-| ducat | 1 | and a reviewer |
-| pen | 0 | sleeps until boxes can have a GPU |
+How many developers each project runs is delegated to the portfolio manager and the coordinators, within what the
+machines and the subscriptions carry.
 
 - Models come from the subscriptions the manifests name. No key that is billed for each call.
+
+## Tiers
+
+| Tier | Projects |
+|---|---|
+| P1 | wicket, microforge |
+| P2 | oval |
+| P3 | pen, ma |
+| P4 | ducat |
 
 ## Current emphasis
 
 - wicket: a first public version, 0.1.0, for Linux.
 - microforge: it starts reviewers by itself, so that coordinators spend fewer turns.
 - wicket: boxes that can use a GPU, which pen waits for.
+- ma and ducat are paused. pen sleeps until boxes can have a GPU.
