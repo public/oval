@@ -5,6 +5,9 @@
   inbox reply MESSAGE_ID FILE [--replaces MESSAGE_ID]... [--file PATH]...
   inbox threads                       your threads; "unread" where they wrote something you haven't read
   inbox read THREAD_ID
+  inbox rule MESSAGE_ID TEXT          save the rule they asked for with "Don't ask again"; MESSAGE_ID as their answer names it
+  inbox steps THREAD_ID STATE:TEXT... the whole checklist of a plan they started, each step as it stands now:
+                                      todo, doing, done, waiting (for them) or dropped, as in "done:Move the keys"
 
 FILE is markdown, - for standard input. How to write a question is in the `inbox` skill. An answer comes to
 you as a wicket message and wakes you: never wait or poll for it. No key is needed: wicket says who you
@@ -42,11 +45,17 @@ def main():
         c.add_argument("--replaces", action="append"); c.add_argument("--file", action="append")
     s.add_parser("threads")
     s.add_parser("read").add_argument("thread")
+    c = s.add_parser("rule"); c.add_argument("message"); c.add_argument("text")
+    c = s.add_parser("steps"); c.add_argument("thread"); c.add_argument("step", nargs="+")
     a = p.parse_args()
     if a.what == "threads":
         return call("read_thread", {})
     if a.what == "read":
         return call("read_thread", {"thread_id": a.thread})
+    if a.what == "rule":
+        return call("add_rule", {"rule": a.text, "reply_to": a.message})
+    if a.what == "steps":
+        return call("steps", {"thread_id": a.thread, "steps": [dict(zip(("status", "step"), t.split(":", 1))) for t in a.step]})
     send = {"body": sys.stdin.read() if a.body == "-" else open(a.body, encoding="utf8").read()}
     if a.what == "reply":
         send["reply_to"] = a.message

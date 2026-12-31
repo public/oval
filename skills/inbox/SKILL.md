@@ -14,6 +14,8 @@ needs no key.
     inbox read THREAD                           one thread, with the ids of its messages
     inbox reply MESSAGE FILE                    in the same thread
     inbox reply MESSAGE FILE --replaces ID      and take back a question that no longer matters
+    inbox rule MESSAGE "TEXT"                   save a rule they asked for
+    inbox steps THREAD done:… doing:… todo:…    how far a plan is that they started
 
 The answer comes to you as a message and wakes you. Don't wait or ask again: go on with other work, or sleep.
 
@@ -52,5 +54,34 @@ each choice.
 
 `:::action` is for what only they can do outside, such as signing in somewhere: the order in the first line, then why,
 with each command in a code block.
+
+## Pictures, documents and plans
+
+**Pictures as choices.** Give the files with `--file` and name them in the question by file name alone:
+
+    Shows: ![Today](today.png)
+
+    - [ ] A · Wide — ![Wide](wide.png) nothing wraps
+    - [ ] B · Narrow — ![Narrow](narrow.png) easier to read
+
+**A document or a page to read** (`--file draft.md`, a picture, one HTML file): they mark the exact words or place, and
+you get each comment with what it is about. Say in the message what you want from them.
+
+**A plan**, when they asked to see one before anything is built, or it is large and hard to undo. They press Start, or
+say what to change. No plans for ordinary work.
+
+    :::plan
+    Split the settings page into three pages
+    Goal: each page fits on a phone
+    Not doing: new settings
+    1. Move the model keys to a page of their own
+    2. Keep the old addresses working
+    :::
+
+**"Don't ask again."** When an answer says so, save one short rule that covers questions like it, as
+`inbox rule MESSAGE "TEXT"`; the message's id is the `reply_to` the answer gives. Their rules come with every answer you get: follow them.
+
+**Here or the artifact server?** What needs their answer goes here, pictures included. Full sets for a reviewer, older
+versions and pages to find again stay on the artifact server; a comment there doesn't wake you.
 
 What needs a passkey (a grant, a deploy, a merge) isn't asked here: it is in wicket's or the forge's own list.
