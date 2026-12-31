@@ -1,14 +1,17 @@
-# Project direction: oval
+# Working on oval
 
-What is worth doing here, and how to trade it off. How agents work with a repository is in its `AGENTS.md`; the work
-itself is in Beads.
+[README.md](README.md) says what is where. The work itself is in Beads.
 
-## Purpose and outcomes (the operator's)
+## Project direction
+
+What is worth doing here, and how to trade it off.
+
+### Purpose and outcomes (the operator's)
 
 Useful, independently verified changes in every project, with less unnecessary work and fewer interventions by the
 operator, at an acceptable cost and quality.
 
-## Policy and limits (the operator's)
+### Policy and limits (the operator's)
 
 - Prefer changes that remove recurring friction or improve the agents' own judgement.
 - Routine, reversible decisions are the coordinators'. Independent review stays.

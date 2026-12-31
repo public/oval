@@ -30,7 +30,7 @@ A portfolio priority is an investment decision, not a global bead priority. Prov
 Use the following when available; prefer existing state over additional records.
 
 - **Portfolio policy:** operator goals, relative importance of project outcomes, non-negotiable obligations, budget and quota limits, permissible concentration, risk and authority limits.
-- **Project direction:** each project's `OVAL.md`, including purpose, current diagnosis, guiding policy, current focus, and non-goals.
+- **Project direction:** the "Project direction" section in each project's `AGENTS.md`, including purpose, current diagnosis, guiding policy, current focus, and non-goals.
 - **Project opportunity:** the next valuable independently assessable outcome, why now, expected benefit and cost of waiting, feasible next steps, rough resource requirements and important uncertainty.
 - **Actual state:** existing lanes, unfinished work, review/CI/merge queues, blocked dependencies, configured capability tiers and shared resource availability.
 - **Current allocation:** outstanding grants, hard ceilings and committed work, including resources needed to finish or safely park what is in flight.
