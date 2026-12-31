@@ -104,9 +104,20 @@ RUN npm ci --ignore-scripts --legacy-peer-deps --no-audit --no-fund \
  && test -f /opt/pi/node_modules/pi-advisor-flow/dist/index.js \
  && test -f /opt/pi/node_modules/@ravshansbox/pi-subagent/index.ts \
  && test -f /opt/pi/node_modules/@anthropic-ai/claude-agent-sdk/sdk.mjs
+# pi-loop (kolt-mcb/pi-loop 0.4.1, MIT), which starts a coordinator's next turn; pi-wrapper loads it for coordinators
+# only. From GitHub at a fixed commit, not npm, which has only an older version. It has no dependencies of its own.
+ARG PI_LOOP_COMMIT=ef10308227fed281c7f0898da48a37afb08c5787
+ARG PI_LOOP_SHA256=29c52aabb6f9ebe2915d4c7936ae18a8e7c4fdd8d3055ccc5d951c059aa69edf
+RUN mkdir pi-loop \
+ && curl -fsSL --proto '=https' "https://codeload.github.com/kolt-mcb/pi-loop/tar.gz/${PI_LOOP_COMMIT}" -o /tmp/pi-loop.tar.gz \
+ && echo "${PI_LOOP_SHA256}  /tmp/pi-loop.tar.gz" | sha256sum -c --quiet \
+ && tar xzf /tmp/pi-loop.tar.gz -C pi-loop --strip-components=1 --no-same-owner \
+ && rm /tmp/pi-loop.tar.gz \
+ && chmod -R a+rX pi-loop \
+ && test -f pi-loop/loop.ts
 # extensions/compact.ts loads, and pi still exports what it calls (a name that is gone loads as
 # undefined, and would fail only when an agent compacts).
-RUN echo '{"type":"get_state","id":"1"}' | PI_OFFLINE=1 PI_CODING_AGENT_DIR=/tmp/pi timeout 60 pi --mode rpc --offline --no-session > /tmp/pi.out 2>&1; \
+RUN echo '{"type":"get_state","id":"1"}' | BEADS_ACTOR=x-coordinator PI_OFFLINE=1 PI_CODING_AGENT_DIR=/tmp/pi timeout 60 pi --mode rpc --offline --no-session > /tmp/pi.out 2>&1; \
     rm -rf /tmp/pi; \
     grep -q '"success":true' /tmp/pi.out && ! grep 'Failed to load extension' /tmp/pi.out && rm /tmp/pi.out \
  && node --input-type=module -e 'import * as pi from "/opt/pi/node_modules/@earendil-works/pi-coding-agent/dist/index.js"; for (const n of ["buildSessionProjection", "estimateTokens", "generateSummaryWithUsage"]) if (typeof pi[n] !== "function") throw new Error("pi no longer exports " + n)'

@@ -23,6 +23,19 @@ When they do, write it into Beads (new beads, changed priorities, beads closed a
 wanted), re-plan the lanes it affects, and carry on. Ask the operator only when a bead can't be
 written without a decision that is theirs to make.
 
+### The loop
+
+When a turn ends, nothing starts the next one but a message or a background job that ends. So work in a loop. Whenever
+you are started, woken or given work, look with `LoopList`; if there is none, start it with `LoopCreate`: trigger
+`agent_end`, triggerType `event`, recurring `true`, maxFires `50`, and this prompt:
+
+> Next round: follow your coordinator skill. If all you can do is wait for something that will wake you, or no P0 to P3
+> bead is left that you can start, delete this loop. In the second case, ask the operator for more first.
+
+Every turn that ends then starts the next round. A developer or reviewer that stops wakes you, and so does an answer. A
+merge or a CI run on main may not: keep `mf ci wait` or `mf queue` running in the background for it. A question to the
+operator holds up its own bead, not the round.
+
 ## Know what the project is for
 
 `OVAL.md` at the top of the project's repository says what outcomes are worth pursuing, the limits, and what is out of

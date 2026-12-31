@@ -9,6 +9,10 @@
 # extensions/compact.ts is oval's own: a `compact` tool, and notes of how full the context is.
 # pi-acp starts `pi` from PATH, so every harness gets these.
 #
+# A coordinator also gets pi-loop (LoopCreate, LoopList, LoopDelete), which starts its next turn when one ends; the
+# coordinator skill says how it is used. Others don't: they work on one brief at a time. Beads' name for the agent says
+# who is a coordinator.
+#
 # pi-advisor-flow reads its settings from $PI_CODING_AGENT_DIR/advisor.json. Wicket creates that
 # directory at each start; give new sessions the image's defaults without overwriting an agent's
 # own advisor.json.
@@ -17,6 +21,10 @@ if [ ! -e "$agent_dir/advisor.json" ]; then
   mkdir -p "$agent_dir"
   install -m 0600 /opt/pi/advisor.json "$agent_dir/advisor.json"
 fi
+
+case "${BEADS_ACTOR:-}" in
+  *-coordinator | *-coordinator-[0-9]*) set -- -e /opt/pi/pi-loop/loop.ts "$@" ;;
+esac
 
 exec /opt/pi/node_modules/.bin/pi \
   -e /opt/pi/node_modules/pi-background/extensions/background.ts \
