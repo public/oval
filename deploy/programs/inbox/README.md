@@ -32,9 +32,17 @@ Plannotator's Inbox is made for one computer: it listens on loopback and has no 
     cp inbox-wicket.service inbox-backup.* ~/.config/systemd/user/ && systemctl --user daemon-reload
     systemctl --user enable --now inbox-wicket inbox-backup.timer   # restart inbox-wicket after an update
 
-Before the first start: the vault secrets `inbox-edge` (random; the same value in `/etc/caddy/inbox-edge` at the edge)
+Before the first start: the vault secrets `inbox-edge` (random; the same value at the edge in
+`/etc/caddy/secrets/inbox-edge`, root and caddy only, as the line `header_up X-Inbox-Edge "<value>"`)
 and `inbox-agents` (random, bound to `inbox.w.prol.etari.at`; wicket's `inject` wants a secret beside `caller`, and
-nothing reads it). The first start asks for the public name `inbox`: approve it in the console. A new release: the
+nothing reads it). The first start asks for the public name `inbox`: approve it in the console. The approval lasts 30 days:
+`sudo wicket names renew <id>` before it ends. wicket gives it a host port (20006 on home1), which the edge reaches through
+the reverse tunnel (`127.0.0.1:20005` there; it needs a `permitlisten` for the tunnel's user first).
+
+At the edge **restart** Caddy after a change, don't reload it: its version 2.6.2 crashes on a reload while streams are
+open (31 Dec 2026). `caddy validate` first.
+
+ A new release: the
 version and digest in `Dockerfile`, the tag in the manifest, after a backup.
 
 ## Agents
