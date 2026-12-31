@@ -20,11 +20,12 @@ agent:
   harness: acp
   acp: { command: [pi-acp], profile: pi-acp }
   # As the coordinators.
-  models: [anthropic/claude-opus-5-6, openai/gpt-6.2-sol]
+  models: [anthropic/claude-opus-5-6, openai/gpt-6.2-sol, vercel/deepseek/deepseek-v4.1-flash]
   effort: medium
   model_settings:
     openai/gpt-6.3-astra: { context_window: 272000 }
     openai/gpt-6.2-sol: { context_window: 272000 }
+    vercel/deepseek/deepseek-v4.1-flash: { context_window: 1048576 }
   image: "oval/dev:IMAGE"
   max_children: 0
   env:
@@ -61,9 +62,12 @@ zone:
       caller: true
       paths: ["/git/**", "/healthz", "/api/whoami", "/api/queue", "/api/repos", "/api/repos/**", "/api/cli", "/api/cli/**"]
   llm:
-    routes: [{ name: claude }, { name: openai }]
+    routes:
+      - { name: claude }
+      - { name: openai }
+      - { name: vercel, provider: vercel, upstream: "https://ai-gateway.vercel.sh/v1", secret: vercel-token-pass }
     # Astra is for the advisor.
-    models: [claude-opus-5-6, openai/gpt-6.3-astra, openai/gpt-6.2-sol]
+    models: [claude-opus-5-6, openai/gpt-6.3-astra, openai/gpt-6.2-sol, vercel/deepseek/deepseek-v4.1-flash]
     keys:
       anthropic: [claude-second]
       openai: [chatgpt]

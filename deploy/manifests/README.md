@@ -13,7 +13,7 @@
 They are set in the manifests only (`agent.models`, `zone.llm.models`, `zone.llm.keys`), the same for
 every project:
 
-- Coordinators and the portfolio manager: Opus, then GPT-6.2 Sol.
+- Coordinators and the portfolio manager: Opus, then GPT-6.2 Sol, and DeepSeek on Vercel's Token Pass when both are used up.
 - The advisor every agent can ask: GPT-6.3 Astra, then Opus.
 - Developers, by the bead's tier (`tier:1` to `tier:3`, from the classify skill), in this order
   (`deploy/scripts/check-tiers.py` checks in CI that the zone allows them):
