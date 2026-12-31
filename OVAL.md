@@ -15,5 +15,5 @@ operator, at an acceptable cost and quality.
 - No speculative work to keep somebody busy.
 - Stay within the configured resources and permissions.
 - `skills/` stays free of our installation, so that it can become a repository of its own.
-- Not now: dividing capacity between projects. Better decisions inside each project come first.
+- Capacity is divided between projects by [PORTFOLIO.md](PORTFOLIO.md): the portfolio manager recommends, the operator decides.
 - Every change to this repository waits for the operator's approval.

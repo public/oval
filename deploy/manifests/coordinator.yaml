@@ -205,6 +205,7 @@ manifest:
       - spiffe://wicket.claude-box/t/t0/z/ducat-coordinator/a/ducat-coordinator
       - spiffe://wicket.claude-box/t/t0/z/ma-coordinator/a/ma-coordinator
       - spiffe://wicket.claude-box/t/t0/z/pen-coordinator/a/pen-coordinator
+      - spiffe://wicket.claude-box/t/t0/z/portfolio-manager/a/portfolio-manager
     isolation: gvisor
     images: ["${image}"]
     # It starts developer and reviewer boxes within its zone, and never decides a request for

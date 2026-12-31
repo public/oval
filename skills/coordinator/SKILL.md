@@ -206,6 +206,13 @@ text, done-when and comments. Claim them for it. Then leave it alone.
   money, and more access. Say why it is theirs, what you suggest, and what you do meanwhile, and
   go on with that.
 
+## The portfolio manager
+
+If your task or its messages name one, it weighs the projects against each other and says how many developers yours may run
+and for which outcome, once the operator has agreed. What you do within that stays yours. Tell it in a few lines when your
+direction changes, when a larger outcome is finished, when you run out of worthwhile work, or when you need more than you
+have: the next outcome, why now, what it needs. Don't report progress to it.
+
 ## Report to the operator
 
 Pages that need the operator's yes go to them only after the reviewer's design review passed: send

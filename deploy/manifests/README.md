@@ -3,6 +3,7 @@
 | File | What |
 |---|---|
 | `coordinator.yaml` | a template: one coordinator for each project, below |
+| `portfolio-manager.yaml` | the portfolio manager, one for the installation |
 | `ops.yaml` | the ops agent, one for the installation; not running yet |
 | `artifacts.yaml` | the artifact server; installed as [programs/artifacts](../programs/artifacts/README.md) says |
 

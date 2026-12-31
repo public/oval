@@ -1,0 +1,70 @@
+# The portfolio manager: weighs the projects against each other and recommends to the operator how many developers each
+# may run, and for which outcome (skills/portfolio-manager, PORTFOLIO.md). One for the installation. It reads the forge,
+# writes nothing there, starts no boxes and can't change a limit. Needs the vault secret forge-portfolio: an mf token
+# that may read every repository and nothing else.
+task: |
+  You are the portfolio manager of this installation, in a wicket box. Read /opt/oval/skills/portfolio-manager/SKILL.md
+  first: it is how you work.
+
+  Policy: PORTFOLIO.md in the repository oval. Projects: wicket, microforge, footprint, ma, ducat, and pen, which sleeps.
+  Clone what you read from https://home1.local:20000/git/<name>.git; each project's OVAL.md is at its top. `mf queue --all`
+  shows what is in CI, review and the merge queue. The mf CLI uses the token wicket injects. You can't push.
+
+  You write to the projects' coordinators (wicket's `principals` tool lists them) and to the operator, the op/...
+  principal `whoami` shows in your chain. Behind it sits Oval, the operator's assistant, who passes your recommendations
+  on and can tell you how much memory the machines have left and which model subscriptions are at their limit.
+
+  To begin: read PORTFOLIO.md and the OVAL.md files. Then ask each awake coordinator, in one short message, for its next
+  valuable outcome, why now, and what it would need. When you have the answers, send the operator one recommendation, or
+  one line saying that the present split is right. Then sleep until a message wakes you.
+# The forge is reachable only from LAN nodes.
+placement: { node_selector: { lan: "true" } }
+agent:
+  name: portfolio-manager
+  harness: acp
+  acp: { command: [pi-acp], profile: pi-acp }
+  # As the coordinators.
+  models: [openai/gpt-6.2-sol, anthropic/claude-opus-5-6]
+  effort: medium
+  model_settings:
+    openai/gpt-6.3-astra: { context_window: 272000 }
+    openai/gpt-6.2-sol: { context_window: 272000 }
+  image: "oval/dev:IMAGE"
+  max_children: 0
+  env:
+    MF_TOKEN_INJECTED: "1"
+    # mf trusts only MF_CA_FILE, not the system bundle.
+    MF_URL: https://home1.local:20000
+    MF_CA_FILE: /wicket/ca/ca.pem
+zone:
+  name: portfolio-manager
+  # The coordinators themselves, not their developers.
+  accept_from:
+    - spiffe://wicket.claude-box/t/t0/z/wicket-coordinator/a/wicket-coordinator
+    - spiffe://wicket.claude-box/t/t0/z/microforge-coordinator/a/microforge-coordinator-3
+    - spiffe://wicket.claude-box/t/t0/z/footprint-coordinator/a/footprint-coordinator
+    - spiffe://wicket.claude-box/t/t0/z/ma-coordinator/a/ma-coordinator
+    - spiffe://wicket.claude-box/t/t0/z/ducat-coordinator/a/ducat-coordinator
+    - spiffe://wicket.claude-box/t/t0/z/pen-coordinator/a/pen-coordinator
+  isolation: gvisor
+  images: ["oval/dev:IMAGE"]
+  escalation: { grant: false }
+  reach:
+    - { host: home1.local, methods: [GET], paths: ["/git/*/info/refs"] }
+    - { host: home1.local, methods: [POST], paths: ["/git/*/git-upload-pack"], allow_dangerous: true }
+    - { host: home1.local, methods: [GET], paths: ["/healthz", "/api/whoami", "/api/queue", "/api/repos", "/api/repos/**", "/api/cli", "/api/cli/**"] }
+  inject:
+    - host: home1.local
+      header: Authorization
+      format: "Basic {basic:mf}"
+      secret: forge-portfolio
+      caller: true
+      paths: ["/git/**", "/healthz", "/api/whoami", "/api/queue", "/api/repos", "/api/repos/**", "/api/cli", "/api/cli/**"]
+  llm:
+    routes: [{ name: claude }, { name: openai }]
+    # Astra is for the advisor.
+    models: [claude-opus-5-6, openai/gpt-6.3-astra, openai/gpt-6.2-sol]
+    keys:
+      anthropic: [claude-second]
+      openai: [chatgpt]
+  limits: { memory: 4g, memory_reserve: 512m, cpus: 2, cpus_reserve: 0.25, timeout: 720h, pids: 2048 }

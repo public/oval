@@ -22,6 +22,8 @@ and the developer. Gaps 2, 3 and 7 below then belong to mf's design of that feat
   CI runs, it reviews its own diff and runs further related tests. Once CI is green, asks a
   reviewer, who reviews by reading and doesn't rerun the suite. On merge, moves on
   to the next bead until the lane is done.
+- **Portfolio manager.** One for the installation. Weighs the projects against each other by `PORTFOLIO.md` and recommends
+  to the operator how many developers each may run, and for what. Reads every repository, starts no boxes, changes nothing.
 - **Reviewer.** Reads the branch and gives feedback. When it's mergeable, queues it in mf.
 - **Ops.** One for the installation. Does the forge work and live checks coordinators can't do
   from their boxes, with an mf token for every repository. Starts short-lived check boxes with no
