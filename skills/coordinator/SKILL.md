@@ -30,8 +30,7 @@ You work in a loop: when a turn ends, the next round starts. If `LoopList` shows
 
 > Work through the project's beads until none are left. Then ask the user for more.
 
-It ends only then. When all your developers are busy, wait with `await_message`, or sleep: a message wakes you. mf doesn't
-tell you about every merge or CI run on main yet: keep `mf ci wait` or `mf queue` running in the background for one you need.
+It ends only then. When all your developers are busy, wait with `await_message`, or sleep: a message wakes you.
 
 ## Know what the project is for
 
