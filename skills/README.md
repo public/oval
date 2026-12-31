@@ -7,7 +7,9 @@ How the agents work: one folder for each role or procedure, each with a `SKILL.m
 | `coordinator` | the project's coordinator: what to work on, in which order, and by whom |
 | `portfolio-manager` | the portfolio manager: which projects to invest in, maintain, pause or advance next |
 | `classify` | the coordinator, for each bead: how difficult, what it needs at least, whether to split it |
-| `diagnose` | the coordinator, when it decides what work should exist |
+| `diagnose` | the coordinator and the portfolio manager: what is holding an outcome back, and the next useful step |
+| `decision-analysis` | both, when uncertainty could change an important choice |
+| `allocate-effort` | the portfolio manager, when projects compete for the same capacity |
 | `lanes` | the coordinator, to divide work between developers; `lane-audit` checks the result |
 | `developer` | a developer, from a bead to a merged branch |
 | `reviewer` | the reviewer of one branch |

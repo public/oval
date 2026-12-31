@@ -37,7 +37,7 @@ Use the following when available; prefer existing state over additional records.
 - **Actual state:** existing lanes, unfinished work, review/CI/merge queues, blocked dependencies, configured capability tiers and shared resource availability.
 - **Current allocation:** outstanding grants, hard ceilings and committed work, including resources needed to finish or safely park what is in flight.
 
-Treat project claims as evidence to assess, not unquestionable scores. Read the coordinator's explanation or targeted evidence when a choice would otherwise be ambiguous. Do not require a fresh report from every project on every invocation.
+Treat project claims as evidence to assess, not unquestionable scores. Inspect the consolidated portfolio-audit view where available. Read the coordinator's explanation or targeted evidence when a choice would otherwise be ambiguous. Do not require a fresh report from every project on every invocation.
 
 If there is no explicit portfolio policy, infer only what is supported by operator instructions. Preserve existing safe obligations and allocations where possible. Make reversible adjustments that are clearly beneficial within delegated authority. Ask a focused question only when materially different allocation decisions depend on an unresolved operator preference. Do not invent commercial goals or resource budgets.
 
@@ -79,9 +79,23 @@ Invoke on meaningful changes, not every coordinator heartbeat:
 - A cross-project dependency or an urgent obligation changes the economic consequences of waiting.
 - A previously chosen allocation appears ineffective, or an operator changes policy.
 
-If there is no meaningful conflict or new evidence, keep the current allocation. If a project can make useful progress without competing for a constrained resource or breaching a budget, allow it within existing limits. Do not force a central consultation for every bead dispatch.
+Check actual lane state and feasible opportunities, not just previously communicated ceilings. If there is no meaningful conflict or new evidence, keep the current allocation. If a project can make useful progress without competing for a constrained resource or breaching a budget, allow it within existing limits. Do not force a central consultation for every bead dispatch.
 
 ## 4. Portfolio decision loop
+
+### Shared decision procedures
+
+Use the installed procedures below when the decision warrants them. Read the named local SKILL.md and execute its instructions; do not merely cite a source or ask the operator to apply a framework. Normal reconciliation and straightforward admission do not require all three.
+
+| Trigger | Load and execute | Action |
+|---|---|---|
+| Important portfolio outcome stalls, shared constraint is unclear, or objectives change | `/opt/oval/skills/diagnose/SKILL.md` | Identify the actual constraint and pick a feasible intervention; coordinate with the responsible project |
+| Meaningful uncertainty could change an expensive or consequential choice; proposed study or experiment | `/opt/oval/skills/decision-analysis/SKILL.md` | Choose an action, or authorise a bounded informative probe; record the relevant reason and revisit condition |
+| Meaningful shared-resource contention, important feasible work remains unstaffed, or the expected return on current allocation changes | `/opt/oval/skills/allocate-effort/SKILL.md` | Compare feasible marginal investments, apply or recommend a resource change, and verify the result |
+
+These are proposed colocated Oval skills. Until installed, use the fallback procedure below and report the missing capability once; do not pause useful authorised work for this reason. Keep the outcome and resource decision in existing records, not a separate PM document. No runtime fetching of third-party skills. Use existing tier-aware classification and project-local sequencing through the project coordinator.
+
+
 
 ### A. Diagnose the portfolio
 
@@ -157,7 +171,7 @@ Resolve cross-project dependencies with the affected coordinators: identify the 
 
 ### E. Apply and communicate
 
-Publish only changed decisions and the reasons that matter. Specify:
+Act within delegated authority, rather than seek approval for ordinary allocation changes. Publish only changed decisions and the reasons that matter. Specify:
 
 - Affected project and next outcome or investment posture.
 - Resource grant/limit changes, units, scope and validity.
@@ -165,7 +179,7 @@ Publish only changed decisions and the reasons that matter. Specify:
 - Deciding evidence or assumptions and revisit trigger.
 - Any operator decision needed.
 
-Send the allocation and outcome intent to the project coordinator; the coordinator retains task-level prioritisation and execution. In the absence of a supported allocator, return a recommendation rather than claiming to have changed quotas.
+Send the allocation and outcome intent to the project coordinator; the coordinator retains task-level prioritisation and execution. Verify the effective runtime grant and reconcile actual work against the intended outcome at the next relevant wake. An increased ceiling is not a start, and a delivery receipt is not evidence of execution. If worthwhile feasible work remains unstaffed, ask the coordinator to reconcile; identify the actual blocker or verify progress. In the absence of a supported allocator, return a recommendation rather than claiming to have changed quotas.
 
 ### F. Learn through use
 
@@ -233,22 +247,10 @@ These examples are hypothetical, not measurements of Oval.
 
 When portfolio management is actually needed, start with:
 
-1. Load explicit operator policy and project summaries from existing context.
+1. Load explicit operator policy and project summaries from existing context. Ship the three shared decision procedures in the Oval agent image; keep upstream provenance in the implementation plan and repository attribution, not in the runtime role instructions.
 2. Run an advisory portfolio decision pass on meaningful contention or direction changes.
 3. Add only the smallest enforceable per-project grant/limit mechanism needed for the observed shared resource. Enforce joint feasibility and honour existing global limits. Reuse runtime state.
 4. Teach coordinators to respect those bounds and propose their next worthwhile increments.
 5. Test the examples above and grant invariants (no double allocation, unavailable tiers, existing in-flight work, safe recovery, no change when contention is absent).
 
 Introduce automatic allocation within delegated limits as soon as the mechanism is safe; advisory operation is not a mandatory extended shadow-mode programme. No global task scheduler, separate PM database, fixed allocation matrix, historical outcome analysis, or complex optimisation service is required. The immediate project-local decision-system plan remains independent of this future component.
-
-## References for implementation
-
-Adapt the methods, not the source projects' full workflows.
-
-- Richard Rumelt, *Good Strategy/Bad Strategy*: diagnosis, guiding policy and coherent actions; [related strategy skill](https://www.skills.sh/ivcota/skills/good-strategy-bad-strategy).
-- Eli Goldratt, *The Goal*: distinguish shared constraints from local utilisation; [related Theory of Constraints skill](https://www.skills.sh/ivcota/skills/theory-of-constraints).
-- Donald Reinertsen, *The Principles of Product Development Flow*: opportunity cost, queue economics, resource-aware sequencing, batch size, WIP and decentralised control; [introductory chapter](https://lpd2.com/wp-content/uploads/2013/06/ReinertsenFLOWChap1.pdf).
-- [framing-decisions](https://github.com/romainsimon/skills-for-decision-making/tree/master/framing-decisions), [allocating-effort](https://github.com/romainsimon/skills-for-decision-making/tree/master/allocating-effort) and [valuing-information](https://github.com/romainsimon/skills-for-decision-making/tree/master/valuing-information): alternatives, marginal allocation and useful learning.
-- [Prioritized Action Plan](https://github.com/product-on-purpose/pm-skills/blob/main/skills/foundation-prioritized-action-plan/SKILL.md): explicit choice, deferral and next actions.
-- Oval decision-system project plan: project direction, capability tiers, model resolution, project-local WSJF and flow control.
-

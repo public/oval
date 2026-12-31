@@ -1,56 +1,71 @@
 ---
-name: oval-diagnose
-description: Use when you decide what work deserves to exist - the operator changed the direction, a problem keeps coming back, what held the project back is gone, good ready work runs low, or something you did hasn't helped.
+name: diagnose
+description: Find what is limiting a project or portfolio outcome and choose the next useful intervention. Use when progress stalls, ready work runs low, an important goal changes, recurring friction appears or an intervention fails.
 ---
 
-# Decide what is worth doing
+# Diagnose
 
-The score orders the beads you have. This is for the question before it: which beads should there be? Use it when
-one of the occasions above comes up, not on a timer, and not for an ordinary task.
+Produce a defensible next action, not a strategy document. Prefer an inexpensive reversible action with a plausible benefit to an investigation that cannot change the decision.
 
-## The steps
+## 1. Establish the outcome
 
-1. **Read the direction:** `OVAL.md`, your strategy bead, and what the operator said last.
-2. **Look at what is there**, only as far as it can change your choice: the queues (`lane-audit --repo R`), what failed or
-   went back and forth (`--slow`), the operator's complaints, open beads that say the same thing, `fp`, the code itself.
-3. **Name the gap in one sentence.** Is it shown (it happened: when, how often), expected (it will happen, because), or an
-   idea? Is there another explanation? What holds the project back most now: is it writing, review, CI, a model's limit,
-   the operator's time, unclear goals? Call it a guess until something shows it. The longest queue isn't always the cause.
-4. **List a few things you could do.** Always among them: finish something, stop something, make something simpler, do
-   nothing.
-5. **Take the simplest that you can defend.** Say why it should work, what you would see if it did, and what would show
-   that it didn't.
-6. **Write the beads:** few, small, each with a done-when. Park or close what this makes pointless. Put the rest of the
-   thought on the strategy bead, not in new beads.
-7. **Look again when it has landed.** Did the thing you named change? Keep it, change it, or take it back, and say so on
-   the bead in a line.
+Read the applicable operator-owned policy, current strategy and available state. For a project use its OVAL.md, strategy bead, Beads and lane-audit; for a portfolio use PORTFOLIO.md and the available portfolio state. Do not invent goals or require a particular metric if the outcome is already clear.
 
-`fp` finds candidates, not proof. A file that changes often and causes conflicts is worth more than an ugly one that
-nobody touches.
+State in one sentence what should become true and how you would recognise useful progress. Distinguish an outcome from a proposed feature or implementation. If a real conflict in operator preferences prevents a consequential choice, ask only about that conflict. Continue with unaffected work.
 
-## Act, or find out first?
+## 2. Find the limiting problem
 
-| | |
-|---|---|
-| cheap, easily undone, plausibly good | do it; it is its own experiment |
-| cheap, uncertain, easy to try | the smallest trial that shows something |
-| expensive and uncertain | compare the ways, doing nothing among them; find out first only what could change the choice |
-| serious if it goes wrong, or not yours to decide | stronger checks, and the operator's yes |
+Inspect the existing evidence relevant to the outcome: ready and blocked beads, work in progress, developer state, exact CI/review/merge results, operational constraints, direct user feedback and relevant source or Footprint findings.
 
-An investigation names the decision it could change, what would change it, and where it stops. If no result would change
-what you do, don't investigate. Numbers you don't have, you don't invent: say "more than X would make it worth it".
+For each plausible obstacle, ask:
 
-## Before something large
+- What useful outcome is delayed?
+- What indicates this obstacle is causal, rather than merely associated?
+- If we removed it, could the system make meaningful additional progress?
+- Would another constraint still prevent that progress?
 
-Only for decisions that cost much or are hard to undo: write down the one assumption that would sink it if it were wrong,
-the cheapest way to test that, and the point at which you stop. Ask the advisor to attack it.
+Separate observed facts from hypotheses and unknowns. Refer to the actual bead, result, source location or message when it matters. A large queue or idle agent count is not by itself a diagnosis.
+
+Compare the most plausible competing constraints. Select the present limiting problem if evidence supports it; otherwise use a provisional diagnosis. Constraints can differ by outcome, resource or time horizon. Do not force one universal bottleneck, or treat uncertainty as a requirement for more research.
+
+## 3. Choose an intervention
+
+Follow the chain:
+
+    Desired outcome -> obstacle/opportunity -> feasible interventions -> useful next action
+
+Consider the existing work first: finish, unblock, simplify, change sequencing, reduce incoming WIP or make use of capacity already available. If the obstacle lies outside the project, identify the responsible coordinator or authorised operational path.
+
+Where a constraint is binding, try to make better use of its existing capacity and avoid burdening it with low-value work before adding capacity. Improve or elevate that resource when the smaller intervention is insufficient. Reassess after the constraint moves.
+
+Consider different ways to improve the outcome, not merely variations of the first proposed feature. Include continuing current work, doing nothing or stopping an ineffective intervention when these are realistic alternatives. Prefer the smallest independently useful or verifiable change, taking handoff and review costs into account.
+
+- Clear, cheap, reversible intervention: act.
+- Material uncertainty that could reverse the choice: read and apply `/opt/oval/skills/decision-analysis/SKILL.md`; choose an action or a bounded informative probe.
+- Genuine competition for a shared resource: the portfolio manager applies `/opt/oval/skills/allocate-effort/SKILL.md`.
+- Work not worth doing now: defer or park it, with the condition that would change that judgement.
+
+A blocked high-priority bead does not imply that the project is blocked. Find independent useful progress when feasible. Never create work simply to fill capacity.
+
+## 4. Make the result operational
+
+Return only the fields needed for the caller to act:
+
+    Outcome:
+    Limiting problem (observed or provisional):
+    Evidence / key assumption:
+    Chosen next action:
+    What it displaces or defers:
+    Observable success / stopping condition:
+    Revisit trigger:
+
+If you are the responsible coordinator, update the existing strategy bead when direction materially changes. Create or revise a small bead with acceptance criteria, classify and admit it through the existing lanes workflow if justified. Do not create a diagnosis artefact for every turn. If you are the portfolio manager, send outcome intent to the responsible coordinator and verify that the next action is advancing, without taking over its beads.
+
+Return a real blocker and owner when action is outside your authority. Respect pause state, independent review, access and budget constraints.
 
 ## Examples
 
-- **Agents keep failing on work across several areas.** Ways: a higher tier, smaller beads, a clearer done-when. Try one,
-  on the next two beads. Don't build a service that classifies tasks.
-- **Reviews wait for hours, developers are free.** More developers make it worse. Give the free place to a reviewer.
-- **`fp` shows a tangled module that hasn't changed for a year.** Nothing to do. Write nothing.
-- **The ready list is empty but for small improvements.** Finish what is open; look whether `OVAL.md` names an outcome
-  nothing works towards; if not, leave the places empty and tell the operator so in one line.
-- **A new storage format for all saved work.** Hard to undo: compare, trial on a copy, and ask.
+- Four developer lanes are available but review is congested. Do not start four more jobs; clear or reduce demand on review. Test whether faster review actually advances integration.
+- A CI prerequisite prevents a change from merging. Another independent, valuable increment is ready. Advance it within existing limits; do not wait for the entire project to unblock.
+- Code is unattractive but causes no observed or credible material problem. Do not create a refactoring bead just to exercise autonomy.
+- Repeated operator intervention is needed to wake coordinators. Try a small durable wake mechanism and check whether normal work advances without the operator.
