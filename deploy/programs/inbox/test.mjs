@@ -23,6 +23,7 @@ before(async () => {
   const inboxPort = await listen(http.createServer((q, r) => { let b = ""; q.on("data", (d) => (b += d)); q.on("end", () => {
     got.push({ url: q.url, headers: q.headers, body: b });
     if (q.url === "/api/inbox/agent/call" && refuse) { refuse = false; r.writeHead(401); return r.end("{}"); }
+    if (q.url === "/away") { r.writeHead(307, { location: `http://${q.headers.host}/there` }); return r.end(); }
     r.writeHead(200, { "content-type": "application/json" });
     r.end(q.url === "/api/inbox/cloud-agents" ? JSON.stringify({ pairing: `p.${Buffer.from('{"t":"tok_1"}').toString("base64url")}` }) : '{"result":{"content":[]}}');
   }); }));
@@ -50,11 +51,15 @@ test("a person needs the edge's key, and never reaches the agents' doors", async
   const h = { "x-inbox-edge": "edge", "x-forwarded-for": "1.2.3.4", cookie: "sso=1", origin: "https://inbox.test" };
   assert.equal((await fetch(`${base}/api/inbox/threads`, { headers: h })).status, 200);
   const seen = got.at(-1).headers;
-  assert.match(seen.host, /^127\.0\.0\.1:/); assert.equal(seen.origin, `http://${seen.host}`);
+  assert.match(seen.host, /^localhost:/); assert.equal(seen.origin, `http://${seen.host}`);
   for (const x of ["x-inbox-edge", "x-forwarded-for", "cookie"]) assert.equal(seen[x], undefined);
   await fetch(`${base}/api/inbox/threads`, { headers: { ...h, origin: "https://evil.test" } });
   assert.equal(got.at(-1).headers.origin, "https://another.invalid");
   for (const p of ["/mcp", "//mcp", "/%6dcp", "/x/../mcp", "/x/%2e%2e/mcp", "/api/inbox/agent/call", "/api/inbox/device/pair"]) assert.equal((await fetch(base + p, { headers: h })).status, 404, p);
+});
+test("a person is never sent to the box's own address", async () => {
+  const r = await fetch(`${base}/away`, { headers: { "x-inbox-edge": "edge" }, redirect: "manual" });
+  assert.equal(r.headers.get("location"), "https://inbox.test/there");
 });
 test("an answer becomes a message to the agent it is for", async () => {
   const key = JSON.parse(got.find((g) => g.url === "/api/inbox/cloud-agents").body).key;

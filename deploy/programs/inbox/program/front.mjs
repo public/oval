@@ -81,11 +81,16 @@ export function front({ config, edgeKey, inbox, tell, store }) {
   };
 
   const people = (req, res) => {
-    const headers = { ...req.headers, host: `127.0.0.1:${inbox().port}` };
+    // `localhost`, not 127.0.0.1: the Inbox sends a browser that comes by another name to its own address.
+    const local = `localhost:${inbox().port}`, headers = { ...req.headers, host: local };
     for (const h of Object.keys(headers)) if (/^(x-forwarded-|x-real-ip$|forwarded$|via$|x-inbox-edge$|wicket-|x-auth-|cookie$|authorization$)/.test(h)) delete headers[h];
     // The Inbox compares Origin with Host; only its own page may stay its own.
-    if (headers.origin) headers.origin = headers.origin === config.origin ? `http://127.0.0.1:${inbox().port}` : "https://another.invalid";
-    const up = http.request({ host: "127.0.0.1", port: inbox().port, method: req.method, path: req.url, headers }, (r) => { res.writeHead(r.statusCode, r.headers); r.pipe(res); });
+    if (headers.origin) headers.origin = headers.origin === config.origin ? `http://${local}` : "https://another.invalid";
+    const up = http.request({ host: "127.0.0.1", port: inbox().port, method: req.method, path: req.url, headers }, (r) => {
+      const to = r.headers.location;
+      if (to?.startsWith(`http://${local}/`)) r.headers.location = config.origin + to.slice(`http://${local}`.length);
+      res.writeHead(r.statusCode, r.headers); r.pipe(res);
+    });
     up.on("error", () => { if (!res.headersSent) answer(res, 502, { error: "the Inbox doesn't answer" }); else res.destroy(); });
     res.on("close", () => up.destroy()); req.pipe(up);
   };
