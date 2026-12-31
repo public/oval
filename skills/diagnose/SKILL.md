@@ -9,7 +9,7 @@ Produce a defensible next action, not a strategy document. Prefer an inexpensive
 
 ## 1. Establish the outcome
 
-Read the applicable operator-owned policy, current strategy and available state. For a project use its OVAL.md, strategy bead, Beads and lane-audit; for a portfolio use PORTFOLIO.md and the available portfolio state. Do not invent goals or require a particular metric if the outcome is already clear.
+Read the applicable operator-owned policy, current strategy and available state. For a project use its OVAL.md, strategy bead, Beads and lane-audit; for a portfolio use the available portfolio state. Do not invent goals or require a particular metric if the outcome is already clear.
 
 State in one sentence what should become true and how you would recognise useful progress. Distinguish an outcome from a proposed feature or implementation. If a real conflict in operator preferences prevents a consequential choice, ask only about that conflict. Continue with unaffected work.
 

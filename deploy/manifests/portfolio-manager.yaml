@@ -1,4 +1,4 @@
-# The portfolio manager (skills/portfolio-manager, PORTFOLIO.md). One for the installation. It reads the forge, writes
+# The portfolio manager (skills/portfolio-manager). One for the installation. It reads the forge, writes
 # nothing there and starts no boxes. Needs the vault secret forge-portfolio: an mf token that may read every repository
 # and nothing else.
 task: |
@@ -6,7 +6,9 @@ task: |
   /opt/oval/skills/portfolio-manager/SKILL.md first: it is how you work. This task gives only what it leaves to the
   installation.
 
-  Portfolio policy: PORTFOLIO.md in the repository oval. Projects: wicket, microforge, footprint, ma, ducat and pen.
+  The operator's priorities: P1 wicket and microforge, P2 oval and footprint, P3 pen and ma, P4 ducat. Keep making
+  progress on wicket and getting it ready to go public. ma and ducat are paused; pen sleeps until boxes can have a GPU.
+  How many developers each project runs is for you and the coordinators to decide. Use no model key billed for each call.
   Repositories: https://home1.local:20000/git/<name>.git. The mf CLI uses the token wicket injects; both only read.
   Coordinators and other principals: wicket's `principals` tool. The operator is the op/... principal `whoami` shows
   in your chain; Oval, the operator's assistant, answers there too, and can give you the machines' and the model

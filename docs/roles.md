@@ -23,7 +23,7 @@ and the developer. Gaps 2, 3 and 7 below then belong to mf's design of that feat
   reviewer, who reviews by reading and doesn't rerun the suite. On merge, moves on
   to the next bead until the lane is done.
 - **Portfolio manager.** One for the installation. Decides which projects to invest in, maintain, pause or advance next, and
-  allocates shared capacity within what the operator has delegated (`PORTFOLIO.md`). Reads every repository, starts no
+  allocates shared capacity within what the operator has delegated. Reads every repository, starts no
   boxes. Nothing enforces its grants yet.
 - **Reviewer.** Reads the branch and gives feedback. When it's mergeable, queues it in mf.
 - **Ops.** One for the installation. Does the forge work and live checks coordinators can't do
