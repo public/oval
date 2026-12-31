@@ -12,15 +12,14 @@
 They are set in the manifests only (`agent.models`, `zone.llm.models`, `zone.llm.keys`), the same for
 every project:
 
-- Coordinators: Opus, then GPT-6.2 Sol, then Kimi K3.1 Pro on OpenCode Go. The portfolio manager: the first two.
+- Coordinators and the portfolio manager: Opus, then GPT-6.2 Sol.
 - The advisor every agent can ask: GPT-6.3 Astra, then Opus.
-- Developers, by the bead's tier (`tier:1` to `tier:3`, from the classify skill), in this order. A model may stand in a
-  tier only if it may do every tier below it, or a busy model's stand-in would be too weak; `deploy/scripts/check-tiers.py`
-  checks this in CI:
-  - T1: DeepSeek on OpenCode Go, GPT-6.1 Terra, Sonnet, GPT-6.2 Sol.
+- Developers, by the bead's tier (`tier:1` to `tier:3`, from the classify skill), in this order
+  (`deploy/scripts/check-tiers.py` checks in CI that the zone allows them):
+  - T1: DeepSeek on OpenCode Go, GPT-6.1 Terra, Sonnet.
   - T2: Sonnet, GPT-6.2 Sol.
-  - T3: GPT-6.2 Sol.
-- Reviewers: Sonnet, then GPT-6.2 Sol, then DeepSeek.
+  - T3: Opus, GPT-6.3 Astra.
+- Reviewers: Sonnet, then GPT-6.2 Sol.
 - Claude calls use the vault secret `claude-second`; the GPT models use `chatgpt`, the
   operator's own ChatGPT plan, signed in with `wicket secret login chatgpt --chatgpt`. No key billed for
   each call is on a list (Alex, 29 Dec 2026): when all are used up, agents wait.

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""The coordinator template's tiers: each names models, the zone allows them all, and a model that may do a tier may
-do every tier below it (or a stand-in would be weaker than the work needs). Reads only the template."""
+"""The coordinator template's tiers: each names models, and the zone allows them all.
+Reads only the template."""
 import pathlib, re, sys
 
 text = (pathlib.Path(__file__).resolve().parent.parent / "manifests/coordinator.yaml").read_text()
