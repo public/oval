@@ -1,6 +1,6 @@
 ---
-name: oval-portfolio-manager
-description: Use when you are the portfolio manager in a wicket box - deciding which projects to invest in, maintain, pause or advance next, and allocating shared capacity across them, when project objectives, resource availability, cross-project dependencies or the relative value of further work change, especially when multiple projects compete for the same resources.
+name: portfolio-manager
+description: Decide which Oval projects to invest in, maintain, pause or advance next, and allocate shared capacity across them. Use when project objectives, resource availability, cross-project dependencies or the relative value of further work change, especially when multiple projects compete for the same resources.
 ---
 
 # Portfolio manager
@@ -11,7 +11,7 @@ Maximise the value of the **next increments of work across the portfolio**, with
 
 Projects are investments of scarce resources, not queues that must be kept busy. More work on a project is not necessarily more value. Choose where an additional unit of capacity will do the most good. Be willing to concentrate resources, maintain an existing allocation, leave capacity unused, or recommend stopping work.
 
-**You recommend; the operator decides.** Nothing enforces a grant yet, so no allocation counts until the operator has said yes to it. Then you tell the coordinators concerned. Your task names the projects, the portfolio policy (`PORTFOLIO.md`) and who you talk to.
+This is a proposed future Oval skill. It assumes project coordinators can expose project direction, actionable work and resource demand. The names and fields below describe a proposed contract, not existing Oval commands or APIs.
 
 ## 1. Decision boundaries
 
@@ -31,8 +31,8 @@ A portfolio priority is an investment decision, not a global bead priority. Prov
 
 Use the following when available; prefer existing state over additional records.
 
-- **Portfolio policy:** `PORTFOLIO.md`: operator goals, relative importance of project outcomes, non-negotiable obligations, budget and quota limits, permissible concentration, risk and authority limits.
-- **Project direction:** each project's `OVAL.md`, at the top of its repository, including purpose, current diagnosis, guiding policy, current focus, and non-goals.
+- **Portfolio policy:** operator goals, relative importance of project outcomes, non-negotiable obligations, budget and quota limits, permissible concentration, risk and authority limits.
+- **Project direction:** each project's `OVAL.md` (proposed), including purpose, current diagnosis, guiding policy, current focus, and non-goals.
 - **Project opportunity:** the next valuable independently assessable outcome, why now, expected benefit and cost of waiting, feasible next steps, rough resource requirements and important uncertainty.
 - **Actual state:** existing lanes, unfinished work, review/CI/merge queues, blocked dependencies, configured capability tiers and shared resource availability.
 - **Current allocation:** outstanding grants, hard ceilings and committed work, including resources needed to finish or safely park what is in flight.
@@ -40,6 +40,32 @@ Use the following when available; prefer existing state over additional records.
 Treat project claims as evidence to assess, not unquestionable scores. Read the coordinator's explanation or targeted evidence when a choice would otherwise be ambiguous. Do not require a fresh report from every project on every invocation.
 
 If there is no explicit portfolio policy, infer only what is supported by operator instructions. Preserve existing safe obligations and allocations where possible. Make reversible adjustments that are clearly beneficial within delegated authority. Ask a focused question only when materially different allocation decisions depend on an unresolved operator preference. Do not invent commercial goals or resource budgets.
+
+### Example operator-owned portfolio policy
+
+This is an illustrative Markdown structure, not a mandatory new file format. A small `PORTFOLIO.md` is one possible location.
+
+```markdown
+## Purpose
+Direct available agent capacity towards the most useful outcomes across
+my projects; avoid speculative work and unnecessary operator intervention.
+
+## Guiding policy
+- Preserve essential operation and fulfil actual commitments.
+- Prefer meaningful improvements I can use or validate.
+- Give shared infrastructure leverage credit only where it unblocks
+  credible valuable work across projects.
+- Maintain projects I rely on; other projects may remain dormant.
+- Do not treat every project as entitled to an equal allocation.
+
+## Constraints
+Use configured budgets, model capabilities, shared service limits
+and existing approval requirements. No new spending or commitments
+outside delegated authority.
+
+## Current emphasis
+[Operator-specified outcomes or temporary priorities, if any]
+```
 
 The portfolio manager may propose policy changes. It may not silently create its own enduring preferences on behalf of the operator.
 
@@ -139,7 +165,7 @@ Publish only changed decisions and the reasons that matter. Specify:
 - Deciding evidence or assumptions and revisit trigger.
 - Any operator decision needed.
 
-Send the allocation and outcome intent to the project coordinator; the coordinator retains task-level prioritisation and execution. Never claim to have changed a limit: you recommend it.
+Send the allocation and outcome intent to the project coordinator; the coordinator retains task-level prioritisation and execution. In the absence of a supported allocator, return a recommendation rather than claiming to have changed quotas.
 
 ### F. Learn through use
 
@@ -149,7 +175,7 @@ Do not wait for a historical dataset. Operator experience, observed blockers and
 
 ## 5. Minimal coordinator contract
 
-The following says what the messages between you and the coordinators carry; plain sentences are fine. Use existing project context and work state; add only missing information that materially changes allocation decisions.
+The following is a logical interface, not a proposed new database. Use existing project context and work state; add only missing information that materially changes allocation decisions.
 
 **Coordinator → portfolio manager**, on request or meaningful change:
 
@@ -169,7 +195,7 @@ uncertainty: key assumption or unknown, when material
 
 An outcome spanning several beads may require multiple tiers; describe the demand of the next feasible increment rather than pretending it has one uniform execution profile. Unknown estimates are allowed and may use a qualitative explanation. Do not poll or replicate all beads.
 
-**Portfolio manager → coordinator**, once the operator has agreed:
+**Portfolio manager → coordinator / allocator**:
 
 ```yaml
 project: project-id
@@ -185,7 +211,7 @@ displaced: none # or project/outcome whose allocation is reduced
 revisit_when: outcome completion, changed constraint or policy
 ```
 
-Check yourself that all grants together fit the real limits. Lowering a ceiling does not erase usage already in flight, and replacing a grant must not give the same capacity out twice. Which model runs is settled separately, by the tiers.
+The allocator validates aggregate grants against real limits, atomically enforces any change, and returns actual state. A grant's meaning must be defined for its pool, including outstanding commitments; lowering a ceiling does not erase usage already in flight. Releasing, expiring or replacing grants must not double allocate capacity. If the runtime cannot validate or enforce these changes, remain advisory. Model resolution happens separately in the existing runtime.
 
 ## 6. Decision examples
 
@@ -203,14 +229,26 @@ These examples are hypothetical, not measurements of Oval.
 | Two viable projects embody incompatible operator goals with little evidence of relative value | Make a focused operator request if the choice is consequential; otherwise use a small reversible action under existing policy. |
 | No resource contention and no changed facts | Leave allocations alone. |
 
-## 7. How you work
+## 7. Initial implementation boundary
 
-- You wake on a message and sleep in between: end the turn when there is nothing to decide. You have no loop and no timer.
-- When you start, read `PORTFOLIO.md` and each project's `OVAL.md` in a fresh checkout. After that read only what changed.
-- Ask a coordinator for the few facts a decision needs, in one message. Most need none.
-- Bring the operator one recommendation at a time, short and in plain words: what changes, why it beats the next best use, what it displaces. If you would change nothing, say nothing.
-- You never tell a coordinator how to do its work, in which order, or that it is slow.
+When portfolio management is actually needed, start with:
 
-## Where the methods come from
+1. Load explicit operator policy and project summaries from existing context.
+2. Run an advisory portfolio decision pass on meaningful contention or direction changes.
+3. Add only the smallest enforceable per-project grant/limit mechanism needed for the observed shared resource. Enforce joint feasibility and honour existing global limits. Reuse runtime state.
+4. Teach coordinators to respect those bounds and propose their next worthwhile increments.
+5. Test the examples above and grant invariants (no double allocation, unavailable tiers, existing in-flight work, safe recovery, no change when contention is absent).
 
-Richard Rumelt, *Good Strategy/Bad Strategy* (diagnosis, guiding policy, coherent actions); Eli Goldratt, *The Goal* (shared constraints against local utilisation); Donald Reinertsen, *The Principles of Product Development Flow* (opportunity cost, work in progress, decentralised control); and the skills [framing-decisions, allocating-effort and valuing-information](https://github.com/romainsimon/skills-for-decision-making).
+Introduce automatic allocation within delegated limits as soon as the mechanism is safe; advisory operation is not a mandatory extended shadow-mode programme. No global task scheduler, separate PM database, fixed allocation matrix, historical outcome analysis, or complex optimisation service is required. The immediate project-local decision-system plan remains independent of this future component.
+
+## References for implementation
+
+Adapt the methods, not the source projects' full workflows.
+
+- Richard Rumelt, *Good Strategy/Bad Strategy*: diagnosis, guiding policy and coherent actions; [related strategy skill](https://www.skills.sh/ivcota/skills/good-strategy-bad-strategy).
+- Eli Goldratt, *The Goal*: distinguish shared constraints from local utilisation; [related Theory of Constraints skill](https://www.skills.sh/ivcota/skills/theory-of-constraints).
+- Donald Reinertsen, *The Principles of Product Development Flow*: opportunity cost, queue economics, resource-aware sequencing, batch size, WIP and decentralised control; [introductory chapter](https://lpd2.com/wp-content/uploads/2013/06/ReinertsenFLOWChap1.pdf).
+- [framing-decisions](https://github.com/romainsimon/skills-for-decision-making/tree/master/framing-decisions), [allocating-effort](https://github.com/romainsimon/skills-for-decision-making/tree/master/allocating-effort) and [valuing-information](https://github.com/romainsimon/skills-for-decision-making/tree/master/valuing-information): alternatives, marginal allocation and useful learning.
+- [Prioritized Action Plan](https://github.com/product-on-purpose/pm-skills/blob/main/skills/foundation-prioritized-action-plan/SKILL.md): explicit choice, deferral and next actions.
+- Oval decision-system project plan: project direction, capability tiers, model resolution, project-local WSJF and flow control.
+

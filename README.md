@@ -18,7 +18,7 @@ author's address in the coordinator template are ours: put in your own.
   size. It names nothing of our installation and is meant to become a repository of its own.
 - [`deploy`](deploy/README.md): what runs on our installation: the manifests that start the agents, the image they run
   in, and the programs beside them.
-- [`PORTFOLIO.md`](PORTFOLIO.md): how the operator weighs the projects against each other. The portfolio manager recommends by it.
+- [`PORTFOLIO.md`](PORTFOLIO.md): the operator's policy across the projects, which the portfolio manager works by.
 - [`OVAL.md`](OVAL.md): what this project is for. Every project has one: the coordinator decides by it what is worth doing.
 - [`docs/roles.md`](docs/roles.md): what each role may do, what enforces it and what doesn't.
 

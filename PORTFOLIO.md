@@ -1,23 +1,24 @@
 # Portfolio policy
 
-How the operator weighs the projects against each other. The portfolio manager recommends by it; the operator decides.
-What each project is for is in its own `OVAL.md`. "(assumed)" marks what the operator has not said in so many words.
+The operator's. What each project is for is in its own `OVAL.md`.
 
 ## Purpose
+Direct available agent capacity towards the most useful outcomes across
+my projects; avoid speculative work and unnecessary operator intervention.
 
-- Useful outcomes across the projects, with less unnecessary work and few questions to the operator.
-- The tools the other projects stand on work: wicket runs the agents, microforge merges their work. (assumed)
+## Guiding policy
+- Preserve essential operation and fulfil actual commitments.
+- Prefer meaningful improvements I can use or validate.
+- Give shared infrastructure leverage credit only where it unblocks
+  credible valuable work across projects.
+- Maintain projects I rely on; other projects may remain dormant.
+- Do not treat every project as entitled to an equal allocation.
 
-## Policy
+## Constraints
 
-- What is broken in wicket or microforge and stops the others goes first. (assumed)
-- Beyond that, being infrastructure is no reason by itself: say which project it helps, and how. (assumed)
-- No project is owed an equal share. A project without worthwhile work may rest.
-- Finish what is started before moving capacity away. (assumed)
-- Design before speed: a large change is settled with the operator before it is built.
-- The operator's attention is scarce: count each question to them as a cost.
-
-## Limits (the operator's)
+Use configured budgets, model capabilities, shared service limits
+and existing approval requirements. No new spending or commitments
+outside delegated authority.
 
 Developers awake at once, reviewers not counted for ma and ducat:
 
@@ -31,9 +32,8 @@ Developers awake at once, reviewers not counted for ma and ducat:
 | pen | 0 | sleeps until boxes can have a GPU |
 
 - Models come from the subscriptions the manifests name. No key that is billed for each call.
-- One of the machines is also used by a person: its room comes and goes.
 
-## Now
+## Current emphasis
 
 - wicket: a first public version, 0.1.0, for Linux.
 - microforge: it starts reviewers by itself, so that coordinators spend fewer turns.
