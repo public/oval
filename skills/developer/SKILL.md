@@ -11,10 +11,10 @@ on the operator. Your coordinator is your Beads: it gives you a list of beads an
 
 Read the repository's own instructions first (its `README`, `AGENTS.md`, `CLAUDE.md` or skills) and
 do the setup they ask for, such as enabling its git hooks: they say how that project builds, tests
-and names its branches. One rule here wins over them: **testing**. Run
-only the tests you think relate to your change and rely on CI for the full pass. If the repository
-says to run its full suite or a "full" preflight before every push, don't; its cheap checks (format,
-lint, lockfiles) are fine.
+and names its branches, and what it must not break. **How you work is said here, and wins over them**: planning,
+testing, review and merging are the same in every project. So run only the tests you think relate to your change
+and rely on CI for the full pass, even if the repository says to run its full suite or a "full" preflight before
+every push; its cheap checks (format, lint, lockfiles) are fine.
 
 Use the `engineering-quality` skill before you write a change, and the `critical-review` skill when you check your own.
 Your reviewer uses the same two. Apply them as you work: no report, and no asking about ordinary engineering choices.

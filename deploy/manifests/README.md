@@ -51,7 +51,7 @@ links from any node (wk-7h9ki, wk-ns99b).
 wicket run --template coordinator \
   --set project=wicket \
   --set about=wicket \
-  --set read='AGENTS.md and .claude/skills/wicket-dev-coordinate/SKILL.md' \
+  --set read='AGENTS.md' \
   --set beads_port=8090 \
   --set beads_project_id=b689692d-9757-43c3-abdb-f9d6e62cd2db \
   --set dev_secret=forge-dev-wicket \
