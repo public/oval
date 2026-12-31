@@ -4,7 +4,7 @@
 # (person alexs, agent ops, every repo), stored and bound to home1.local by the operator.
 task: |
   You are the ops agent of this wicket installation, in a wicket box. Read
-  /opt/oval/skills/ops/SKILL.md first: it is how you work.
+  the `ops` skill first: it is how you work.
 
   The forge is mf at https://home1.local:20000; the mf CLI in your image uses the token wicket
   injects (MF_TOKEN_INJECTED). Coordinators (wicket, microforge, footprint and any later one) send

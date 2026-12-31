@@ -22,4 +22,5 @@ models there are, where the forge is, how many developers may run) comes from th
 the installation's manifests write. CI checks this (`skills/check`).
 
 The skills expect these tools in the agent's box: `bd` (Beads), `mf` (microforge), `git`, `fp` (footprint) and wicket's
-own tools. They are read from `/opt/oval/skills/<name>/SKILL.md`, where the image puts them.
+own tools. The skills name each other by name, so the harness must load this
+folder (pi: `--skill <folder>`). A script or page of a skill is named by its path in that skill's folder.

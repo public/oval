@@ -1,6 +1,6 @@
 # A project's coordinator: one template for every project oval coordinates. Render and run one
 # with wicket run --template coordinator --set project=... (manifests/README.md lists each
-# project's values). The role itself is in the image's skill, /opt/oval/skills/coordinator.
+# project's values). The role itself is the image's skill `coordinator`.
 template:
   description: A project's coordinator, which organises its beads into lanes and runs a developer per lane.
   parameters:
@@ -129,7 +129,7 @@ template:
         - zone.volumes[1].name
 manifest:
   task: |
-    You are the coordinator of ${about}, in a wicket box. Read /opt/oval/skills/coordinator/SKILL.md
+    You are the coordinator of ${about}, in a wicket box. Read the `coordinator` skill
     first: it is how you work. This task gives what it leaves to the project.
 
     Repository: ${project}. Clone it once (git clone https://home1.local:20000/git/${project}.git /workspace/${project}), and read ${read}.

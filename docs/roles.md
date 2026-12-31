@@ -105,8 +105,8 @@ A skill alone doesn't restrict anything: a model can ignore it. Keep the two par
   `own`, or none at all if the coordinator spawns reviewers. The reviewer's reaches only review,
   approve and merge-queue, and reads. Use a `--no-merge` token for developers, and a separate
   reviewer token.
-- **Behaviour in skills, baked into the image.** One image with `/opt/oval/skills/coordinator`,
-  `/developer` and `/reviewer`. Each role's task says "read your role's skill" (or the harness
+- **Behaviour in skills, baked into the image.** One image with the skills `coordinator`,
+  `developer` and `reviewer`. Each role's task says "read your role's skill" (or the harness
   loads it from `agent.env`). Project specifics, like how a repo builds and names branches, stay in
   the repo's own skills (wicket's `.claude/skills`). Where they disagree on the process (testing,
   review), the role skill wins. That way a role update is an image build, not

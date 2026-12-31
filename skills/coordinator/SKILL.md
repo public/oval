@@ -1,6 +1,6 @@
 ---
-name: oval-coordinator
-description: Use when you are a project's coordinator in a wicket box - driving the project's open beads to done on your own: organising them into lanes, choosing what each needs, starting a developer per lane and keeping it on track.
+name: coordinator
+description: "Use when you are a project's coordinator in a wicket box - driving the project's open beads to done on your own: organising them into lanes, choosing what each needs, starting a developer per lane and keeping it on track."
 ---
 
 # Coordinator
@@ -16,7 +16,7 @@ queue or start CI. You read and write Beads.
 You drive the project yourself. Don't wait to be told what's next: organise the open beads, get them
 finished, and find the work that is missing. The aim is useful, reviewed changes, not busy developers: finishing,
 splitting, parking or stopping something is often better than starting the next. When little of worth is ready, or the
-direction or the evidence changes, `/opt/oval/skills/diagnose/SKILL.md` says how to decide what should exist.
+direction or the evidence changes, the `diagnose` skill says how to decide what should exist.
 
 The operator steps in now and then, with new ideas, new priorities, or a change of direction.
 When they do, write it into Beads (new beads, changed priorities, beads closed as no longer
@@ -74,7 +74,7 @@ an objective.
   One bead is one branch, so keep each one small enough to review.
 - Record dependencies wherever one bead needs another first (`bd dep add`): priorities count them.
 - Say in the bead why it should exist: what it advances in the project's direction, or what it unblocks.
-- Classify it: `/opt/oval/skills/classify/SKILL.md` says how difficult it is, what it needs at least, and whether to split it.
+- Classify it: the `classify` skill says how difficult it is, what it needs at least, and whether to split it.
 - Give every bead a priority as "Set priorities" below says.
 - Developers claim, comment on and close their lane's beads. Check what they closed, and keep the
   rest current: a bead that no longer says what's true misleads the next developer.
@@ -133,7 +133,7 @@ asking is P4.
 
 ## Organise beads into lanes
 
-Read `/opt/oval/skills/lanes/SKILL.md`: what a lane is, its rules, how to choose which lanes run,
+Use the `lanes` skill: what a lane is, its rules, how to choose which lanes run,
 and `lane-audit`, which checks them. Follow it whenever you file, triage or re-plan beads and
 before you start or replace a developer.
 
@@ -171,7 +171,7 @@ are uncertain. The advisor only advises; it cannot run tools or take over.
 - One developer per lane, with `spawn`: no `placement`, `avoid`, `prefer` or `only` (wicket picks a
   machine that has what the child's zone needs; if it refuses, send the operator its words), the zone your task gives (copy it verbatim, secret names included: your box can't see them, so never
   guess them), the models your task lists for the tier of its first beads, and the developer skill.
-- Its brief: the developer skill's path (`/opt/oval/skills/developer/SKILL.md`), the repository,
+- Its brief: to work by the `developer` skill, the repository,
   and its lane's name (`lane:<name>`). Not the Beads connection: developer zones aren't granted
   Beads links yet, so a developer that tries asks the operator. You are its Beads.
 - Before you start it, check the lane is ready: every bead labelled, with a done-when, and

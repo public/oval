@@ -26,7 +26,7 @@ Input file example (hypothetical):
 Run:
 
 ```sh
-node /opt/oval/skills/decision-analysis/scripts/calc.mjs decision.json
+node scripts/calc.mjs decision.json
 ```
 
 The observation is optional. The program prints JSON with the ranking, best actions (including ties), margin, EVPI and optional EVSI, net information value, and the best action set for every possible observation. Inspect joint likelihoods and posterior choices, not just the net number. In the example, waiting is best immediately (utility 0), EVPI is 2, gross EVSI is 1.4, and net EVSI is 1.0. Positive evidence favours implementation; negative evidence favours waiting.

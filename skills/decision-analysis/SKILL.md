@@ -31,7 +31,9 @@ For each state s, provide a supported prior P(s), and for every action a, give i
 
 Use the included deterministic calculator; do not estimate the arithmetic in prose:
 
-    node /opt/oval/skills/decision-analysis/scripts/calc.mjs decision.json
+    node scripts/calc.mjs decision.json
+
+`scripts/` is in this skill's folder: give its full path when you run it from elsewhere.
 
 Read `references/calculator.md` for input format and output. Compare the gap to the runner-up and vary pivotal inputs within defensible bounds. Report when plausible assumptions change the ranking. The calculator only handles the supplied model; it cannot invent reliable utilities, probabilities, or feasibility.
 

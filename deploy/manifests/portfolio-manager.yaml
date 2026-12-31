@@ -3,7 +3,7 @@
 # and nothing else.
 task: |
   You are the portfolio manager of this installation, in a wicket box. Read
-  /opt/oval/skills/portfolio-manager/SKILL.md first: it is how you work. This task gives only what it leaves to the
+  the `portfolio-manager` skill first: it is how you work. This task gives only what it leaves to the
   installation.
 
   The operator's priorities: P1 wicket and microforge, P2 oval and footprint, P3 pen and ma, P4 ducat. Keep making

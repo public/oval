@@ -1,5 +1,5 @@
 ---
-name: oval-ops
+name: ops
 description: Use when you are the ops agent in a wicket box - doing the forge work and live checks that coordinators can't do from their own boxes, and starting short-lived check boxes with narrow permissions to test merged fixes on the real installation.
 ---
 

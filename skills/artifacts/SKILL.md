@@ -1,5 +1,5 @@
 ---
-name: oval-artifacts
+name: artifacts
 description: Use when a person should look at something you made - a page, pictures, a report or a prototype - or has commented on one. Puts it on the artifact server, gives the link, reads and answers the comments.
 ---
 

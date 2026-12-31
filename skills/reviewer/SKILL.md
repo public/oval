@@ -1,5 +1,5 @@
 ---
-name: oval-reviewer
+name: reviewer
 description: Use when you are a reviewer in a wicket box, started by a developer to review one branch on mf - reading the change against its bead, giving a verdict with mf review, and queuing it when it is mergeable. A stopgap until mf starts reviewers itself.
 ---
 

@@ -61,9 +61,9 @@ Use the installed procedures below when the decision warrants them. Read the nam
 
 | Trigger | Load and execute | Action |
 |---|---|---|
-| Important portfolio outcome stalls, shared constraint is unclear, or objectives change | `/opt/oval/skills/diagnose/SKILL.md` | Identify the actual constraint and pick a feasible intervention; coordinate with the responsible project |
-| Meaningful uncertainty could change an expensive or consequential choice; proposed study or experiment | `/opt/oval/skills/decision-analysis/SKILL.md` | Choose an action, or authorise a bounded informative probe; record the relevant reason and revisit condition |
-| Meaningful shared-resource contention, important feasible work remains unstaffed, or the expected return on current allocation changes | `/opt/oval/skills/allocate-effort/SKILL.md` | Compare feasible marginal investments, apply or recommend a resource change, and verify the result |
+| Important portfolio outcome stalls, shared constraint is unclear, or objectives change | the `diagnose` skill | Identify the actual constraint and pick a feasible intervention; coordinate with the responsible project |
+| Meaningful uncertainty could change an expensive or consequential choice; proposed study or experiment | the `decision-analysis` skill | Choose an action, or authorise a bounded informative probe; record the relevant reason and revisit condition |
+| Meaningful shared-resource contention, important feasible work remains unstaffed, or the expected return on current allocation changes | the `allocate-effort` skill | Compare feasible marginal investments, apply or recommend a resource change, and verify the result |
 
 Keep the outcome and resource decision in existing records, not a separate PM document. No runtime fetching of third-party skills. Use existing tier-aware classification and project-local sequencing through the project coordinator.
 

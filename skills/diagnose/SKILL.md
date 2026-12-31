@@ -41,8 +41,8 @@ Where a constraint is binding, try to make better use of its existing capacity a
 Consider different ways to improve the outcome, not merely variations of the first proposed feature. Include continuing current work, doing nothing or stopping an ineffective intervention when these are realistic alternatives. Prefer the smallest independently useful or verifiable change, taking handoff and review costs into account.
 
 - Clear, cheap, reversible intervention: act.
-- Material uncertainty that could reverse the choice: read and apply `/opt/oval/skills/decision-analysis/SKILL.md`; choose an action or a bounded informative probe.
-- Genuine competition for a shared resource: the portfolio manager applies `/opt/oval/skills/allocate-effort/SKILL.md`.
+- Material uncertainty that could reverse the choice: read and apply the `decision-analysis` skill; choose an action or a bounded informative probe.
+- Genuine competition for a shared resource: the portfolio manager applies the `allocate-effort` skill.
 - Work not worth doing now: defer or park it, with the condition that would change that judgement.
 
 A blocked high-priority bead does not imply that the project is blocked. Find independent useful progress when feasible. Never create work simply to fill capacity.

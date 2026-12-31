@@ -1,5 +1,5 @@
 ---
-name: oval-developer
+name: developer
 description: Use when you are a developer in a wicket box working through a lane of beads a coordinator gave you - one branch per bead, minimal local tests, CI on the forge, review, merge, then the next bead.
 ---
 
@@ -57,15 +57,15 @@ looks it up there. Small choices are yours: decide, and say so in the commit mes
 6. **Ask for review** once CI is green and you think it's ready to merge: `mf review request <branch>`, then
    start a reviewer for the branch with `spawn`. Give it your `MF_URL` and `MF_CA_FILE` in `agent.env`, and
    the full clone URL, port included. Use your own zone, except
-   `limits` as your brief says, and the models your brief gives for reviewers. Its task is the
-   reviewer skill's path (`/opt/oval/skills/reviewer/SKILL.md`), the repository, the branch, the
+   `limits` as your brief says, and the models your brief gives for reviewers. Its task is
+   to work by the `reviewer` skill, the repository, the branch, the
    bead's id, and the bead's text and done-when as your coordinator sent them (the reviewer doesn't
    connect to Beads). Say which
    tests would fail without the change. Answer each review point with a new commit on the same
    branch, and say what changed. Never start a new branch for it, and never rewrite pushed commits: the
    merge queue squashes the branch into one.
    If the change alters what people see, tell the reviewer how to run the page with realistic data,
-   and put before and after pictures on the artifact server (`/opt/oval/skills/artifacts/SKILL.md`).
+   and put before and after pictures on the artifact server (the `artifacts` skill).
 7. **Never approve, queue or merge your own branch**, even if your token could. The reviewer
    queues it. If mf drops it from the merge queue, fix what it says and push again.
 8. **When it merges** (mf tells you, and `mf status` shows it), start the next bead on your list.

@@ -13,7 +13,7 @@ Read governing objectives, project postures, constraints and latest available po
 
 Identify the resource being contested: eligible model capacity, compute, verification, CI, merge, money, or operator attention. State its units and availability. Check whether the resource truly limits progress. If there is no contention, allow independently worthwhile work within the actual constraints; do not fabricate a ranking or reserve.
 
-Read `/opt/oval/skills/diagnose/SKILL.md` if the constraint or objective is unclear. Unknown capacity is not zero and not unlimited. Do not promise unverified capacity.
+Use the `diagnose` skill if the constraint or objective is unclear. Unknown capacity is not zero and not unlimited. Do not promise unverified capacity.
 
 ## 2. Define comparable next investments
 
@@ -43,7 +43,7 @@ Check whether there is a better way to free value: finishing a review, resolving
 
 Concentrate capacity where there is a credible opportunity for superior value; do not spread it evenly by default. Equally, do not write off an uncertain opportunity solely because a small trial produced no successes. A lack of observations is not proof of bad returns.
 
-If the decision might benefit from learning about a challenger, define a bounded trial, its next observable result, and the allocation you would change. Apply `/opt/oval/skills/decision-analysis/SKILL.md` when deciding if further information is worth the cost. Protect existing commitments and only divert resources when the experiment is worthwhile.
+If the decision might benefit from learning about a challenger, define a bounded trial, its next observable result, and the allocation you would change. Apply the `decision-analysis` skill when deciding if further information is worth the cost. Protect existing commitments and only divert resources when the experiment is worthwhile.
 
 Repeated comparable investment opportunities may justify a statistical allocation method. Only use a bandit method when outcomes are genuinely repeatable and comparable, feedback is timely, payoff rates reasonably stable, opportunities simultaneously available or schedulable, and units and values defined. Observed success counts or rates need appropriate priors; small samples and zero wins are not conclusive; a win's value can differ between options. A change of regime may invalidate historical counts.
 

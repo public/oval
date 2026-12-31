@@ -1,5 +1,5 @@
 ---
-name: oval-lanes
+name: lanes
 description: Use when you are a coordinator organising a project's beads into lanes - drawing lanes, putting every bead in exactly one, choosing which lanes get a developer, and auditing lanes with lane-audit before starting or replacing developers.
 ---
 
@@ -73,7 +73,7 @@ starts.
 
 ## Audit with lane-audit
 
-`/opt/oval/skills/lanes/lane-audit --repo <repo>`, run in a fetched checkout of the repository
+`lane-audit --repo <repo>`, a script in this skill's folder, run in a fetched checkout of the repository
 whose bd reaches the project, reads the open beads, the branches on mf and main's history, and
 reports, per lane, open and in-progress counts, P0s and P1s and its developers, then
 everything that breaks the rules above: beads merged but still in progress, beads with no lane

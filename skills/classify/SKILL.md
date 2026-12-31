@@ -1,5 +1,5 @@
 ---
-name: oval-classify
+name: classify
 description: Use when you file, triage or re-plan a bead and must say how difficult it is, which capability it needs at least, how large it is, and whether to split it - before you score it or start a developer on it.
 ---
 

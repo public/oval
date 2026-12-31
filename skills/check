@@ -9,5 +9,13 @@ fi
 for f in */SKILL.md; do
   [ "$(head -1 "$f")" = "---" ] && grep -q '^name: ' "$f" && grep -q '^description: ' "$f" || { echo "skills/check: $f has no name and description" >&2; bad=1; }
 done
+for f in */SKILL.md; do
+  grep -qx "name: ${f%/SKILL.md}" "$f" || { echo "skills/check: $f isn't named as its folder" >&2; bad=1; }
+  # ": " in a plain YAML value is an error, and pi then leaves the skill out.
+  if grep -m1 '^description: ' "$f" | grep -q '^description: [^"].*: '; then echo "skills/check: quote the description of $f" >&2; bad=1; fi
+done
+if grep -rn '/SKILL\.md\|/opt/' --include='*.md' */; then
+  echo "skills/check: the lines above name a skill by its path; use its name" >&2; bad=1
+fi
 for t in */test_*.py; do [ -f "$t" ] || continue; python3 "$t" || bad=1; done
 exit $bad
