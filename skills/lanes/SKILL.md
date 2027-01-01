@@ -33,11 +33,10 @@ one area of code.
   detour.
 - **Epics carry no lane.** Their children do.
 - **The bead says the tier, your task says the models.** Each bead has one label `tier:1`, `tier:2` or `tier:3` (the
-  classify skill). Your task lists the models that may do each tier, in the order to try them. Start a lane's developer with
-  the list of the highest tier among its next beads. Order beads of one tier together where the scores are close: a
-  developer who knows the code is worth more than a small difference in score. A new developer only for the tier's sake
-  pays when the next beads are clearly beyond the present one. Old beads with a `model:` label: `model:opus` counts as T3,
-  `model:sonnet` as T2, any other as T1, until you next touch them.
+  classify skill). Your task lists the models that may do each tier, in the order to try them. One T2 or T3
+  bead doesn't lift a whole lane: order the lane's beads of one tier together where the scores are close, start the
+  developer with the models of that tier, and hand the lane to a developer of the other tier when its beads come up. Still
+  one at a time in a lane. A bead with an old `model:` label or no tier gets its tier before a developer starts on it.
 
 ## Where the two aims pull apart
 

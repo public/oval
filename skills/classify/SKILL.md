@@ -26,13 +26,16 @@ Use the bead, `fp plan`, the tests, and what happened to work like it.
 
 | Tier | The work | For example |
 |---|---|---|
-| **T1**, routine | clear intent, a known pattern, easy to check | a rename with good tests, a focused fix, a repeated change |
-| **T2**, complex | real thinking in the code, several constraints at once, or unfamiliar code | a feature over several files, an ordinary refactor, a fault across parts |
+| **T1**, routine | clear what it should do, the code shows how such things are done, tests or CI would catch a bad attempt | a focused fix, a feature like one that exists, also over several files, an ordinary refactor with tests, docs, a fault with a known cause |
+| **T2**, complex | no pattern to follow, several constraints at once, or a bad attempt would pass the tests | a feature of a new kind, a refactor that tests don't cover, a fault across parts whose cause is unknown |
 | **T3**, advanced | new, subtle or unusually demanding: a lesser attempt would probably fail or cost more in rework | a race, a design with real trade-offs, a hard diagnosis |
 
 Label it `tier:1`, `tier:2` or `tier:3`, and comment the reason in one line. Don't add the five rows up:
 
 - **Reasoning** decides the tier. **Scope** decides size and splitting, not the tier.
+- **T1 is the normal case.** T2 needs a reason you can name in the comment; "several files" or "to be safe" is none. In
+  doubt between T1 and T2, take T1 if tests or CI would show a bad attempt: a retry costs less than the higher tier
+  every time. The line to T3 stays where it is.
 - **Ambiguity**: settle the question first, or file a small experiment that settles it. A stronger model doesn't supply
   a missing decision.
 - **Checking and consequence** decide the safeguards, whatever the tier: a test that fails without the change, a security
@@ -61,5 +64,5 @@ The best piece is the smallest that is useful or can be checked by itself, not t
 ## Classify again
 
 When the requirements change, or an attempt failed. After a first failure look for the cause: the bead unclear, too
-large, or truly harder than thought? Change that one thing. After a second failure on the same bead stop, and rewrite,
-split or raise it; never a third try of the same.
+large, or truly harder than thought? Change that one thing; a T1 bead that was harder than thought goes to T2 at once.
+After a second failure on the same bead stop, and rewrite, split or raise it; never a third try of the same.
