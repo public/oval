@@ -15,12 +15,20 @@ import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-a
 import { buildSessionProjection, estimateTokens, generateSummaryWithUsage } from "@earendil-works/pi-coding-agent";
 import { Type } from "typebox";
 
-const NOTE_FROM = 150_000;
+/** Measured on three coordinators on 31 Dec 2026 and 1 Jan 2027: 43 % of their cost at list prices was compaction. It left
+ * about 100k tokens, so at 150k the next one came after some ten minutes, and each wrote the cache anew and took four.
+ * Higher costs more in cache reads, but those are cheap. It stays below the 272k window of the GPT models an agent may
+ * be moved to. */
+const NOTE_FROM = 220_000;
 const NOTE_EVERY = 25_000;
 /** Below this a summary and the kept tail save too little to be worth what they lose. */
 const COMPACT_FROM = 60_000;
 /** pi's default for compaction.keepRecentTokens. */
 const KEEP_RECENT = 20_000;
+
+/** pi's summariser carries the last summary on, so it only ever grew (to 100,000 characters). */
+const SUMMARY_LIMIT =
+  "Write at most 24,000 characters, all sections together. Leave out finished work, and for anything written down elsewhere (beads, notes, the branch) say only where it is, also where the earlier summary has more.";
 
 /** Said here, not in the role skills, so every agent has it, and has it when it matters. */
 const RULE =
@@ -50,7 +58,7 @@ async function summarise(pi: ExtensionAPI, ctx: ExtensionContext, keep: string) 
   const stream = (m: any, c: any, o: any) => ctx.modelRegistry.streamSimple(m, c, o);
   // As pi's own compaction does: a passing provider error is tried again (settings.json's retry).
   const { enabled = true, maxRetries = 3, baseDelayMs = 2_000 } = pi.getSettings().retry ?? {};
-  const r = await generateSummaryWithUsage(old, ctx.model, undefined, undefined, undefined, ctx.signal, keep, earlier, ctx.thinkingLevel, stream as any, undefined, { enabled, maxRetries, baseDelayMs });
+  const r = await generateSummaryWithUsage(old, ctx.model, undefined, undefined, undefined, ctx.signal, `${keep}\n\n${SUMMARY_LIMIT}`, earlier, ctx.thinkingLevel, stream as any, undefined, { enabled, maxRetries, baseDelayMs });
   if (!r.text.trim()) throw new Error("the summary came back empty");
   return { type: "compaction" as const, summary: r.text, firstKeptEntryId: entries[first].sourceEntry.id, usage: r.usage };
 }
