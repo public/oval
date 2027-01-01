@@ -18,8 +18,10 @@ print(r[0] if len(r)==1 else "")')
 v=$(date -u +%Y%m%dT%H%M%SZ); f=$work/inbox-$v.tar.gz
 # Its files are lines added at the end: a line written while tar reads is in the next archive (tar then says 1).
 sg wicket-operators -c "wicket exec -T $run -- sh -c 'cd /volumes/inbox && tar -czf - --warning=no-file-changed --exclude=pairings.json --exclude=inbox.json --exclude=cloud-agents.json --exclude=devices.jsonl --exclude=device-secrets --exclude=relay.json --exclude=inbox.log --exclude=secrets --exclude=secrets.json --exclude=machines.json --exclude=tls data || [ \$? = 1 ]'" > "$f"
-tar -tzf "$f" | grep -q '^data/inbox/projects/' || { echo "backup: the archive has no threads" >&2; exit 1; }
-if tar -tzf "$f" | grep -E '(pairings|cloud-agents|inbox)\.json$|device'; then echo "backup: the archive holds keys: not uploaded" >&2; exit 1; fi
+# The list goes to a file first: grep -q stops at its first match, and with pipefail tar's broken pipe then counts as a failure.
+tar -tzf "$f" > "$work/list"
+grep -q '^data/inbox/projects/' "$work/list" || { echo "backup: the archive has no threads" >&2; exit 1; }
+if grep -E '(pairings|cloud-agents|inbox)\.json$|device' "$work/list"; then echo "backup: the archive holds keys: not uploaded" >&2; exit 1; fi
 "$mf" package upload -R oval "$name" "$v" "$f"
 "$mf" package list -R oval "$name" --json | python3 -c '
 import json,sys
