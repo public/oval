@@ -46,7 +46,21 @@ Label it `tier:1`, `tier:2` or `tier:3`, and comment the reason in one line. Don
 it sees in one.
 
 Your task says which models may do each tier. That is a separate matter: when the models change, the labels stay.
-Never give work to less than its tier because the right one is busy: let it wait, split it, or make it clearer.
+Never give work to less than its tier because the right one is busy: let it wait, split it, or make it clearer. A
+deliberate trial is something else, below.
+
+## Find out what works
+
+Nobody has good data yet on which model can do what. So try things, on purpose:
+
+- **Give a T2 bead to the T1 models** now and then, when tests or CI would catch a bad attempt and nothing waits for it. Say
+  in its comment that it is a trial and what you want to learn.
+- **Write down how each attempt went** in one line when it ends, trial or not: tier, the model that did it, merged or not,
+  rounds of review, and why it failed.
+- **Compare by finished work, not by price**: a cheap model that needs three rounds, and a Sonnet review each time, can
+  cost more than one good attempt.
+- **Change the grading when several beads of a kind agree.** One success or failure proves little. Tell the portfolio
+  manager what you learned; other projects can use it.
 
 ## Split when it pays
 

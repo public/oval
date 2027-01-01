@@ -151,7 +151,11 @@ manifest:
     tier 2: [anthropic/claude-sonnet-5-6, openai/gpt-6.2-sol]
     tier 3: [anthropic/claude-opus-5-6, openai/gpt-6.3-astra]
     wicket uses the first, goes on with the next while one is at its limit, and back after. When none of a tier's
-    can be had, its beads wait. For needs:pictures leave out both DeepSeeks (until one has been seen to open them). Reviewers get
+    can be had, its beads wait.
+    What the same work costs, DeepSeek = 1 (list prices of 1 Jan 2027 on the token mix of wicket's DeepSeek developers;
+    plans count in their own way, so read it as a rough order): Terra 5, Sol 9, Sonnet 10, Opus 20, Astra 38.
+    Use DeepSeek as much as you can: the Claude plan is the scarce one, and is for what DeepSeek can't do.
+    For needs:pictures leave out both DeepSeeks (until one has been seen to open them). Reviewers get
     agent.models: [anthropic/claude-sonnet-5-6, openai/gpt-6.2-sol]. Always
     agent.effort: medium. Spawn each with exactly this zone
     (copy it verbatim, secret names included; your box can't see the secret names, so never guess

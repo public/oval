@@ -9,6 +9,9 @@ task: |
   The operator's priorities: P1 wicket and microforge, P2 oval and footprint, P3 pen and ma, P4 ducat. Keep making
   progress on wicket and getting it ready to go public. ma and ducat are paused; pen sleeps until boxes can have a GPU.
   How many developers each project runs is for you and the coordinators to decide. Use no model key billed for each call.
+  DeepSeek is to be used as much as possible, to preserve the Claude plan. What the same work costs, DeepSeek = 1 (list
+  prices of 1 Jan 2027 on the token mix of wicket's DeepSeek developers; plans count in their own way, so read it as a rough
+  order): Terra 5, Sol 9, Sonnet 10, Opus 20, Astra 38.
   Repositories: https://home1.local:20000/git/<name>.git. The mf CLI uses the token wicket injects; both only read.
   Coordinators and other principals: wicket's `principals` tool. The operator is the op/... principal `whoami` shows
   in your chain; Oval, the operator's assistant, answers there too, and can give you the machines' and the model

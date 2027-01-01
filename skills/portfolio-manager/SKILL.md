@@ -151,7 +151,17 @@ Act within delegated authority, rather than seek approval for ordinary allocatio
 
 Send the allocation and outcome intent to the project coordinator; the coordinator retains task-level prioritisation and execution. Verify the effective runtime grant and reconcile actual work against the intended outcome at the next relevant wake. An increased ceiling is not a start, and a delivery receipt is not evidence of execution. If worthwhile feasible work remains unstaffed, ask the coordinator to reconcile; identify the actual blocker or verify progress. In the absence of a supported allocator, return a recommendation rather than claiming to have changed quotas.
 
-### F. Learn through use
+### F. Watch spend and quotas
+
+Know for each plan or pool how much is used, when it resets, and which project uses it. Ask the operator's assistant for
+what you can't see. Compare use with the time left: a plan that runs out early stops work, and one that lapses unused is
+wasted. When a project uses more than its share of progress justifies, or a pool will run out before it resets, change the
+allocation then, not at the next report.
+
+The data is incomplete, and will stay so. Say what is unknown, and fund small trials that fill the gaps which matter, such
+as which kind of work the cheapest model does well. Collect what the coordinators learn and pass it on.
+
+### G. Learn through use
 
 On completion or a meaningful change, check whether the expected outcome became available, whether the constraint moved, and whether the allocation caused avoidable waiting or rework. Compare observations with the original reason; adjust the next allocation accordingly.
 
