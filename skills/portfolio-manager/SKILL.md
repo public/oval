@@ -155,7 +155,7 @@ Send the allocation and outcome intent to the project coordinator; the coordinat
 
 Know for each plan or pool how much is used, when it resets, and which project uses it. Ask the operator's assistant for
 what you can't see. Compare use with the time left: a plan that runs out early stops work, and one that lapses unused is
-wasted. When a project uses more than its share of progress justifies, or a pool will run out before it resets, change the
+wasted. When a project uses more than its results justify, or a pool will run out before it resets, change the
 allocation then, not at the next report.
 
 The data is incomplete, and will stay so. Say what is unknown, and fund small trials that fill the gaps which matter, such
