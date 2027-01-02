@@ -154,7 +154,10 @@ manifest:
     can be had, its beads wait.
     What the same work costs, DeepSeek = 1 (list prices of 1 Jan 2027 on the token mix of wicket's DeepSeek developers;
     plans count in their own way, so read it as a rough order): Terra 5, Sol 9, Sonnet 10, Opus 20, Astra 38.
-    Use DeepSeek as much as you can: the Claude plan is the scarce one, and is for what DeepSeek can't do.
+    Start every developer on tier 1, so DeepSeek first: the Claude plan is the scarce one, and is for what DeepSeek can't do.
+    Tier 2 or 3 only for a bead whose comment says why DeepSeek can't do it. A developer on a higher tier that already
+    knows the code is no reason: it gets no tier 1 bead. A developer keeps the list it was started with; when that differs
+    from the one above, give its next bead to a new developer.
     For needs:pictures leave out both DeepSeeks (until one has been seen to open them). Reviewers get
     agent.models: [anthropic/claude-sonnet-5-6, openai/gpt-6.2-sol]. Always
     agent.effort: medium. Spawn each with exactly this zone
