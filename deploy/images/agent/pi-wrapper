@@ -7,7 +7,7 @@
 # `-e /opt/pi/node_modules/@ravshansbox/pi-subagent/index.ts` and `--exclude-tools background_bash`
 # (it doesn't wake pi; bg_run does). Versions and sha512s are pinned in package-lock.json.
 # pi also gets oval's skills (/opt/oval/skills): it lists each one's name and description, and the agent opens it when needed.
-# extensions/compact.ts is oval's own: a `compact` tool, and notes of how full the context is.
+# pi-vcc handles automatic compaction and provides /pi-vcc for manual compaction.
 # pi-acp starts `pi` from PATH, so every harness gets these.
 #
 # A coordinator also gets pi-loop (LoopCreate, LoopList, LoopDelete), which starts its next turn when one ends; the
@@ -30,7 +30,7 @@ esac
 exec /opt/pi/node_modules/.bin/pi \
   -e /opt/pi/node_modules/pi-background/extensions/background.ts \
   -e /opt/pi/node_modules/pi-advisor-flow/dist/index.js \
-  -e /opt/pi/extensions/compact.ts \
+  -e /opt/pi/node_modules/@sting8k/pi-vcc/index.ts \
   --tools +codemode \
   --skill /opt/oval/skills \
   "$@"

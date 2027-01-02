@@ -85,11 +85,10 @@ RUN set -eu; \
 # sdk.mjs is a bundle that imports only Node's own modules. Its version is the one whose engine is
 # CLAUDE_CODE_VERSION: the two are bumped together. /usr/local/bin/pi is pi-wrapper, which adds
 # pi-background (background jobs that wake pi when they exit), pi-advisor-flow (the ask_advisor
-# tool, with the advisor model advisor.json names), oval's extensions/compact.ts (the `compact` tool),
+# tool, with the advisor model advisor.json names), pi-vcc (deterministic compaction),
 # @ravshansbox/pi-subagent (subagents, in the background too) and turns codemode on.
 WORKDIR /opt/pi
 COPY package.json package-lock.json .npmrc pi-wrapper advisor.json ./
-COPY extensions ./extensions
 RUN npm ci --ignore-scripts --legacy-peer-deps --no-audit --no-fund \
  && rm -rf /opt/pi/node_modules/@anthropic-ai/claude-agent-sdk-* \
  && install -m 0755 pi-wrapper /usr/local/bin/pi \
@@ -97,11 +96,11 @@ RUN npm ci --ignore-scripts --legacy-peer-deps --no-audit --no-fund \
  && ln -s /opt/pi/node_modules/.bin/pi-acp /usr/local/bin/pi-acp \
  && rm -rf /root/.npm \
  && pi --version \
- && chmod -R a+rX /opt/pi/extensions \
  && test -x /usr/local/bin/pi-acp \
  && test -f /opt/pi/node_modules/pi-mcp-adapter/index.ts \
  && test -f /opt/pi/node_modules/pi-background/extensions/background.ts \
  && test -f /opt/pi/node_modules/pi-advisor-flow/dist/index.js \
+ && test -f /opt/pi/node_modules/@sting8k/pi-vcc/index.ts \
  && test -f /opt/pi/node_modules/@ravshansbox/pi-subagent/index.ts \
  && test -f /opt/pi/node_modules/@anthropic-ai/claude-agent-sdk/sdk.mjs
 # pi-loop (kolt-mcb/pi-loop 0.4.1, MIT), which starts a coordinator's next turn; pi-wrapper loads it for coordinators
@@ -115,12 +114,10 @@ RUN mkdir pi-loop \
  && rm /tmp/pi-loop.tar.gz \
  && chmod -R a+rX pi-loop \
  && test -f pi-loop/loop.ts
-# extensions/compact.ts loads, and pi still exports what it calls (a name that is gone loads as
-# undefined, and would fail only when an agent compacts).
-RUN echo '{"type":"get_state","id":"1"}' | BEADS_ACTOR=x-coordinator PI_OFFLINE=1 PI_CODING_AGENT_DIR=/tmp/pi timeout 60 pi --mode rpc --offline --no-session > /tmp/pi.out 2>&1; \
+# Check that pi-vcc and the other extensions load together in RPC mode.
+RUN echo '{"type":"get_commands","id":"1"}' | BEADS_ACTOR=x-coordinator PI_OFFLINE=1 PI_CODING_AGENT_DIR=/tmp/pi timeout 60 pi --mode rpc --offline --no-session > /tmp/pi.out 2>&1; \
     rm -rf /tmp/pi; \
-    grep -q '"success":true' /tmp/pi.out && ! grep 'Failed to load extension' /tmp/pi.out && rm /tmp/pi.out \
- && node --input-type=module -e 'import * as pi from "/opt/pi/node_modules/@earendil-works/pi-coding-agent/dist/index.js"; for (const n of ["buildSessionProjection", "estimateTokens", "generateSummaryWithUsage"]) if (typeof pi[n] !== "function") throw new Error("pi no longer exports " + n)'
+    grep -q '"success":true' /tmp/pi.out && grep -q '"name":"pi-vcc"' /tmp/pi.out && ! grep 'Failed to load extension' /tmp/pi.out && rm /tmp/pi.out
 
 # fp (footprint): plan, review and check advice for every role. From footprint's fp-main package on
 # mf, built against this image's glibc; scripts/fetch-fp.sh downloads it here first, since the build
