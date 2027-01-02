@@ -8,6 +8,7 @@ example, put in your own.
 | [`manifests`](manifests/README.md) | the wicket manifests: one template for every project's coordinator, the ops agent, the artifact server |
 | `images` | the agents' image: `agent` (Claude Code and pi, with `skills/` copied in) and `dev` on top of it (Rust, bd, mf, Chromium) |
 | [`programs`](programs/artifacts/README.md) | programs we run beside the agents: the artifact server and the [inbox](programs/inbox/README.md) |
+| `triggers` | the messages wicket sends agents on a schedule, one file each. After a change here is merged: `wicket trigger rm NAME`, then `wicket trigger create --lasts forever --file FILE` |
 | `scripts` | building the image, forge access for a new project, comparing what runs with these files |
 | [`footprint`](footprint/README.md) | how [footprint](https://github.com/public/footprint) is run here |
 

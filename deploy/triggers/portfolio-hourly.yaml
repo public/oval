@@ -1,0 +1,8 @@
+trigger: portfolio-hourly
+source:
+  schedule: { cron: "0 7-23 * * *", tz: Europe/London }
+action:
+  message:
+    to: spiffe://wicket.claude-box/t/t0/z/portfolio-manager/a/portfolio-manager
+    body: "Hourly check. Look at the current state of the projects and their resources, change what isn't right, then end your turn. If nothing needs changing, end it at once. Write to Alex only if he has to know or decide something."
+limits: { per_hour: 1 }

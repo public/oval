@@ -1,0 +1,7 @@
+trigger: portfolio-morning
+source:
+  schedule: { cron: "41 6 * * *", tz: Europe/London }
+action:
+  message:
+    to: spiffe://wicket.claude-box/t/t0/z/portfolio-manager/a/portfolio-manager
+    body: "Good morning. Write Alex his one short summary in the inbox, as he asked on 31 December: what changed since yesterday, what stands still and why, what waits for him."
